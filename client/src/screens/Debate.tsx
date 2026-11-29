@@ -281,8 +281,7 @@ export function Debate() {
             <p className="m-0 max-w-[520px]" style={{ fontFamily: F.read, fontStyle: 'italic', fontSize: 19, lineHeight: 1.5, color: C.ivory }}>&ldquo;{submittedClaim}&rdquo;</p>
             {enterError ? (
               <>
-                <p className="m-0" style={{ fontFamily: F.read, color: C.body }}>The philosophers could not be reached.</p>
-                <p className="m-0" style={{ fontSize: 13, color: C.muted }}>{enterError}</p>
+                <p className="m-0 max-w-[420px]" style={{ fontFamily: F.read, color: C.body }}>{enterError}</p>
                 <div className="flex gap-2">
                   <button type="button" onClick={enter} className="btn-gilt night-btn min-h-11 rounded px-5" style={{ background: C.gilt, color: C.night, fontWeight: 600 }}>Try again</button>
                   <button type="button" onClick={() => { setEntering(false); setEnterError(null) }} className="btn-bronze night-btn min-h-11 rounded border px-5" style={{ borderColor: C.lineStrong, color: C.body }}>Edit belief</button>

@@ -55,12 +55,21 @@ export default function Landscape3D({
     ro.observe(wrap)
     let raf = 0
     const follow = () => {
-      for (const a of scene.anchors()) {
+      // nearest temples first (lower on screen); a label that would cover one
+      // already placed waits until the hill turns, so many temples stay readable
+      const placed: { l: number; r: number; t: number; b: number }[] = []
+      const order = scene.anchors().sort((p, q) => (q.key === selectedRef.current ? 1 : 0) - (p.key === selectedRef.current ? 1 : 0) || q.y - p.y)
+      for (const a of order) {
         const el = plates.current[a.key]
         if (!el) continue
         el.style.transform = `translate(${a.x}px, ${a.y}px) translate(-50%, -100%)`
-        el.style.opacity = String(a.facing)
-        el.style.visibility = a.facing > 0.05 ? 'visible' : 'hidden'
+        const w = el.offsetWidth + 6
+        const h = el.offsetHeight + 4
+        const box = { l: a.x - w / 2, r: a.x + w / 2, t: a.y - h, b: a.y }
+        const clear = a.facing > 0.05 && !placed.some((o) => box.l < o.r && box.r > o.l && box.t < o.b && box.b > o.t)
+        if (clear) placed.push(box)
+        el.style.opacity = clear ? String(a.facing) : '0'
+        el.style.visibility = clear ? 'visible' : 'hidden'
       }
       raf = requestAnimationFrame(follow)
     }
@@ -75,7 +84,9 @@ export default function Landscape3D({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  const selectedRef = useRef(selected)
   useEffect(() => {
+    selectedRef.current = selected
     sceneRef.current?.setSelected(selected)
   }, [selected])
 

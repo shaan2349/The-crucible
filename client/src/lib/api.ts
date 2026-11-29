@@ -33,11 +33,39 @@ export function wakeServer() {
   }, 8 * 60 * 1000)
 }
 
+/** Long enough for the free server to wake from sleep (up to a minute), not so long a visitor waits forever. */
+const WAIT_MS = 90_000
+const UNREACHABLE = 'The philosophers could not be reached just now. Please try again in a moment.'
+const TOO_SLOW = 'The philosophers are taking too long to answer. Please try again.'
+
+/** What a visitor sees when something fails: plain words, never server jargon.
+ * Messages meant for people (such as the daily limit) pass through unchanged. */
+function forPeople(e: unknown): Error {
+  const err = e as Error & { final?: boolean; timedOut?: boolean; status?: number }
+  if (err?.timedOut) return Object.assign(new Error(TOO_SLOW), { final: true })
+  if (err?.status && err.status < 500 && err.message && !/request failed|http \d/i.test(err.message)) return err
+  return Object.assign(new Error(UNREACHABLE), { final: err?.final })
+}
+
+/** fetch that gives up after `ms` without an answer. */
+async function fetchWithin(url: string, init: RequestInit, ms = WAIT_MS) {
+  const ctrl = new AbortController()
+  const timer = window.setTimeout(() => ctrl.abort(), ms)
+  try {
+    return await fetch(url, { ...init, signal: ctrl.signal })
+  } catch (e) {
+    if (ctrl.signal.aborted) throw Object.assign(new Error(TOO_SLOW), { timedOut: true, final: true })
+    throw e
+  } finally {
+    window.clearTimeout(timer)
+  }
+}
+
 async function postJSON<T>(path: string, body: unknown, attempts = 3): Promise<T> {
   let lastErr: unknown
   for (let i = 0; i < attempts; i++) {
     try {
-      const res = await fetch(`${API_BASE}/api${path}`, {
+      const res = await fetchWithin(`${API_BASE}/api${path}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
@@ -52,8 +80,8 @@ async function postJSON<T>(path: string, body: unknown, attempts = 3): Promise<T
         const message = (data as { error?: string } | null)?.error ?? `Request failed (HTTP ${res.status})`
         // A refusal like "today's limit reached" or a bad request won't
         // change on retry; only server hiccups and network failures are retried.
-        if (res.status < 500) throw Object.assign(new Error(message), { final: true })
-        throw new Error(message)
+        if (res.status < 500) throw Object.assign(new Error(message), { final: true, status: res.status })
+        throw Object.assign(new Error(message), { status: res.status })
       }
       return data as T
     } catch (e) {
@@ -62,7 +90,7 @@ async function postJSON<T>(path: string, body: unknown, attempts = 3): Promise<T
       if (i < attempts - 1) await new Promise((r) => setTimeout(r, 500 * (i + 1)))
     }
   }
-  throw lastErr
+  throw forPeople(lastErr)
 }
 
 /**
@@ -74,7 +102,7 @@ async function postJSON<T>(path: string, body: unknown, attempts = 3): Promise<T
 async function postStream<T>(path: string, body: unknown, onPartial: (partial: Partial<T>) => void): Promise<T> {
   let heard = false
   try {
-    const res = await fetch(`${API_BASE}/api${path}?stream=1`, {
+    const res = await fetchWithin(`${API_BASE}/api${path}?stream=1`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream' },
       body: JSON.stringify(body),
@@ -89,13 +117,20 @@ async function postStream<T>(path: string, body: unknown, onPartial: (partial: P
       } catch {
         /* not JSON */
       }
-      if (res.status < 500 && res.status !== 0) throw Object.assign(new Error(message), { final: true })
-      throw new Error(message)
+      if (res.status < 500 && res.status !== 0) throw Object.assign(new Error(message), { final: true, status: res.status })
+      throw Object.assign(new Error(message), { status: res.status })
     }
     const reader = res.body.pipeThrough(new TextDecoderStream()).getReader()
     let buffer = ''
     for (;;) {
-      const { value, done } = await reader.read()
+      // if the words stop arriving for a minute, give up rather than wait forever
+      let stall = 0
+      const { value, done } = await Promise.race([
+        reader.read(),
+        new Promise<never>((_, reject) => {
+          stall = window.setTimeout(() => reject(Object.assign(new Error(TOO_SLOW), { timedOut: true, final: true })), 60_000)
+        }),
+      ]).finally(() => window.clearTimeout(stall))
       if (done) break
       buffer += value
       let cut: number
@@ -118,7 +153,7 @@ async function postStream<T>(path: string, body: unknown, onPartial: (partial: P
     }
     throw new Error('The reply was cut off')
   } catch (e) {
-    if ((e as { final?: boolean }).final || heard) throw e
+    if ((e as { final?: boolean }).final || heard) throw forPeople(e)
     // nothing arrived: an older server, or a proxy that will not stream
     return postJSON<T>(path, body)
   }
