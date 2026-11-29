@@ -238,23 +238,59 @@ interface Face {
 
 const OLD = new Set(['socrates', 'plato', 'laozi', 'confucius', 'kant', 'marx', 'hobbes', 'augustine', 'aquinas', 'bentham', 'hegel', 'popper', 'berlin', 'anscombe', 'epicurus', 'smith', 'locke', 'burke', 'mencius'])
 const NO_PUPILS = new Set(['socrates', 'plato', 'aristotle', 'epicurus', 'confucius', 'mencius', 'laozi', 'buddha'])
-const NOSES: Record<string, Partial<Face>> = {
-  socrates: { nose: 0.75, noseW: 1.45, jaw: 0.9, brow: 1.2, long: 0.92, lips: 1.25 },
-  descartes: { nose: 1.2, hook: 0.6 },
-  machiavelli: { nose: 1.15, hook: 0.5, lips: 0.7, long: 1.06 },
-  kant: { nose: 1.2, hook: 0.4, jaw: 0.2, long: 1.05 },
-  rousseau: { nose: 1.1, hook: 0.3 },
-  nietzsche: { brow: 1.4, jaw: 0.7 },
-  marx: { brow: 1.2, nose: 1.05, noseW: 1.2 },
-  wittgenstein: { nose: 1.1, long: 1.08, jaw: 0.4 },
-  sartre: { nose: 0.95, noseW: 1.2, lips: 1.2, jaw: 0.6 },
-  beauvoir: { nose: 1.0, long: 1.04 },
-  buddha: { nose: 0.95, lips: 1.2, brow: 0.5, long: 1.04 },
-  confucius: { brow: 1.1 },
-  hobbes: { long: 1.08, jaw: 0.3 },
-  hume: { jaw: 1, long: 0.96, lips: 1.15 },
-  aquinas: { jaw: 1, long: 0.95 },
-  augustine: { long: 1.08, jaw: 0.3 },
+/**
+ * Each thinker's face, set by hand from their best-known portraits, busts
+ * and photographs (a snub nose for Socrates, Hume's round face, Kant's sharp
+ * narrow one). Anything not set here comes from a stable variation on the name.
+ */
+const FACES: Record<string, Partial<Face>> = {
+  socrates: { nose: 0.72, noseW: 1.5, wide: 1.12, lips: 1.3, eyes: 1.07, brow: 1.2, long: 0.9, cheeks: 0.7, chin: 0.9, jaw: 0.9 },
+  plato: { wide: 1.1, long: 1.0, brow: 1.15, nose: 1.0, cheeks: 0.5, jaw: 0.9 },
+  aristotle: { wide: 0.9, long: 1.05, cheeks: 0.25, nose: 1.08, eyes: 0.95, jaw: 0.5 },
+  epicurus: { long: 1.1, wide: 0.9, cheeks: 0.2, brow: 1.3, tilt: -0.4 },
+  marcus: { nose: 1.05, brow: 1.0, tilt: -0.5, cheeks: 0.5, eyes: 1.02 },
+  augustine: { long: 1.08, jaw: 0.3, cheeks: 0.25, tilt: -0.2 },
+  aquinas: { wide: 1.15, cheeks: 0.95, jaw: 1.0, chin: 0.8, long: 0.94, tilt: 0.1 },
+  descartes: { nose: 1.25, hook: 0.6, long: 1.04, cheeks: 0.35, tilt: -0.3, eyes: 1.04 },
+  hobbes: { long: 1.1, jaw: 0.3, cheeks: 0.25, nose: 1.1, chin: 1.1 },
+  locke: { long: 1.12, wide: 0.88, cheeks: 0.15, nose: 1.25, hook: 0.3, chin: 1.15, tilt: -0.2 },
+  hume: { wide: 1.16, cheeks: 1.0, jaw: 1.0, long: 0.92, lips: 1.15, chin: 0.8, tilt: 0.2 },
+  rousseau: { wide: 0.95, nose: 1.1, hook: 0.3, eyes: 1.04, cheeks: 0.5, tilt: 0.3 },
+  kant: { wide: 0.88, long: 1.05, nose: 1.22, hook: 0.4, jaw: 0.2, cheeks: 0.2, tilt: 0.4 },
+  smith: { nose: 1.25, hook: 0.5, chin: 1.3, long: 1.04, tilt: -0.3 },
+  machiavelli: { wide: 0.88, nose: 1.15, hook: 0.5, lips: 0.65, long: 1.06, cheeks: 0.15, tilt: 0.4 },
+  burke: { nose: 1.15, long: 1.04, cheeks: 0.45, brow: 0.9 },
+  wollstonecraft: { long: 1.02, cheeks: 0.45, nose: 1.0, eyes: 1.03, tilt: 0.1 },
+  bentham: { wide: 1.1, cheeks: 0.9, nose: 1.1, chin: 0.9, jaw: 0.8 },
+  mill: { long: 1.1, wide: 0.9, lips: 0.8, cheeks: 0.25, tilt: -0.2 },
+  hegel: { wide: 1.05, cheeks: 0.6, tilt: -0.6, brow: 1.1, jaw: 0.7 },
+  marx: { wide: 1.1, brow: 1.2, nose: 1.05, noseW: 1.25 },
+  kierkegaard: { wide: 0.87, nose: 1.25, cheeks: 0.15, chin: 0.9, tilt: 0.3 },
+  nietzsche: { brow: 1.5, jaw: 0.7, tilt: -0.6, cheeks: 0.35 },
+  rawls: { long: 1.06, cheeks: 0.4, nose: 1.05, tilt: 0.2 },
+  nozick: { nose: 1.15, cheeks: 0.5, chin: 1.05 },
+  wittgenstein: { wide: 0.88, long: 1.08, brow: 1.3, cheeks: 0.15, nose: 1.1, tilt: -0.2 },
+  popper: { nose: 1.2, long: 1.05, chin: 1.1, cheeks: 0.4 },
+  arendt: { brow: 0.8, nose: 1.05, cheeks: 0.5, chin: 1.0 },
+  berlin: { wide: 1.14, cheeks: 1.0, jaw: 1.0, chin: 0.8, lips: 1.15 },
+  hayek: { long: 1.08, nose: 1.1, cheeks: 0.35, chin: 1.1 },
+  keynes: { long: 1.1, nose: 1.1, tilt: -0.3, cheeks: 0.3 },
+  sartre: { wide: 1.1, eyes: 1.1, lips: 1.25, nose: 0.95, noseW: 1.2, chin: 0.85, cheeks: 0.6, jaw: 0.6 },
+  camus: { jaw: 1.0, chin: 1.2, cheeks: 0.35, nose: 1.05, tilt: 0.1 },
+  beauvoir: { long: 1.04, cheeks: 0.35, nose: 1.0, chin: 1.0 },
+  foucault: { jaw: 0.9, nose: 1.15, chin: 1.2, cheeks: 0.3 },
+  fanon: { noseW: 1.25, lips: 1.25, jaw: 0.8, nose: 0.95 },
+  confucius: { long: 1.08, brow: 1.1, noseW: 1.15, tilt: -0.1 },
+  mencius: { wide: 1.05, brow: 1.05, cheeks: 0.6 },
+  laozi: { long: 1.08, brow: 1.2, tilt: -0.4, cheeks: 0.3 },
+  buddha: { wide: 1.05, cheeks: 0.8, nose: 0.95, lips: 1.2, brow: 0.5, tilt: 0.2, long: 1.04 },
+  ibnrushd: { nose: 1.15, hook: 0.4, cheeks: 0.4 },
+  singer: { long: 1.06, wide: 0.92, cheeks: 0.3 },
+  nussbaum: { long: 1.03, cheeks: 0.4, chin: 1.05, tilt: 0.2 },
+  thomson: { wide: 0.96, cheeks: 0.5, nose: 1.05 },
+  sen: { wide: 1.06, cheeks: 0.7, nose: 1.05, noseW: 1.15 },
+  parfit: { long: 1.1, wide: 0.9, cheeks: 0.15, brow: 1.1 },
+  anscombe: { wide: 1.02, jaw: 0.4, brow: 0.8, nose: 1.05, chin: 1.05 },
 }
 
 function faceFor(id: string, look: Look): Face {
@@ -282,7 +318,7 @@ function faceFor(id: string, look: Look): Face {
     chin: 0.6 + r(12) * 0.8,
     eyes: 0.92 + r(13) * 0.16,
     tilt: r(14) * 2 - 1,
-    ...NOSES[id],
+    ...FACES[id],
   }
 }
 
