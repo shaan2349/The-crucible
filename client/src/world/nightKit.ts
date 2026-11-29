@@ -131,6 +131,18 @@ const between = (a: number, b: number) => a + r() * (b - a)
  * A moving sea: small waves, the moon's broken path of light, the sky in the
  * far water, fading into the scene's fog. Waves finer than a pixel fade out.
  */
+/**
+ * Lights that the sea reflects: lit windows, boat lanterns, fires. Anything
+ * that adds one here shows as a long wavering streak of light on the water.
+ */
+const MAX_GLINTS = 16
+const glintsByScene = new WeakMap<THREE.Scene, { pos: THREE.Vector3; color: THREE.Color; strength: number }[]>()
+export function addGlint(scene: THREE.Scene, pos: THREE.Vector3, color: THREE.ColorRepresentation = 0xffb766, strength = 1) {
+  const list = glintsByScene.get(scene) ?? []
+  if (list.length < MAX_GLINTS) list.push({ pos: pos.clone(), color: new THREE.Color(color), strength })
+  glintsByScene.set(scene, list)
+}
+
 export function addSea(scene: THREE.Scene, opts: { level: number; moon: THREE.Vector3; size?: number; centre?: THREE.Vector2 }): Tick {
   const fog = scene.fog as THREE.FogExp2 | THREE.Fog | null
   const density = fog && 'density' in fog ? fog.density : 0.015
@@ -143,6 +155,9 @@ export function addSea(scene: THREE.Scene, opts: { level: number; moon: THREE.Ve
       uMoonCol: { value: new THREE.Color(0xfff1d2) },
       uFog: { value: fog ? fog.color.clone() : new THREE.Color(0x182131) },
       uDensity: { value: density },
+      uGlintPos: { value: Array.from({ length: MAX_GLINTS }, () => new THREE.Vector4()) },
+      uGlintCol: { value: Array.from({ length: MAX_GLINTS }, () => new THREE.Vector3()) },
+      uGlints: { value: 0 },
     },
     vertexShader: `
       varying vec3 vW;
@@ -153,6 +168,7 @@ export function addSea(scene: THREE.Scene, opts: { level: number; moon: THREE.Ve
       }`,
     fragmentShader: `
       uniform float uTime; uniform vec3 uMoon; uniform vec3 uDeep; uniform vec3 uSky; uniform vec3 uMoonCol; uniform vec3 uFog; uniform float uDensity;
+      uniform vec4 uGlintPos[${MAX_GLINTS}]; uniform vec3 uGlintCol[${MAX_GLINTS}]; uniform int uGlints;
       varying vec3 vW;
       float foot;
       vec2 wave(vec2 p, vec2 d, float f, float s, float a) {
@@ -178,9 +194,27 @@ export function addSea(scene: THREE.Scene, opts: { level: number; moon: THREE.Ve
         vec3 h = normalize(v + l);
         float spec = pow(max(dot(n, h), 0.0), 700.0) * 1.8 + pow(max(dot(n, h), 0.0), 70.0) * 0.045;
         float fres = 0.02 + 0.98 * pow(1.0 - max(dot(n, v), 0.0), 5.0);
-        vec3 col = mix(uDeep, uSky, clamp(fres * 1.4, 0.0, 1.0)) + uMoonCol * spec;
+        // the sky as the water sees it: brighter towards the horizon
+        vec3 rd = reflect(-v, n);
+        vec3 skyR = mix(uSky, mix(uSky, uFog, 0.6) * 1.25, 1.0 - clamp(rd.y * 3.0, 0.0, 1.0));
+        // the moon's own disc, broken up by the waves, and its soft halo
+        float md = dot(rd, l);
+        float disc = smoothstep(0.99935, 0.9997, md) * 1.6 + pow(max(md, 0.0), 260.0) * 0.18;
+        vec3 col = mix(uDeep, skyR, clamp(fres * 1.4, 0.0, 1.0)) + uMoonCol * (spec + disc * fade);
         float f = 1.0 - exp(-pow(uDensity * dist, 2.0));
         col = mix(col, uFog, f * 0.92);
+        // lit windows, lanterns and fires: long wavering streaks, shining through the haze
+        vec3 glints = vec3(0.0);
+        for (int i = 0; i < ${MAX_GLINTS}; i++) {
+          if (i >= uGlints) break;
+          vec3 toL = uGlintPos[i].xyz - vW;
+          float d2 = length(toL);
+          float a = max(dot(rd, toL / d2), 0.0);
+          float sharp = mix(1400.0, 500.0, clamp(20.0 / d2, 0.0, 1.0));
+          glints += uGlintCol[i] * (pow(a, sharp) * 1.1 + pow(a, sharp * 0.3) * 0.012) * uGlintPos[i].w;
+        }
+        // never a glare: a few bright flecks on the waves, not a sheet of light
+        col += min(glints, vec3(0.9)) * (0.5 + 0.5 * fade);
         gl_FragColor = vec4(col, 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -191,8 +225,19 @@ export function addSea(scene: THREE.Scene, opts: { level: number; moon: THREE.Ve
   sea.rotation.x = -Math.PI / 2
   sea.position.set(opts.centre?.x ?? 0, opts.level, opts.centre?.y ?? 0)
   scene.add(sea)
+  let known = -1
   return (t) => {
     mat.uniforms.uTime.value = t
+    // pick up lights added after the sea was made
+    const list = glintsByScene.get(scene) ?? []
+    if (list.length !== known) {
+      known = list.length
+      list.forEach((g, i) => {
+        mat.uniforms.uGlintPos.value[i].set(g.pos.x, g.pos.y, g.pos.z, g.strength)
+        mat.uniforms.uGlintCol.value[i].set(g.color.r, g.color.g, g.color.b)
+      })
+      mat.uniforms.uGlints.value = list.length
+    }
   }
 }
 
@@ -495,6 +540,10 @@ export function addHorizon(
     const p = at(a, D * (0.5 + r() * 0.3))
     boats.push(p.x, L + 0.4, p.z)
   }
+
+  // the sea reflects the boats, each village and the Sanctuary door
+  for (let k = 0; k < boats.length; k += 3) addGlint(scene, new THREE.Vector3(boats[k], boats[k + 1], boats[k + 2]), 0xffb060, 1)
+  for (let k = 0; k < lights.length; k += 3 * 9) addGlint(scene, new THREE.Vector3(lights[k], lights[k + 1], lights[k + 2]), 0xffbf72, 0.7)
 
   const size = D * 0.008
   const lg = new THREE.BufferGeometry()

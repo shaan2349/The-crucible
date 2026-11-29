@@ -44,7 +44,8 @@ export function TempleDebate({
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
   const sceneRef = useRef<TempleScene | null>(null)
-  const labelRefs = useRef<(HTMLSpanElement | null)[]>([])
+  const labelRefs = useRef<(HTMLButtonElement | null)[]>([])
+  const [pinned, setPinned] = useState<number | null>(null) // a column whose premise is shown
   const builtFor = useRef<number | null>(null)
   const endedFor = useRef<number | null>(null)
   const running = useRef(false)
@@ -409,12 +410,16 @@ export function TempleDebate({
             </div>
           )}
           {debate.premises.map((p, i) => (
-            <span
+            <button
+              type="button"
               key={p.id}
               ref={(el) => {
                 labelRefs.current[i] = el
               }}
-              className="pointer-events-none absolute left-0 top-0"
+              onClick={() => setPinned(pinned === i ? null : i)}
+              aria-label={`Column ${numeral(i, p)}: ${premiseText(p)}`}
+              aria-pressed={pinned === i}
+              className="absolute left-0 top-0 flex min-h-[34px] min-w-[34px] items-center justify-center rounded-full px-2"
               style={{
                 fontFamily: F.inscr,
                 fontWeight: 700,
@@ -422,13 +427,32 @@ export function TempleDebate({
                 letterSpacing: '.1em',
                 color: STATUS_WORD[p.status].color,
                 textShadow: '0 1px 6px rgba(0,0,0,.85)',
+                background: pinned === i ? 'rgba(11,13,17,.8)' : 'rgba(11,13,17,.35)',
+                border: `1px solid ${pinned === i ? STATUS_WORD[p.status].color : 'rgba(194,161,94,.25)'}`,
                 opacity: 0,
-                transition: 'color .8s ease',
+                transition: 'color .8s ease, background .2s ease',
               }}
             >
               {numeral(i, p)}
-            </span>
+            </button>
           ))}
+          {pinned !== null && debate.premises[pinned] && (
+            <div
+              className="temple-enter absolute left-1/2 top-14 z-[2] flex w-[min(92%,420px)] -translate-x-1/2 items-start gap-3 rounded p-3.5"
+              style={{ background: 'rgba(11,13,17,.9)', border: `1px solid ${STATUS_WORD[debate.premises[pinned].status].color}`, boxShadow: '0 8px 30px rgba(0,0,0,.5)' }}
+              role="status"
+            >
+              <div className="flex-1">
+                <span style={{ fontFamily: F.inscr, fontSize: 10.5, fontWeight: 700, letterSpacing: '.16em', color: STATUS_WORD[debate.premises[pinned].status].color }}>
+                  COLUMN {numeral(pinned, debate.premises[pinned])} · {STATUS_WORD[debate.premises[pinned].status].label.toUpperCase()}
+                </span>
+                <p className="m-0 mt-1" style={{ fontFamily: F.read, fontSize: 15.5, lineHeight: 1.5, color: C.ivory }}>{premiseText(debate.premises[pinned])}</p>
+              </div>
+              <button type="button" onClick={() => setPinned(null)} aria-label="Close" className="temple-btn -m-1 flex h-9 w-9 items-center justify-center rounded-full" style={{ color: C.muted }}>
+                ×
+              </button>
+            </div>
+          )}
           <div
             className="absolute left-4 top-3 flex items-center gap-2.5 rounded px-3 py-1.5"
             style={{ background: 'rgba(11,13,17,.72)', border: `1px solid ${C.line}` }}

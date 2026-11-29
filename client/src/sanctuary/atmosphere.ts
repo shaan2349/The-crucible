@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { addSea } from '../world/nightKit'
 import { surface } from '../world/textures'
 
 /**
@@ -46,68 +47,8 @@ function soft(size: number, draw: (g: CanvasRenderingContext2D, s: number) => vo
 
 /** A moving sea: small waves, the moon's broken path of light, the sky in the far water. */
 export function buildSea(w: World, moonPos: THREE.Vector3, level: number): Update {
-  const fog = w.scene.fog as THREE.FogExp2
-  const mat = new THREE.ShaderMaterial({
-    uniforms: {
-      uTime: { value: 0 },
-      uMoon: { value: moonPos.clone() },
-      uDeep: { value: new THREE.Color(0x060b15) },
-      uSky: { value: new THREE.Color(0x2a3756) },
-      uMoonCol: { value: new THREE.Color(0xfff1d2) },
-      uFog: { value: fog.color.clone() },
-      uDensity: { value: fog.density },
-    },
-    vertexShader: `
-      varying vec3 vW;
-      void main() {
-        vec4 w = modelMatrix * vec4(position, 1.0);
-        vW = w.xyz;
-        gl_Position = projectionMatrix * viewMatrix * w;
-      }`,
-    fragmentShader: `
-      uniform float uTime; uniform vec3 uMoon; uniform vec3 uDeep; uniform vec3 uSky; uniform vec3 uMoonCol; uniform vec3 uFog; uniform float uDensity;
-      varying vec3 vW;
-      float foot;
-      vec2 wave(vec2 p, vec2 d, float f, float s, float a) {
-        float k = dot(p, normalize(d)) * f + uTime * s;
-        // waves smaller than a pixel fade out instead of turning into moire
-        float aa = clamp(1.0 - foot * f * 0.9, 0.0, 1.0);
-        return normalize(d) * cos(k) * f * a * aa;
-      }
-      void main() {
-        vec2 p = vW.xz;
-        foot = length(fwidth(p));
-        float dist = length(cameraPosition - vW);
-        float fade = 1.0 / (1.0 + dist * 0.015);
-        vec2 g = vec2(0.0);
-        g += wave(p, vec2(1.0, 0.35), 0.55, 0.9, 0.06);
-        g += wave(p, vec2(-0.6, 1.0), 0.9, 1.3, 0.04);
-        g += wave(p, vec2(0.3, -1.0), 1.7, 1.9, 0.022);
-        g += wave(p, vec2(1.0, -0.8), 3.1, 2.6, 0.012);
-        g += wave(p, vec2(-1.0, -0.2), 5.3, 3.4, 0.007);
-        g += wave(p, vec2(0.2, 1.0), 8.9, 4.1, 0.004);
-        vec3 n = normalize(vec3(-g.x * fade, 1.0, -g.y * fade));
-        vec3 v = normalize(cameraPosition - vW);
-        vec3 l = normalize(uMoon - vW);
-        vec3 h = normalize(v + l);
-        float spec = pow(max(dot(n, h), 0.0), 700.0) * 1.8 + pow(max(dot(n, h), 0.0), 70.0) * 0.045;
-        float fres = 0.02 + 0.98 * pow(1.0 - max(dot(n, v), 0.0), 5.0);
-        vec3 col = mix(uDeep, uSky, clamp(fres * 1.4, 0.0, 1.0)) + uMoonCol * spec;
-        float f = 1.0 - exp(-pow(uDensity * dist, 2.0));
-        col = mix(col, uFog, f * 0.92);
-        gl_FragColor = vec4(col, 1.0);
-        #include <tonemapping_fragment>
-        #include <colorspace_fragment>
-      }`,
-  })
-  const sea = new THREE.Mesh(new THREE.PlaneGeometry(700, 700), mat)
-  sea.rotation.x = -Math.PI / 2
-  sea.position.y = level
-  w.scene.add(sea)
-  // a pale line of surf where the water meets the shore
-  return (t) => {
-    mat.uniforms.uTime.value = t
-  }
+  // the same sea as every other place: waves, the moon's disc and path, and reflected lights
+  return addSea(w.scene, { level, moon: moonPos, size: 700 })
 }
 
 /* ---------------------------------- mist ---------------------------------- */

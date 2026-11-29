@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { marbleTexture, statueMaterials } from '../marble/statue'
 import { surface } from '../world/textures'
 import { createPost, type Post } from '../world/nightKit'
+import { addGlint } from '../world/nightKit'
 import { buildGalley, buildHearthSmoke, buildHillside, buildMist, buildSea, buildShootingStars, type Update, type World } from './atmosphere'
 
 /**
@@ -558,6 +559,8 @@ export class SanctuaryScene {
     }
     houses.count = hi
     scene.add(houses)
+    // the sea reflects a few of the village's windows
+    for (let k = 0; k < lights.length; k += 3 * 6) addGlint(this.scene, new THREE.Vector3(lights[k], lights[k + 1], lights[k + 2]), 0xffbf72, 0.8)
     const lg = new THREE.BufferGeometry()
     lg.setAttribute('position', new THREE.Float32BufferAttribute(lights, 3))
     scene.add(new THREE.Points(lg, new THREE.PointsMaterial({ map: this.glowTex, size: 0.6, transparent: true, opacity: 0.75, depthWrite: false, fog: false, blending: THREE.AdditiveBlending, color: 0xffc27a })))
@@ -810,6 +813,7 @@ export class SanctuaryScene {
     })
     const lg = new THREE.BufferGeometry()
     lg.setAttribute('position', new THREE.Float32BufferAttribute(lantern, 3))
+    for (let k = 0; k < lantern.length; k += 3) addGlint(this.scene, new THREE.Vector3(lantern[k], lantern[k + 1] + 0.3, lantern[k + 2]), 0xffb060, 1)
     this.scene.add(new THREE.Points(lg, new THREE.PointsMaterial({ map: this.glowTex, size: 0.6, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, color: 0xffc070 })))
   }
 
