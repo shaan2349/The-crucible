@@ -63,6 +63,7 @@ const QUICK = new Set([
   'respond_to_choices', // thought experiments
   'record_oracle_reply',
   'record_question',
+  'record_attack', // Temple objections: tested on Sonnet, as sharp at low effort and faster
 ])
 
 /**
