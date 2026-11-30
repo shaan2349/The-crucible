@@ -74,24 +74,24 @@ every push to the tracked branch redeploys the app automatically.
 
 ## Next session: start here
 
-**New direction (30 Nov): an A-level Philosophy app.** Advice from a US university
-advisor: focus on one audience, A-level Philosophy students, starting at my school, so
-the app has real users. Waiting to confirm the exam board (probably AQA 7172:
-epistemology, moral philosophy, God, mind). The plan:
+**New direction: an OCR A Level Religious Studies (H573) revision app.** The school
+takes OCR H573: Philosophy of Religion (01), Religion and Ethics (02) and Developments
+in Christian Thought (03). Every exam question is a 40-mark essay (AO1 40%, AO2 60%).
+Main audience: Year 12, then Year 13. The philosophy teacher is willing to help.
 
-1. Align the content with the syllabus: add the ~20 missing syllabus thinkers (Berkeley,
-   Leibniz, Russell, Gettier, Moore, Ayer, Mackie, Hare, Anselm, Gaunilo, Paley,
-   Swinburne, Malcolm, Plantinga, Hick, Ryle, Smart, Churchland, Putnam, Chalmers,
-   Jackson, Searle...) with stories, meetings and busts; rebuild the Journey around the
-   four topics; add missing thought experiments (Gettier cases, zombies, inverted
-   qualia, Berkeley's tree, Mackie's queerness, the China brain) and tag every
-   experiment by topic.
-2. Exam practice: questions in the board's mark formats (3/5/12/25 for AQA) with feedback
-   on knowledge (AO1) and analysis and evaluation (AO2), on Sonnet; prewritten key-term
-   quizzes; a Temple "25-marker mode".
+Phase 1 (done): `client/src/data/syllabus.ts` maps the whole specification (topics,
+Year 12/13, thinkers, and the debates it lists, in its own wording). 23 course thinkers
+were added (70 in all); the Hall wings and Journey chapters follow the course; plaques
+show where each thinker sits on the course; five course thought experiments were added
+(Paley's watch, Gaunilo's island, Flew's gardener, Hare's blik, Mitchell's partisan),
+and every experiment is tagged by topic, with course ones first.
+
+Next:
+2. Exam practice: 40-mark essay questions in OCR's style for each topic, with an
+   essay or plan marked for AO1 and AO2 (level, strengths, what to add), on Sonnet;
+   prewritten key-term quizzes; a Temple mode built on the course debates.
 3. Launch at school: onboarding by year and topic, a syllabus progress tracker, an
-   anonymous usage counter and feedback button, a share link, and the philosophy
-   teacher's endorsement.
+   anonymous usage counter and feedback button, then show the teacher.
 
 The Symposium and the non-syllabus thinkers stay as "beyond the syllabus".
 Questions to answer first: which board, Year 12 or 13 (and the current class topic),

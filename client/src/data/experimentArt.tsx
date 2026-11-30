@@ -336,6 +336,72 @@ const ART: Record<string, ReactNode> = {
       <Stars pts={[[30, 20], [56, 30], [190, 18], [214, 34], [160, 12]]} />
     </>
   ),
+  'paleys-watch': (
+    <>
+      <path d="M8 100 Q60 94 120 98 T232 96" stroke={FAINT} />
+      <path d="M30 100 l3 -8 l3 8 M44 100 l2 -6 l2 6 M178 98 l3 -8 l3 8 M200 98 l2 -6 l2 6" stroke={FAINT} />
+      <circle cx="84" cy="74" r="20" />
+      <circle cx="84" cy="74" r="16" stroke={FAINT} />
+      <path d="M84 74 V62 M84 74 L93 79" stroke={WARM} />
+      <path d="M84 54 v-5 M80 49 h8" />
+      <g stroke={FAINT}>
+        <path d="M71 74 h2 M95 74 h2 M84 87 v2" />
+      </g>
+      <path d="M140 46 Q170 24 200 46 Q170 68 140 46 Z" />
+      <circle cx="170" cy="46" r="9" />
+      <circle cx="170" cy="46" r="4" fill={WARM} stroke="none" />
+      <path d="M118 66 H132 M128 62 L132 66 L128 70" stroke={FAINT} />
+    </>
+  ),
+  'perfect-island': (
+    <>
+      <path d="M8 96 q10 -3 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0" stroke={FAINT} />
+      <path d="M70 90 Q120 58 170 90" />
+      <path d="M104 74 Q106 56 102 44 M102 44 q-10 -2 -16 4 M102 44 q10 -4 16 2 M102 44 q-4 -8 -12 -8 M102 44 q6 -8 14 -6" />
+      <path d="M140 80 Q141 66 138 58 M138 58 q-8 -2 -12 3 M138 58 q8 -3 12 2" />
+      <ellipse cx="120" cy="64" rx="70" ry="40" stroke={FAINT} strokeDasharray="2 4" />
+      <circle cx="186" cy="22" r="3" fill={WARM} stroke="none" />
+    </>
+  ),
+  'invisible-gardener': (
+    <>
+      {ground}
+      <path d="M40 100 V70 M80 100 V70 M160 100 V70 M200 100 V70 M40 76 H200 M40 86 H200" stroke={FAINT} />
+      {[56, 66, 100, 116, 134, 176, 188].map((x, i) => (
+        <g key={x}>
+          <path d={`M${x} 100 V${92 - (i % 3) * 3}`} />
+          <circle cx={x} cy={90 - (i % 3) * 3} r="2.4" fill={i === 3 ? WARM : 'none'} />
+        </g>
+      ))}
+      <Figure x={120} y={98} s={1.05} dashed />
+      <Figure x={20} y={100} s={0.75} />
+      <Figure x={222} y={100} s={0.75} />
+    </>
+  ),
+  blik: (
+    <>
+      {ground}
+      <Figure x={120} s={0.95} warm />
+      {[44, 76, 164, 196].map((x) => (
+        <Figure key={x} x={x} s={0.8} />
+      ))}
+      <path d="M106 60 L90 54 M134 60 L150 54 M108 70 L84 74 M132 70 L156 74" stroke={WARM} strokeDasharray="2 3" />
+      <path d="M112 50 l-3 -6 l4 2 l1 -6 l2 6" stroke={FAINT} />
+    </>
+  ),
+  partisan: (
+    <>
+      {ground}
+      <circle cx="200" cy="26" r="9" stroke={FAINT} />
+      <Figure x={92} s={0.95} />
+      <g stroke={WARM}>
+        <circle cx="142" cy="64" r="4.5" />
+        <path d="M132 100 L136 70 Q142 64 148 70 L156 100 Z M134 74 Q122 84 128 100" />
+      </g>
+      <path d="M100 74 Q120 66 132 74" stroke={FAINT} strokeDasharray="2 3" />
+      <Stars pts={[[30, 20], [56, 34], [150, 16], [228, 40], [100, 22]]} />
+    </>
+  ),
 }
 
 /** The plate for an experiment, or nothing if none is drawn. */

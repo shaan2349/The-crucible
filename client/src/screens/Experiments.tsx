@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { TOPICS } from '../data/syllabus'
 import { REACTIONS } from '../data/experimentReactions'
 import { ExperimentArt } from '../data/experimentArt'
 import { AiNote } from '../night/AiNote'
@@ -74,11 +75,43 @@ export function Experiments() {
 
 /* -------------------------------- the library -------------------------------- */
 
+const FILTERS = ['On the course', 'Philosophy', 'Ethics', 'Beyond the course', 'All'] as const
+type Filter = (typeof FILTERS)[number]
+const topicOf = (e: Experiment) => (e.topic ? TOPICS.find((t) => t.id === e.topic) : undefined)
+function matches(e: Experiment, f: Filter) {
+  const t = topicOf(e)
+  if (f === 'All') return true
+  if (f === 'On the course') return !!t
+  if (f === 'Beyond the course') return !t
+  if (f === 'Philosophy') return t?.paper === 'philosophy'
+  return t?.paper === 'ethics'
+}
+/** course experiments in syllabus order, then the rest */
+function courseOrder(e: Experiment) {
+  const i = e.topic ? TOPICS.findIndex((t) => t.id === e.topic) : -1
+  return i < 0 ? 1000 + EXPERIMENTS.indexOf(e) : i * 10 + EXPERIMENTS.indexOf(e) / 100
+}
+
+/** Where an experiment sits on the OCR course. */
+function CourseLabel({ e }: { e: Experiment }) {
+  const t = topicOf(e)
+  return (
+    <span style={{ fontFamily: F.inscr, fontSize: 9.5, fontWeight: 600, letterSpacing: '.16em', color: t ? C.gilt : C.muted }}>
+      {t ? `OCR · YEAR ${t.year} · ${t.title.toUpperCase()}` : 'BEYOND THE COURSE'}
+    </span>
+  )
+}
+
 function Library({ results, onOpen }: { results: Record<string, ExperimentResult>; onOpen: (e: Experiment) => void }) {
   const today = experimentOfTheDay()
-  const [domain, setDomain] = useState<Experiment['domain'] | 'All'>('All')
-  const domains = useMemo(() => ['All', ...Array.from(new Set(EXPERIMENTS.map((e) => e.domain)))] as const, [])
-  const shown = EXPERIMENTS.filter((e) => domain === 'All' || e.domain === domain)
+  // course experiments first, in the order of the course
+  const [domain, setDomain] = useState<Filter>('On the course')
+  const domains = FILTERS
+  const shown = useMemo(
+    () =>
+      EXPERIMENTS.filter((e) => matches(e, domain)).sort((a, b) => courseOrder(a) - courseOrder(b)),
+    [domain],
+  )
 
   return (
     <div className="night-enter mx-auto flex w-full max-w-[980px] flex-col gap-6 px-5 pb-14 pt-6">
@@ -95,7 +128,7 @@ function Library({ results, onOpen }: { results: Record<string, ExperimentResult
         </span>
       </button>
 
-      <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Filter by subject">
+      <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Filter by course">
         {domains.map((d) => {
           const on = domain === d
           return (
@@ -119,6 +152,7 @@ function Library({ results, onOpen }: { results: Record<string, ExperimentResult
                     <span style={{ fontFamily: F.inscr, fontSize: 9.5, fontWeight: 600, letterSpacing: '.2em', color: DOMAIN_COLOURS[e.domain] }}>{e.domain.toUpperCase()}</span>
                     {done && <span style={{ fontFamily: F.inscr, fontSize: 9.5, fontWeight: 600, letterSpacing: '.2em', color: C.gold }}>· PLAYED</span>}
                   </span>
+                  <CourseLabel e={e} />
                   <span style={{ fontFamily: F.display, fontSize: 19, lineHeight: 1.15 }}>{e.title}</span>
                   <span style={{ fontFamily: F.read, fontSize: 14, lineHeight: 1.45, color: C.body }}>{e.teaser}</span>
                 </span>
@@ -231,6 +265,7 @@ function Play({ exp, onDone, onNext }: { exp: Experiment; onDone: (r: Experiment
     <div className="mx-auto flex w-full max-w-[680px] flex-col gap-5 px-5 pb-16 pt-7">
       <div className="night-enter flex flex-col items-center gap-2 text-center">
         <span style={{ fontFamily: F.inscr, fontSize: 10.5, fontWeight: 600, letterSpacing: '.28em', color: colour }}>{exp.domain.toUpperCase()}</span>
+        <CourseLabel e={exp} />
         <h2 className="m-0" style={{ fontFamily: F.display, fontWeight: 400, fontSize: 'clamp(30px, 7vw, 42px)', lineHeight: 1.08 }}>
           {exp.title}
         </h2>

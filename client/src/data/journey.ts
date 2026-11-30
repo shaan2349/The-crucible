@@ -19,6 +19,11 @@ export const EXPERIMENT_STOPS: Record<string, { experiment: string; invite: stri
   thomson: { experiment: 'violinist', invite: 'You wake in a hospital, connected to a stranger. Let us find out what you owe him.' },
   parfit: { experiment: 'teleporter', invite: 'Step into my machine. The question is who steps out.' },
   sen: { experiment: 'lottery-of-birth', invite: 'Two students work just as hard. Tell me which one deserves more.' },
+  paley: { experiment: 'paleys-watch', invite: 'I found something on a heath that I cannot stop thinking about. Come and look.' },
+  gaunilo: { experiment: 'perfect-island', invite: 'Anselm has an argument I must answer. Let me show you an island.' },
+  flew: { experiment: 'invisible-gardener', invite: 'Two explorers, one garden, and a gardener no one has ever seen. Decide for yourself.' },
+  hare: { experiment: 'blik', invite: 'Let me tell you about a student who believed his teachers were plotting against him.' },
+  mitchell: { experiment: 'partisan', invite: 'Imagine you fight in a resistance, and you meet a Stranger one night.' },
   aquinas: { experiment: 'euthyphro', invite: 'Socrates asked a question about the gods that I spent my life answering. Try it yourself.' },
 }
 

@@ -645,4 +645,138 @@ export const REACTIONS: Record<string, Record<Combo, Reaction>> = {
       'If no one deserves their luck, who should decide how its rewards are shared?',
     ),
   },
+  'paleys-watch': {
+    aa: r(
+      'For you, the watch shows a maker, and the eye, far more intricate, points to a designer too.',
+      ['paley', 'Exactly my argument. If a watch needs a watchmaker, an eye, which is more complex and more perfectly fitted to its purpose, needs a designer with intelligence beyond ours.'],
+      ['hume', 'But we have seen watches made; we have never seen a universe made. And even granting a designer, why one, why perfect, why good? Your analogy carries less than you think.'],
+      'If nature does show design, what can you actually conclude about the designer?',
+    ),
+    ab: r(
+      'The watch shows you a maker, but you think evolution explains the eye without one. You accept the challenge of evolution.',
+      ['dawkins', 'Precisely. Natural selection is the blind watchmaker: tiny useful changes over vast time build complexity with no foresight. The analogy breaks where living things begin.'],
+      ['paley', 'Then explain where the laws that allow such gradual building came from. Even a process that makes eyes is a kind of mechanism, and mechanisms suggest a mind.'],
+      'Could evolution itself be part of a design, or does it remove the need for one entirely?',
+    ),
+    ba: r(
+      'The watch alone did not convince you, yet the eye seems to you like design. Living things weigh more with you than machines.',
+      ['aquinas', 'You see what my Fifth Way describes: things without intelligence, like the parts of an eye, act together towards an end, as an arrow flies to its target because an archer aims it.'],
+      ['hume', 'Living things grow and reproduce. So the universe may be more like a plant or an animal than a machine, and then it needs no designer outside it.'],
+      'Is order in nature better explained by a mind, or by the way living things grow?',
+    ),
+    bb: r(
+      'Neither the watch nor the eye convinces you of a designer. You want more than an analogy.',
+      ['hume', 'A wise sceptic. We cannot argue from the parts of the world we know to the cause of the whole. The analogy is weak, and the conclusion goes far beyond the evidence.'],
+      ['paley', 'Even if you have never seen a watch made, you would still know it was designed. The marks of contrivance speak for themselves, in the watch and in the eye.'],
+      'What would count, for you, as evidence of design in nature?',
+    ),
+  },
+
+  'perfect-island': {
+    aa: r(
+      'You first thought Anselm’s argument worked, but the island persuaded you it proves too much.',
+      ['gaunilo', 'That is why I wrote. If the reasoning really worked, it would fill the sea with perfect islands. Something in it must be wrong.'],
+      ['anselm', 'The island is not a fair copy. An island can always be imagined better. God is the one being whose non-existence cannot even be conceived. That makes the case unique.'],
+      'Is there a real difference between “the greatest island” and “the greatest possible being”?',
+    ),
+    ab: r(
+      'You think Anselm’s argument works, and that God is a special case the island cannot touch.',
+      ['anselm', 'Yes. Islands are limited things; their greatness has no maximum. Only God exists necessarily, and to deny it is to contradict yourself.'],
+      ['kant', 'Yet existence is not a property that makes something greater. Saying a thing exists adds nothing to the idea of it. The argument fails for God and islands alike.'],
+      'Can existence make something greater, or is it something else entirely?',
+    ),
+    ba: r(
+      'You thought something was wrong with the argument, and the island showed you what: the same logic proves absurd things.',
+      ['gaunilo', 'Just so. An idea, however perfect, does not reach out of the mind and make itself real. We must find out what exists, not define it.'],
+      ['anselm', 'You give up too quickly. Read my second argument: God cannot be thought not to exist. No island makes that claim.'],
+      'Can you think of anything that must exist simply because of what it is?',
+    ),
+    bb: r(
+      'You think the argument fails, but not because of the island, since God is a special case. The flaw must lie elsewhere.',
+      ['kant', 'Then look at the word “exists”. It is not a real predicate. A hundred real coins contain no more coins than a hundred imagined ones. That, not the island, is the fatal flaw.'],
+      ['anselm', 'You agree God is unlike any island. Then follow the thought through: a being that cannot be conceived not to exist must exist.'],
+      'If the island is not the problem, what exactly goes wrong in the argument?',
+    ),
+  },
+
+  'invisible-gardener': {
+    aa: r(
+      'You still believe in the gardener, and you think the claim still means something, even though no test could detect him.',
+      ['mitchell', 'Believers do feel the weight of what counts against them. But trust can reasonably survive, like a partisan trusting a Stranger. Your belief is tested, not empty.'],
+      ['flew', 'Then tell me what would ever make you give it up. If the answer is nothing, your gardener differs not at all from no gardener.'],
+      'What, if anything, would make you change your mind about something you believe deeply?',
+    ),
+    ab: r(
+      'You wanted to believe in the gardener, but you now think the claim has died the death of a thousand qualifications.',
+      ['flew', 'You have seen my point. Each qualification protects the claim from refutation, and each one empties it of content, until nothing is left to assert.'],
+      ['hare', 'Yet the believer’s way of seeing the garden still matters. Perhaps it was never a hypothesis at all, but a blik, a way of looking at everything.'],
+      'Can a belief be important even if it does not state a testable fact?',
+    ),
+    ba: r(
+      'You doubt the gardener, yet you think the believer’s claim still means something.',
+      ['hare', 'Exactly. Beliefs like this are bliks: they cannot be tested, yet they shape how a person sees and lives. They are not meaningless.'],
+      ['ayer', 'If no observation could ever show it true or false, it says nothing at all. Feeling that it means something does not make it meaningful.'],
+      'Is a statement meaningful if it matters to someone, or only if it can be tested?',
+    ),
+    bb: r(
+      'You doubt the gardener, and you think a claim that nothing could disprove says nothing at all.',
+      ['ayer', 'Quite right. A claim that no possible experience could verify is literally meaningless, whether it is about gardeners or God.'],
+      ['mitchell', 'But believers do let evidence count against their faith; they agonise over suffering. Faith is not simply unfalsifiable, so it is not simply empty.'],
+      'Are religious claims really unfalsifiable, or do believers let some things count against them?',
+    ),
+  },
+
+  blik: {
+    aa: r(
+      'You think the lunatic’s belief asserts nothing, and that religious belief is a blik too. So you see religion as a way of seeing, not a claim.',
+      ['flew', 'Then you have given up the claim that God really exists. Few believers would accept that their faith asserts nothing about God.'],
+      ['hare', 'Asserts nothing, perhaps, but it is not nothing. The difference between a sane blik and an insane one is the difference between a good life and a tormented one.'],
+      'If a belief is not a claim about facts, can it still be true or false?',
+    ),
+    ab: r(
+      'You think the lunatic’s belief is meaningless, but that religious belief is different: it makes claims about God.',
+      ['flew', 'Then those claims must face my challenge. What would count against them? If nothing, they are as empty as the lunatic’s.'],
+      ['mitchell', 'Believers do make claims, and they feel the evidence against them. That is what makes faith a reasoned trust, not a blik.'],
+      'What separates a religious claim from the lunatic’s belief about the dons?',
+    ),
+    ba: r(
+      'You think the lunatic’s belief clearly matters, and that religious belief is a blik: a framework for seeing everything.',
+      ['hare', 'Yes. No test could show your trust in your car’s steel to be right, yet you live by it. Religious belief is a blik of that kind, and a sane one.'],
+      ['flew', 'But if faith is only a blik, it no longer claims that God exists. Is that what you believe?'],
+      'What bliks do you live by that no evidence could prove?',
+    ),
+    bb: r(
+      'You think the lunatic’s belief matters, but that religious belief is more than a blik: it claims facts about God.',
+      ['mitchell', 'Faith is a reasoned trust. It claims truth, and it lets evidence count, while not giving up at the first difficulty.'],
+      ['wittgenstein', 'Careful. Religious words get their meaning from the life in which they are used. Treating them as factual hypotheses may misunderstand them.'],
+      'How could a religious claim be tested, if at all?',
+    ),
+  },
+
+  partisan: {
+    aa: r(
+      'You trust the Stranger, and you think that trust can reasonably survive evidence against it.',
+      ['mitchell', 'This is exactly my partisan. He admits the evidence counts against his trust, but his meeting with the Stranger gives him good reason to keep it.'],
+      ['flew', 'But if no betrayal could ever be enough, your trust no longer tells us anything about the Stranger.'],
+      'When does trusting someone despite the evidence become foolish?',
+    ),
+    ab: r(
+      'You trusted the Stranger, but after seeing him in enemy uniform, the evidence won.',
+      ['flew', 'Sensible. A belief that survives everything says nothing. You let the facts decide, as a claim about the world should.'],
+      ['mitchell', 'Yet you gave up quickly. The partisan knows the Stranger in a way his friends do not. Sometimes trust rightly waits for an explanation.'],
+      'How much evidence should it take to make you stop trusting someone?',
+    ),
+    ba: r(
+      'You wanted evidence before trusting, but once you did trust, you think it can survive evidence against it.',
+      ['hare', 'Once trust takes hold, it shapes how we see everything the Stranger does. That is how a blik works.'],
+      ['mitchell', 'Your caution at the start is wise, and so is your steadiness after. Faith should be neither blind at the start nor fragile at the end.'],
+      'Should it be harder to start trusting someone than to keep trusting them?',
+    ),
+    bb: r(
+      'You want evidence before trusting, and you think evidence must win in the end.',
+      ['flew', 'Exactly. Any claim worth making must say what would count against it. Trust that ignores the evidence is not trust in anything definite.'],
+      ['mitchell', 'Evidence does count. But trust between persons is not like testing a theory. Sometimes we rightly hold on, waiting to understand.'],
+      'Is trusting a person different from believing a theory?',
+    ),
+  },
 }
