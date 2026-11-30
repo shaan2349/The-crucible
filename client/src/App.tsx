@@ -57,6 +57,7 @@ function App() {
                 <Route path="archive" element={<Navigate to="/app/hall" replace />} />
                 <Route path="experiments" element={<Experiments />} />
                 <Route path="academy" element={<Academy />} />
+                <Route path="academy/quiz/:topic" element={<Academy />} />
                 <Route path="academy/:qid" element={<Academy />} />
                 <Route path="journey" element={<Journey />} />
                 <Route path="journey/:id" element={<Journey />} />

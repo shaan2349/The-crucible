@@ -21,6 +21,7 @@ const KEYS = {
   journey: 'crucible:journey',
   academy: 'crucible:academy',
   academyDrafts: 'crucible:academyDrafts',
+  quizzes: 'crucible:quizzes',
 } as const
 
 export type Language = 'simple' | 'standard' | 'scholarly'
@@ -302,4 +303,14 @@ export function saveDraft(questionId: string, mode: 'essay' | 'plan', text: stri
   if (text.trim()) all[`${questionId}|${mode}`] = text
   else delete all[`${questionId}|${mode}`]
   save(KEYS.academyDrafts, all)
+}
+
+/** Best quiz score per topic, out of the number of questions. */
+export function loadQuizScores(): Record<string, { best: number; of: number }> {
+  return load<Record<string, { best: number; of: number }>>(KEYS.quizzes, {})
+}
+export function saveQuizScore(topic: string, score: number, of: number): void {
+  const all = loadQuizScores()
+  if (!all[topic] || score > all[topic].best) all[topic] = { best: score, of }
+  save(KEYS.quizzes, all)
 }

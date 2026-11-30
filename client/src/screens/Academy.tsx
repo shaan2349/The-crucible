@@ -10,7 +10,8 @@ import { mindful } from '../night/support'
 import { PAPERS, TOPICS, type PaperId, type Topic } from '../data/syllabus'
 import { EXAM_QUESTIONS, questionsFor, type ExamQuestion } from '../data/examQuestions'
 import { philosopherById } from '../data/philosophers'
-import { loadAttempts, loadDraft, saveAttempt, saveDraft, type EssayAttempt } from '../lib/storage'
+import { loadAttempts, loadDraft, loadQuizScores, saveAttempt, saveDraft, saveQuizScore, type EssayAttempt } from '../lib/storage'
+import { QUIZZES } from '../data/quizzes'
 import * as api from '../lib/api'
 
 /**
@@ -26,9 +27,10 @@ const paperOf = (t: Topic) => PAPERS.find((p) => p.id === t.paper)!
 
 export function Academy() {
   useAmbience('hall')
-  const { qid } = useParams()
+  const { qid, topic: quizTopic } = useParams()
   const navigate = useNavigate()
   const question = qid ? EXAM_QUESTIONS.find((q) => q.id === qid) : undefined
+  const quiz = quizTopic && QUIZZES[quizTopic] ? TOPICS.find((t) => t.id === quizTopic) : undefined
   const [attempts, setAttempts] = useState(() => loadAttempts())
 
   return createPortal(
@@ -37,9 +39,9 @@ export function Academy() {
       <header className="relative z-[1] flex items-center gap-3 border-b px-4 py-2" style={{ borderColor: C.line, background: 'rgba(11,13,17,.7)', paddingTop: 'max(8px, env(safe-area-inset-top))' }}>
         <button
           type="button"
-          onClick={() => navigate(question ? '/app/academy' : '/app')}
+          onClick={() => navigate(question || quiz ? '/app/academy' : '/app')}
           className="night-btn flex h-11 w-11 items-center justify-center rounded-full"
-          aria-label={question ? 'Back to all questions' : 'Back to the sanctuary'}
+          aria-label={question || quiz ? 'Back to all questions' : 'Back to the sanctuary'}
         >
           <ArrowLeft className="h-5 w-5" />
         </button>
@@ -48,12 +50,14 @@ export function Academy() {
             The Academy
           </h1>
           <span style={{ fontFamily: F.inscr, fontSize: 10, fontWeight: 600, letterSpacing: '.26em', color: C.gilt }}>
-            {question ? `${paperOf(topicOf(question)).short.toUpperCase()} · YEAR ${topicOf(question).year}` : 'OCR A LEVEL · 40-MARK ESSAYS'}
+            {question ? `${paperOf(topicOf(question)).short.toUpperCase()} · YEAR ${topicOf(question).year}` : quiz ? `QUICK QUIZ · ${quiz.title.toUpperCase()}` : 'OCR A LEVEL · 40-MARK ESSAYS'}
           </span>
         </div>
       </header>
       <main className="relative z-[1] min-h-0 flex-1 overflow-y-auto">
-        {question ? (
+        {quiz ? (
+          <Quiz key={quiz.id} topic={quiz} />
+        ) : question ? (
           <Practice
             key={question.id}
             question={question}
@@ -83,6 +87,7 @@ function Library({ attempts }: { attempts: EssayAttempt[] }) {
   const [paper, setPaper] = useState<PaperId>('philosophy')
   const [year, setYear] = useState<12 | 13>(12)
   const topics = TOPICS.filter((t) => t.paper === paper && t.year === year)
+  const [quizScores] = useState(() => loadQuizScores())
   const best = useMemo(() => {
     const m = new Map<string, number>()
     for (const a of attempts) if (a.mode === 'essay') m.set(a.questionId, Math.max(m.get(a.questionId) ?? 0, a.marking.total))
@@ -131,6 +136,12 @@ function Library({ attempts }: { attempts: EssayAttempt[] }) {
               {t.title}
             </h2>
             <span style={{ fontFamily: F.read, fontSize: 14, color: C.muted }}>{t.summary}</span>
+            {QUIZZES[t.id] && (
+              <Link to={`/app/academy/quiz/${t.id}`} className="mt-1 self-start rounded-full border px-3 py-1.5 no-underline" style={{ borderColor: C.line, color: C.gold, fontSize: 13.5 }}>
+                Quick quiz · {QUIZZES[t.id].length} questions
+                {quizScores[t.id] ? ` · best ${quizScores[t.id].best}/${quizScores[t.id].of}` : ''}
+              </Link>
+            )}
           </div>
           <ul className="m-0 flex list-none flex-col gap-2 p-0">
             {questionsFor(t.id).map((q) => {
@@ -503,3 +514,97 @@ function useTimer() {
   }
 }
 
+
+/* ---------------------------------- quizzes ---------------------------------- */
+
+/** One question at a time; the answer and why appear once you choose. */
+function Quiz({ topic }: { topic: Topic }) {
+  const items = QUIZZES[topic.id]
+  const [i, setI] = useState(0)
+  const [picked, setPicked] = useState<number | null>(null)
+  const [score, setScore] = useState(0)
+  const done = i >= items.length
+  const it = items[Math.min(i, items.length - 1)]
+
+  function choose(k: number) {
+    if (picked !== null) return
+    setPicked(k)
+    if (k === it.answer) setScore((s) => s + 1)
+  }
+  function next() {
+    const last = i + 1 >= items.length
+    if (last) saveQuizScore(topic.id, score, items.length)
+    setPicked(null)
+    setI(i + 1)
+  }
+
+  if (done)
+    return (
+      <div className="night-enter mx-auto flex w-full max-w-[640px] flex-col items-center gap-4 px-5 pb-16 pt-10 text-center">
+        <span style={{ fontFamily: F.inscr, fontSize: 10.5, fontWeight: 600, letterSpacing: '.26em', color: C.gold }}>{topic.title.toUpperCase()}</span>
+        <p className="m-0" style={{ fontFamily: F.display, fontSize: 56, lineHeight: 1, color: C.gold }}>
+          {score}
+          <span style={{ fontSize: 24, color: C.muted }}>/{items.length}</span>
+        </p>
+        <p className="m-0" style={{ fontFamily: F.read, fontSize: 17, color: C.body }}>
+          {score === items.length ? 'Every one right. Now use it in an essay.' : score >= items.length - 1 ? 'Nearly all right. Check the one you missed, then try an essay.' : 'Read the explanations again, then have another go.'}
+        </p>
+        <div className="grid w-full grid-cols-1 gap-2.5 sm:grid-cols-2">
+          <button type="button" onClick={() => { setI(0); setScore(0); setPicked(null) }} className="btn-bronze night-btn min-h-[48px] rounded border" style={{ borderColor: C.lineStrong, color: '#E9D5A6' }}>
+            Try again
+          </button>
+          <Link to={`/app/academy/${questionsFor(topic.id)[0]?.id ?? ''}`} className="btn-gilt night-btn flex min-h-[48px] items-center justify-center rounded no-underline" style={{ background: C.gilt, color: C.night, fontWeight: 600 }}>
+            Write an essay on this
+          </Link>
+        </div>
+      </div>
+    )
+
+  return (
+    <div className="night-enter mx-auto flex w-full max-w-[640px] flex-col gap-4 px-5 pb-16 pt-7">
+      <span style={{ fontFamily: F.inscr, fontSize: 10.5, fontWeight: 600, letterSpacing: '.24em', color: C.gilt }}>
+        QUESTION {i + 1} OF {items.length} · {score} RIGHT
+      </span>
+      <h2 className="m-0" style={{ fontFamily: F.display, fontWeight: 400, fontSize: 'clamp(22px, 5vw, 28px)', lineHeight: 1.25 }}>
+        {it.q}
+      </h2>
+      <div className="flex flex-col gap-2" role="group" aria-label="Answers">
+        {it.options.map((o, k) => {
+          const right = picked !== null && k === it.answer
+          const wrong = picked === k && k !== it.answer
+          return (
+            <button
+              key={k}
+              type="button"
+              onClick={() => choose(k)}
+              disabled={picked !== null}
+              className="panel-stone night-btn min-h-[52px] rounded px-4 py-3 text-left"
+              style={{
+                border: `1px solid ${right ? '#7FC4A6' : wrong ? C.ember : C.line}`,
+                background: right ? 'rgba(127,196,166,.12)' : wrong ? 'rgba(224,122,98,.1)' : undefined,
+                color: C.ivory,
+                fontFamily: F.read,
+                fontSize: 16,
+                lineHeight: 1.4,
+              }}
+            >
+              {o}
+              {right && <span style={{ color: '#7FC4A6' }}> ✓</span>}
+            </button>
+          )
+        })}
+      </div>
+      {picked !== null && (
+        <div className="night-enter flex flex-col gap-3">
+          <p className="m-0 rounded p-3.5" style={{ background: 'rgba(194,161,94,.1)', border: `1px solid ${C.line}`, fontFamily: F.read, fontSize: 15.5, lineHeight: 1.55, color: C.body }}>
+            <b style={{ color: picked === it.answer ? '#7FC4A6' : C.ember }}>{picked === it.answer ? 'Right. ' : 'Not quite. '}</b>
+            {it.why}
+          </p>
+          <button type="button" onClick={next} className="btn-gilt night-btn min-h-[50px] rounded" style={{ background: C.gilt, color: C.night, fontWeight: 600, fontSize: 16 }}>
+            {i + 1 >= items.length ? 'See your score' : 'Next question'}
+          </button>
+        </div>
+      )}
+    </div>
+  )
+}
