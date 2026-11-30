@@ -11,7 +11,7 @@ import { experimentsRouter } from './routes/experiments.js'
 import { journeyRouter } from './routes/journey.js'
 import { examRouter } from './routes/exam.js'
 import { modelFor } from './claude.js'
-import { today } from './usage.js'
+import { recentFailures, today } from './usage.js'
 
 const app = express()
 const port = process.env.PORT ?? 8787
@@ -95,6 +95,7 @@ app.get('/api/status', (_req, res) => {
       background: modelFor('select_opponents', 'light'),
     },
     spentSinceWaking: today(),
+    recentUnusableReplies: recentFailures(),
   })
 })
 

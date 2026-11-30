@@ -56,3 +56,14 @@ export function summary() {
     .map(([k, v]) => `${k} ${v.calls}× $${v.cost.toFixed(2)}`)
     .join(', ')
 }
+
+/** The last few replies that could not be used, for the status page. */
+const failures: Record<string, string>[] = []
+export function noteFailure(f: Record<string, string>) {
+  failures.push({ at: new Date().toISOString(), ...f })
+  if (failures.length > 5) failures.shift()
+  console.warn('[unusable reply]', JSON.stringify(f))
+}
+export function recentFailures() {
+  return failures
+}

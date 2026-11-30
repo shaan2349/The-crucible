@@ -128,7 +128,8 @@ ${answer}
           missing: { type: 'array', items: { type: 'string' }, maxItems: 4 },
           nextStep: { type: 'string' },
         },
-        required: ['verdict', 'ao1', 'ao2', 'strengths', 'improvements', 'missing', 'nextStep'],
+        // only the marks are essential; feedback lists may be short or absent
+        required: ['ao1', 'ao2'],
       },
       maxTokens: 1800,
     })

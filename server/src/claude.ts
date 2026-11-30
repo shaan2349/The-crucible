@@ -1,6 +1,6 @@
 import Anthropic from '@anthropic-ai/sdk'
 import { parsePartialJson } from './partialJson.js'
-import { recordUsage } from './usage.js'
+import { noteFailure, recordUsage } from './usage.js'
 
 const apiKey = process.env.ANTHROPIC_API_KEY
 if (!apiKey) {
@@ -158,6 +158,15 @@ export async function structured<T>(opts: {
         return input as T
       }
     }
+    // remember why, so the status page can show it
+    noteFailure({
+      tool: opts.toolName,
+      model,
+      stop: String(response.stop_reason),
+      blocks: response.content.map((b) => b.type).join(','),
+      keys: toolUse && toolUse.type === 'tool_use' && toolUse.input && typeof toolUse.input === 'object' ? Object.keys(toolUse.input as object).join(',') : '',
+      missing: toolUse && toolUse.type === 'tool_use' && toolUse.input && typeof toolUse.input === 'object' ? required.filter((k) => (toolUse.input as Record<string, unknown>)[k] == null).join(',') : 'no tool call',
+    })
   }
   throw new Error('Claude did not return a tool_use block')
 }
