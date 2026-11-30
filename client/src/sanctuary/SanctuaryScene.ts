@@ -12,7 +12,7 @@ import { buildGalley, buildHearthSmoke, buildHillside, buildMist, buildSea, buil
  * plates and handles navigation; this class only draws and moves.
  */
 
-export type PlaceId = 'temple' | 'symposium' | 'hall' | 'oracle' | 'landscape'
+export type PlaceId = 'temple' | 'symposium' | 'hall' | 'oracle' | 'landscape' | 'academy'
 
 export interface PlaceAnchor {
   id: PlaceId
@@ -46,6 +46,7 @@ const SPOTS: Record<PlaceId, { x: number; z: number; label: number }> = {
   hall: { x: 5.8, z: -2.2, label: 2.4 },
   oracle: { x: -4.6, z: 4.6, label: 2.2 },
   landscape: { x: 4.8, z: 4.4, label: 2.0 },
+  academy: { x: -1.7, z: 1.5, label: 1.9 },
 }
 
 export class SanctuaryScene {
@@ -1081,6 +1082,60 @@ export class SanctuaryScene {
         this.scene.add(sm)
         this.smoke.push(sm)
       }
+    }
+
+    // The Academy: an exedra, a curved stone bench under a ring of columns, a lamp on the lectern
+    {
+      const g = new THREE.Group()
+      const R = 1.25
+      const floor = new THREE.Mesh(new THREE.CylinderGeometry(R + 0.25, R + 0.3, 0.2, 40, 1, false, Math.PI / 2, Math.PI), marble)
+      floor.position.y = 0.1
+      g.add(floor)
+      const front = new THREE.Mesh(new THREE.BoxGeometry((R + 0.25) * 2, 0.2, 0.5), marble)
+      front.position.set(0, 0.1, 0.25)
+      g.add(front)
+      // the curved bench and the low wall behind it, open towards the path
+      const bench = new THREE.Mesh(new THREE.CylinderGeometry(R - 0.05, R - 0.05, 0.42, 40, 1, false, Math.PI / 2, Math.PI), marble)
+      bench.position.y = 0.2 + 0.21
+      bench.scale.set(1, 1, 1)
+      g.add(bench)
+      const seat = new THREE.Mesh(new THREE.TorusGeometry(R - 0.12, 0.12, 6, 40, Math.PI), marble)
+      seat.rotation.x = Math.PI / 2
+      seat.rotation.z = Math.PI
+      seat.position.y = 0.62
+      g.add(seat)
+      const wall = new THREE.Mesh(new THREE.CylinderGeometry(R + 0.12, R + 0.12, 0.9, 40, 1, true, Math.PI / 2, Math.PI), new THREE.MeshStandardMaterial({ color: 0x4e4236, roughness: 0.9, side: THREE.DoubleSide }))
+      wall.position.y = 0.2 + 0.45
+      g.add(wall)
+      // columns around the back, carrying a curved lintel
+      const cg = column(1.35, 0.075)
+      for (let i = 0; i < 7; i++) {
+        const a = Math.PI / 2 + (i / 6) * Math.PI
+        const c = new THREE.Mesh(cg, marble)
+        c.position.set(Math.sin(a) * (R + 0.2), 0.2 + 0.675, Math.cos(a) * (R + 0.2))
+        g.add(c)
+      }
+      const lintel = new THREE.Mesh(new THREE.TorusGeometry(R + 0.2, 0.09, 6, 40, Math.PI), roofMat)
+      lintel.rotation.x = Math.PI / 2
+      lintel.rotation.z = Math.PI
+      lintel.position.y = 0.2 + 1.35 + 0.05
+      g.add(lintel)
+      // the lectern, with an open scroll and a small lamp
+      const lectern = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.7, 0.22), marble)
+      lectern.position.set(0, 0.2 + 0.35, 0.1)
+      g.add(lectern)
+      const top = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.04, 0.3), marble)
+      top.position.set(0, 0.2 + 0.72, 0.1)
+      top.rotation.x = -0.35
+      g.add(top)
+      const scroll = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.2), new THREE.MeshStandardMaterial({ color: 0xeadfc4, emissive: 0xffc070, emissiveIntensity: 0.35, roughness: 0.9 }))
+      scroll.position.set(0, 0.2 + 0.75, 0.12)
+      scroll.rotation.x = -0.35 - Math.PI / 2 + Math.PI / 2
+      g.add(scroll)
+      const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6), warm)
+      lamp.position.set(0.2, 0.2 + 0.8, 0.05)
+      g.add(lamp)
+      place('academy', g, 1.0, 1.4, 1.9)
     }
 
     // Your Landscape: a cluster of small temples, one for each belief you have tested (ghosts until you have)

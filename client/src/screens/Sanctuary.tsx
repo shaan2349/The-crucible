@@ -52,7 +52,8 @@ const PLACES: Place[] = [
   { id: 'symposium', to: '/app/symposium', name: 'The Symposium', sub: 'TALK IT THROUGH', lx: 466, ly: 478, px: 470, py: 520, delay: 0.7, description: 'Talk something real through with philosophers' },
   { id: 'hall', to: '/app/hall', name: 'Hall of Minds', sub: `${PHILOSOPHERS.length} THINKERS`, lx: 742, ly: 498, px: 736, py: 540, delay: 0.95, description: 'Meet the thinkers of the A Level course, and more' },
   { id: 'oracle', to: '/app/experiments', name: 'Thought Experiments', sub: 'PLAY THE GREAT PUZZLES', lx: 448, ly: 636, px: 448, py: 672, delay: 1.2, description: 'Play the great thought experiments of philosophy' },
-  { id: 'landscape', to: '/app/journey', name: 'The Journey', sub: 'MEET THEM ONE BY ONE', lx: 738, ly: 666, px: 760, py: 700, delay: 1.45, description: 'Journey through history, meeting each thinker in turn' },
+  { id: 'landscape', to: '/app/journey', name: 'The Journey', sub: 'MEET THEM ONE BY ONE', lx: 738, ly: 666, px: 760, py: 700, delay: 1.45, description: 'Journey through the course, meeting each thinker in turn' },
+  { id: 'academy', to: '/app/academy', name: 'The Academy', sub: 'PRACTISE FOR THE EXAM', lx: 600, ly: 556, px: 604, py: 600, delay: 1.6, description: 'Write 40-mark essays and get them marked like the exam' },
 ]
 
 const QUOTES = quotesForToday()
@@ -372,6 +373,18 @@ export function Sanctuary() {
               <path d="M436 692 Q448 700 460 692 Z" fill="#8a6a3c" />
               <path className="flame" d="M448 690 C 440 682, 444 670, 448 662 C 452 670, 458 682, 448 690 Z" fill="#FFB066" />
               <path className="flame" d="M448 688 C 444 682, 446 676, 448 671 C 450 676, 453 682, 448 688 Z" fill="#FFF0C8" style={{ animationDelay: '-.3s' }} />
+            </Building>
+
+            {/* The Academy: a curved bench under columns, a lamp on the lectern */}
+            <Building place={PLACES[5]} onGo={go} onKey={onKey}>
+              <ellipse className="lit" cx="604" cy="604" rx="54" ry="26" fill="url(#sWarm)" filter="url(#sSoft)" style={{ animationDelay: '1.6s' }} />
+              <path d="M566 618 Q604 588 642 618 L642 624 L566 624 Z" fill={C.stone} stroke={C.stoneEdge} />
+              {[572, 584, 598, 610, 624, 636].map((x, i) => (
+                <rect key={x} x={x - 2} y={594 + Math.abs(i - 2.5) * 2} width="4" height={22 - Math.abs(i - 2.5) * 2} fill="#CFC6B1" opacity=".85" />
+              ))}
+              <path d="M566 596 Q604 576 642 596" stroke="#DCD3BF" strokeWidth="4" fill="none" opacity=".9" />
+              <rect x="600" y="606" width="8" height="12" fill="#D8CFBB" />
+              <circle className="lit" cx="612" cy="604" r="3" fill="#FFD9A0" style={{ animationDelay: '1.7s' }} />
             </Building>
 
             {/* Your Landscape: small temples down the slope */}
