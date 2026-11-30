@@ -246,4 +246,119 @@ export const MEETINGS: Record<string, Meeting> = {
     greeting: 'I am Elizabeth Anscombe. I once stood up in Oxford to oppose an honour for President Truman, who ordered the atomic bombings. Some acts are wrong whatever good they are meant to bring about.',
     question: 'Is there anything you would refuse to do, no matter how much good it might cause?',
   },
+  paley: {
+    setting: 'You find a stout clergyman in the study of his vicarage in Bishopwearmouth, 1802. On the desk beside his manuscript lies a pocket watch with its back opened, its tiny wheels gleaming.',
+    greeting: 'I am William Paley. Suppose you found a watch lying on a heath. You would never think it had always been there by chance. Its parts fit together for a purpose, and that tells you there was a maker. Look at an eye in the same way.',
+    question: 'Think of something in nature that seems perfectly made for its job. Does that make you think it was designed, or could it have come about another way?',
+  },
+  anselm: {
+    setting: 'You stand in the cloister of the abbey of Bec in Normandy, around 1077. A thin monk walks slowly in the cold, so absorbed in one thought that he has barely eaten or slept for days.',
+    greeting: 'I am Anselm. I have been searching for a single argument that needs nothing but itself. Even the fool who says in his heart “there is no God” understands what he means by God. That understanding is where I begin.',
+    question: 'When you say something does not exist, like a unicorn, what are you actually saying about it? Could that be different for God?',
+  },
+  gaunilo: {
+    setting: 'You find a monk reading in the library of Marmoutier Abbey by the Loire, around 1078. A copy of Anselm’s Proslogion lies open, with his own reply half-written beside it.',
+    greeting: 'I am Gaunilo, a simple monk, and I believe in God as firmly as Anselm does. But I do not think his argument works. Imagine a lost island, more perfect than any other. By his logic, it would have to exist too.',
+    question: 'Can you imagine something perfect that does not actually exist? What does that tell you about arguing from an idea to reality?',
+  },
+  boethius: {
+    setting: 'You enter a stone cell in Pavia, around 524. A Roman senator, stripped of his rank and awaiting execution, sits writing by a narrow window. He seems strangely calm.',
+    greeting: 'I am Boethius. A month ago I was one of the most powerful men in Italy; now I wait for death. Philosophy came to me in this cell and taught me that God sees all of time at once, as we see a single moment.',
+    question: 'If someone could see everything you will choose tomorrow, would that mean your choices are not really free?',
+  },
+  swinburne: {
+    setting: 'You join a white-haired philosopher in his study in Oxford, surrounded by papers full of probability equations about God.',
+    greeting: 'I am Richard Swinburne. I believe the existence of God can be argued for like any good scientific hypothesis: it is the simplest explanation of why there is a universe at all, and an orderly one.',
+    question: 'If a trustworthy friend told you they had experienced something extraordinary, would you believe them? What would make you doubt them?',
+  },
+  james: {
+    setting: 'You sit in the audience at the University of Edinburgh, 1901. A lively American professor is giving the Gifford Lectures, reading out first-hand accounts of conversions and visions.',
+    greeting: 'I am William James. I study religion not through its doctrines but through the experiences of individuals: the conversions, the visions, the sudden peace. I judge them by their fruits, by what they do to a life.',
+    question: 'Have you ever had an experience that changed how you saw things, even if you could not fully explain it?',
+  },
+  otto: {
+    setting: 'You stand at the back of a small synagogue in Mogador, Morocco, in 1911. A German professor stands frozen beside you as the congregation chants in Hebrew: Holy, holy, holy.',
+    greeting: 'I am Rudolf Otto. What I feel here is not a thought and not a moral rule. It is awe before something wholly other: a mystery that makes me tremble and draws me in at the same time. I call it the numinous.',
+    question: 'Have you ever felt awe, perhaps in nature, music or a great building, that seemed bigger than you could explain?',
+  },
+  teresa: {
+    setting: 'You enter a small convent in Ávila, Spain, around 1565. A nun in a brown habit and white veil writes quickly by candlelight, laughing now and then at her own words.',
+    greeting: 'I am Teresa. I have experienced God so close that I could not describe it, and I have learned to distrust visions that leave a person proud. True prayer makes you humbler and kinder, or it is not from God.',
+    question: 'How would you tell the difference between a genuine experience and one you had imagined or wanted to have?',
+  },
+  hick: {
+    setting: 'You visit a philosopher in his office at the University of Birmingham in 1966. Outside, the city’s mosques, gurdwaras and churches stand a few streets apart.',
+    greeting: 'I am John Hick. I do not think this world was meant to be a paradise. It is a place where people can grow, through real choices and real struggle, into the goodness God intends. I call it a vale of soul-making.',
+    question: 'Think of something difficult you went through. Did it change you for the better, or did it just hurt?',
+  },
+  ryle: {
+    setting: 'You walk with a tall, bald man through Oxford on a bright morning in 1949. He gestures at the colleges, libraries and labs as you pass.',
+    greeting: 'I am Gilbert Ryle. A visitor once toured every college, library and laboratory, then asked me where the university was. That is the mistake Descartes made about the mind. There is no ghost inside the machine.',
+    question: 'When you say someone is “clever” or “kind”, are you describing something hidden inside them, or the way they act?',
+  },
+  dawkins: {
+    setting: 'You stand in the Oxford University Museum of Natural History, under the skeletons of dinosaurs. A tall biologist gestures at the bones.',
+    greeting: 'I am Richard Dawkins. Living things look designed, and that is what makes them so wonderful. But natural selection explains how complexity grows step by step, without anyone planning it.',
+    question: 'Is there anything in nature you think could not have evolved gradually? What would it take to convince you either way?',
+  },
+  fletcher: {
+    setting: 'You find a lively professor lecturing in a crowded seminar room in Cambridge, Massachusetts, 1966. On the board is a single word: AGAPE.',
+    greeting: 'I am Joseph Fletcher. Rules are useful guides, but they are not God. Only love is always good. In every situation, I ask what the most loving thing to do would be, and I do that.',
+    question: 'Can you think of a time when following a rule exactly would have been the unkind thing to do?',
+  },
+  friedman: {
+    setting: 'You squeeze into a packed lecture hall at the University of Chicago, 1970. A small man with glasses grins at a student who has just challenged him.',
+    greeting: 'I am Milton Friedman. A business that spends its owners’ money on causes they did not choose is spending other people’s money. Its job is to make profits honestly, within the law. That is how it serves society.',
+    question: 'Should a company you buy from spend money on good causes, even if it makes their products cost more?',
+  },
+  bonhoeffer: {
+    setting: 'You stand in a cramped prison cell at Tegel in Berlin, 1944. A pastor in his late thirties writes letters on thin paper, smuggled out by friendly guards.',
+    greeting: 'I am Dietrich Bonhoeffer. Cheap grace is forgiveness without change, faith without following. I came back to Germany knowing it might cost my life, because a Christian cannot stand aside while the innocent are crushed.',
+    question: 'Is there anything you believe in strongly enough to stand up for, even if it cost you something?',
+  },
+  moore: {
+    setting: 'You join a group of young writers in a Cambridge college room, 1903. A gentle philosopher in his thirties sits forward, puzzling aloud over a single word.',
+    greeting: 'I am G. E. Moore. I have spent years on one question: what we mean by “good”. I believe it is simple, like yellow. You cannot define it, but you can recognise it.',
+    question: 'Do you just know some things are wrong, without being able to explain why? Give me an example.',
+  },
+  ayer: {
+    setting: 'You sit across from a sharp-eyed young lecturer in Christ Church, Oxford, 1936. A slim new book lies on the table: Language, Truth and Logic.',
+    greeting: 'I am A. J. Ayer. A sentence means something only if experience could show it to be true or false. “God exists” cannot be tested, so it is neither true nor false. It is literally meaningless.',
+    question: 'When you say “stealing is wrong”, are you stating a fact, or showing how you feel about stealing?',
+  },
+  tillich: {
+    setting: 'You find a broad-shouldered theologian in his study at Harvard, 1957, with snow falling over Cambridge, Massachusetts. He speaks with a deep German accent about courage.',
+    greeting: 'I am Paul Tillich. God is not one more being among beings, up in the sky. God is the ground of being itself. When we speak of God we must speak in symbols, and those symbols share in what they point to.',
+    question: 'What matters to you most, so much that everything else depends on it?',
+  },
+  flew: {
+    setting: 'You sit in a packed meeting of the Socratic Club in Oxford, 1950. A young philosopher stands to tell a parable about two explorers and a garden in the jungle.',
+    greeting: 'I am Antony Flew. Two explorers find a garden. One says a gardener tends it. They watch, set traps, use dogs, but no gardener ever appears. The believer says he is invisible and intangible. But then he seems to differ not at all from no gardener.',
+    question: 'Is there anything you believe that you would never give up, whatever happened? What makes that belief worth holding?',
+  },
+  hare: {
+    setting: 'You meet a quiet, thin Oxford don in 1950, newly returned from years as a prisoner of war. He listens to Flew’s challenge, then tells a story of his own.',
+    greeting: 'I am R. M. Hare. A student is convinced that every university lecturer wants to murder him. However kind they are, he sees a plot. That is a blik. We all have bliks, sane or insane, and they shape how we see everything.',
+    question: 'What is one belief about the world that you could not prove, but that shapes how you live every day?',
+  },
+  mitchell: {
+    setting: 'You sit at the Socratic Club in Oxford, 1950. After Flew and Hare have spoken, a calm young philosopher rises to tell a story about war and trust.',
+    greeting: 'I am Basil Mitchell. In an occupied country, a resistance fighter meets a Stranger who says he leads the resistance. Sometimes the Stranger seems to help the enemy. The partisan keeps trusting him. His faith is tested by evidence, but not destroyed by it.',
+    question: 'Have you ever kept trusting someone even when things seemed to count against them? Was that reasonable?',
+  },
+  freud: {
+    setting: 'You sit on a chair beside the famous couch in Berggasse 19, Vienna, around 1925. Ancient statues crowd the shelves, and the room smells of cigar smoke.',
+    greeting: 'I am Sigmund Freud. What you call conscience is the voice of your parents, taken inside you as a child: the super-ego. Much of what we believe, we believe because we wish it were true.',
+    question: 'When you feel guilty about something, whose voice is it that you hear?',
+  },
+  rahner: {
+    setting: 'You find a Jesuit priest in a cluttered study in Innsbruck in the 1960s, between sessions of the Second Vatican Council in Rome.',
+    greeting: 'I am Karl Rahner. God wants all people to be saved, and his grace is at work in every human life. Someone who has never heard of Christ, but who follows their conscience in love, may already be an anonymous Christian.',
+    question: 'Do you think a good person who follows a different religion, or none, can be just as close to the truth as anyone else?',
+  },
+  ruether: {
+    setting: 'You join a Catholic theologian at a women’s gathering in a church hall in the 1980s. She is explaining why the words used for God matter.',
+    greeting: 'I am Rosemary Radford Ruether. Whatever denies the full humanity of women cannot be the true word of God. Christianity has spoken of God only as Father and King. I want to recover the God who is also Wisdom, Sophia.',
+    question: 'Does it matter whether God is described as male? Why or why not?',
+  },
 }

@@ -387,4 +387,188 @@ export const STORIES: Record<string, Story> = {
     legacy:
       '“Modern Moral Philosophy” coined the word consequentialism and launched the revival of virtue ethics. Her book Intention founded the modern study of what it means to act on purpose.',
   },
+  paley: {
+    overview:
+      'An English clergyman, Archdeacon of Carlisle, and one of the most read writers of his day. His textbooks were set reading at Cambridge for decades, where the young Charles Darwin studied them closely and admired their clarity.',
+    works:
+      'The Principles of Moral and Political Philosophy (1785), A View of the Evidences of Christianity (1794) and Natural Theology (1802), which opens with the watch found on a heath.',
+    legacy:
+      'His watchmaker analogy is the classic form of the design argument, and the starting point for every reply to it. Richard Dawkins titled his own answer The Blind Watchmaker.',
+  },
+  anselm: {
+    overview:
+      'Born in Aosta in the Italian Alps, he crossed the mountains to become a monk, then abbot, at Bec in Normandy. In 1093 he was made Archbishop of Canterbury, and was twice exiled after standing up to English kings.',
+    works:
+      'The Monologion (1076), the Proslogion (1077–78), with its argument for God from the idea of God alone, Cur Deus Homo (Why God Became Man) and De Concordia, on God’s foreknowledge and free will.',
+    legacy:
+      'His ontological argument has been attacked and defended for nine hundred years, by Aquinas, Descartes, Kant and philosophers today. His motto, “faith seeking understanding”, defines a whole way of doing theology.',
+  },
+  gaunilo: {
+    overview:
+      'A Benedictine monk of the abbey of Marmoutier near Tours, about whom little else is known. He read Anselm’s new argument for God and wrote a short, polite reply on behalf of “the fool” who denies God.',
+    works:
+      'On Behalf of the Fool (Pro Insipiente), written soon after the Proslogion. Anselm thought it serious enough to have it copied alongside his own work, with his reply.',
+    legacy:
+      'His lost island, more excellent than any other, is the most famous objection to the ontological argument. It still raises the question of whether you can define anything into existence.',
+  },
+  boethius: {
+    overview:
+      'A Roman nobleman and senator who served as consul and as chief minister to Theodoric, the Ostrogothic king of Italy. Accused of treason, he was imprisoned at Pavia and executed, and he wrote his greatest book while waiting for death.',
+    works:
+      'The Consolation of Philosophy (c.524), a dialogue in prose and verse with Lady Philosophy, plus Latin translations of and commentaries on Aristotle’s logic.',
+    legacy:
+      'His definition of eternity, “the complete possession all at once of illimitable life”, shaped Christian thought about God and time. The Consolation was one of the most widely read books of the Middle Ages.',
+  },
+  swinburne: {
+    overview:
+      'An English philosopher who held the Nolloth Chair of the Philosophy of the Christian Religion at Oxford from 1985 to 2002. He set out to show that belief in God can be defended with the same standards of reasoning used in science.',
+    works:
+      'The Coherence of Theism (1977), The Existence of God (1979), Faith and Reason (1981) and Is There a God? (1996).',
+    legacy:
+      'His principles of credulity and testimony are central to debates about religious experience, and his view that God is everlasting, within time, gives a modern alternative to Boethius.',
+  },
+  james: {
+    overview:
+      'An American doctor turned psychologist and philosopher at Harvard, and brother of the novelist Henry James. After a deep depression in his twenties, he became fascinated by how beliefs change people’s lives.',
+    works:
+      'The Principles of Psychology (1890), The Will to Believe (1897), The Varieties of Religious Experience (1902), from his Gifford Lectures in Edinburgh, and Pragmatism (1907).',
+    legacy:
+      'His four marks of mystical experience (ineffable, noetic, transient, passive) are still the standard way to describe it, and he founded American psychology and pragmatism.',
+  },
+  otto: {
+    overview:
+      'A German Lutheran theologian, professor at Marburg, who travelled widely in North Africa, India and Japan. Hearing a synagogue congregation in Morocco chant “Holy, holy, holy” in 1911 struck him as the heart of all religion.',
+    works:
+      'The Idea of the Holy (Das Heilige, 1917), along with studies comparing Christian and Indian mysticism.',
+    legacy:
+      'He gave us the word “numinous” and the description of religious experience as mysterium tremendum et fascinans, a mystery that is both terrifying and fascinating.',
+  },
+  teresa: {
+    overview:
+      'A Spanish Carmelite nun who reformed her order, founding seventeen convents across Spain despite opposition from church authorities. Her visions and ecstasies were investigated by the Inquisition, and she was declared a saint and, in 1970, the first woman Doctor of the Church.',
+    works:
+      'The Book of Her Life (c.1565), The Way of Perfection (1566) and The Interior Castle (1577), which describes the soul as a castle with seven mansions.',
+    legacy:
+      'Her descriptions of mystical experience are among the most detailed ever written, and remain key evidence in debates about whether such experiences are real.',
+  },
+  hick: {
+    overview:
+      'An English philosopher of religion who served in the Friends’ Ambulance Unit in the Second World War. Working among Muslims, Sikhs, Hindus and Jews in Birmingham changed his view of other religions.',
+    works:
+      'Evil and the God of Love (1966), God and the Universe of Faiths (1973) and An Interpretation of Religion (1989).',
+    legacy:
+      'His soul-making theodicy is one of the two theodicies on the OCR course, and his pluralism, that all great religions respond to the same ultimate Real, sparked debate across Christianity.',
+  },
+  ryle: {
+    overview:
+      'An Oxford philosopher who served in military intelligence in the Second World War and edited the journal Mind for over twenty years. He believed most philosophical confusion comes from misusing ordinary words.',
+    works:
+      'The Concept of Mind (1949) and Dilemmas (1954).',
+    legacy:
+      'His phrase “the ghost in the machine” became the standard criticism of Descartes’ dualism, and his idea of a category mistake is used across the OCR course.',
+  },
+  dawkins: {
+    overview:
+      'Born in Nairobi, he became an evolutionary biologist at Oxford and held the Charles Simonyi Professorship for the Public Understanding of Science from 1995 to 2008.',
+    works:
+      'The Selfish Gene (1976), where he coined the word “meme”, The Blind Watchmaker (1986) and The God Delusion (2006).',
+    legacy:
+      'He is the best-known critic of the design argument from evolution, and a central voice on the challenge of secularism in the OCR course.',
+  },
+  fletcher: {
+    overview:
+      'An American Episcopal priest and professor of Christian ethics in Cambridge, Massachusetts. A pioneer of medical ethics, he later left Christianity and became president of the Euthanasia Society of America.',
+    works:
+      'Morals and Medicine (1954) and Situation Ethics: The New Morality (1966), which became a bestseller and a scandal.',
+    legacy:
+      'His situation ethics is one of the four normative theories on the OCR course, and the classic Christian case against absolute moral rules.',
+  },
+  friedman: {
+    overview:
+      'An American economist at the University of Chicago, small in height and huge in influence, who won the Nobel Prize in economics in 1976. He advised President Reagan and influenced Margaret Thatcher.',
+    works:
+      'Capitalism and Freedom (1962), “The Social Responsibility of Business Is to Increase Its Profits” (1970) and Free to Choose (1980), written with his wife Rose.',
+    legacy:
+      'His 1970 essay is the classic case against corporate social responsibility, which the OCR course asks you to evaluate in business ethics.',
+  },
+  bonhoeffer: {
+    overview:
+      'A German Lutheran pastor who spoke out against Hitler from the start. He led the underground seminary of the Confessing Church and joined the resistance, including links to the plot to kill Hitler. He was arrested in 1943 and hanged at Flossenbürg on 9 April 1945, weeks before the war ended.',
+    works:
+      'The Cost of Discipleship (1937), Life Together (1939), Ethics and Letters and Papers from Prison (published after his death).',
+    legacy:
+      'His idea of costly grace, and his choice to act against an unjust state, make him the OCR course’s example of Christian moral action.',
+  },
+  moore: {
+    overview:
+      'A Cambridge philosopher famous for his honesty and his defence of common sense. His ideas inspired the Bloomsbury Group of writers and artists, including Virginia Woolf and Keynes.',
+    works:
+      'Principia Ethica (1903), “A Defence of Common Sense” (1925) and “Proof of an External World” (1939), in which he held up his hands.',
+    legacy:
+      'His open question argument and the “naturalistic fallacy” define the meta-ethics topic on the OCR course, and the case for intuitionism.',
+  },
+  ayer: {
+    overview:
+      'An Oxford philosopher who visited the Vienna Circle as a young man and wrote his famous book at 25. He served in the Welsh Guards and in intelligence during the Second World War, and loved debate, football and parties.',
+    works:
+      'Language, Truth and Logic (1936), The Problem of Knowledge (1956) and the essay “What I Saw When I Was Dead” (1988).',
+    legacy:
+      'His verification principle and emotivism appear in both the religious language and meta-ethics topics of the OCR course.',
+  },
+  tillich: {
+    overview:
+      'A German Lutheran theologian who served as an army chaplain in the First World War. In 1933 he became one of the first non-Jewish professors dismissed by the Nazis, and he moved to the United States, teaching at Union Theological Seminary, Harvard and Chicago.',
+    works:
+      'The Courage to Be (1952), Dynamics of Faith (1957) and his three-volume Systematic Theology (1951–63).',
+    legacy:
+      'His view of religious language as symbolic, and of God as the “ground of being”, is one of the approaches to religious language on the OCR course.',
+  },
+  flew: {
+    overview:
+      'An English philosopher, son of a Methodist minister, who served in RAF intelligence in the war. For most of his life he was a leading atheist; in 2004, aged 81, he announced he had come to believe in a creator God.',
+    works:
+      '“Theology and Falsification” (1950), with its parable of the invisible gardener, God and Philosophy (1966) and There Is a God (2007).',
+    legacy:
+      'His falsification challenge started the famous symposium with Hare and Mitchell, which the OCR course studies directly.',
+  },
+  hare: {
+    overview:
+      'An Oxford moral philosopher who, as a young soldier, was captured by the Japanese at Singapore and forced to work on the Burma railway. He became White’s Professor of Moral Philosophy at Oxford.',
+    works:
+      'The Language of Morals (1952), Freedom and Reason (1963) and Moral Thinking (1981), plus his reply in the falsification symposium (1950).',
+    legacy:
+      'His idea of a “blik”, shown in the parable of the lunatic who believes all university dons want to murder him, is one of the three responses in the falsification debate on the OCR course.',
+  },
+  mitchell: {
+    overview:
+      'An Oxford philosopher of religion who served in the Royal Navy in the Second World War, and later held the Nolloth Chair of the Philosophy of the Christian Religion. He argued that religious belief is a reasoned judgement, not a leap in the dark.',
+    works:
+      'His contribution to the falsification symposium (1950), The Justification of Religious Belief (1973) and Faith and Criticism (1994).',
+    legacy:
+      'His parable of the partisan and the Stranger is the third answer in the falsification debate on the OCR course.',
+  },
+  freud: {
+    overview:
+      'A Viennese doctor who founded psychoanalysis, the “talking cure”. In 1938, after the Nazis took over Austria, he fled to London with his family, and died there the following year.',
+    works:
+      'The Interpretation of Dreams (1900), The Ego and the Id (1923), The Future of an Illusion (1927) and Civilization and Its Discontents (1930).',
+    legacy:
+      'His account of the super-ego is compared with Aquinas on conscience, and his view of religion as wish fulfilment is part of the challenge of secularism on the OCR course.',
+  },
+  rahner: {
+    overview:
+      'A German Jesuit priest who taught at Innsbruck and Munich and was one of the most influential theologians at the Second Vatican Council (1962–65).',
+    works:
+      'Theological Investigations (23 volumes) and Foundations of Christian Faith (1976).',
+    legacy:
+      'His idea of “anonymous Christians” is the classic inclusivist position in the OCR course’s topic on religious pluralism.',
+  },
+  ruether: {
+    overview:
+      'An American Catholic theologian who worked in the civil rights movement in Mississippi in 1965 and taught at Howard University and Garrett-Evangelical seminary. She spent her life showing how theology has been shaped by men, and how it could change.',
+    works:
+      'Sexism and God-Talk (1983), Women-Church (1985) and Gaia and God (1992).',
+    legacy:
+      'She is one of the two feminist theologians, with Mary Daly, studied in the OCR course’s topic on gender and theology.',
+  },
 }

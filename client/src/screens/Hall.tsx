@@ -1,4 +1,5 @@
 import { Suspense, lazy, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { PAPERS, topicsForThinker } from '../data/syllabus'
 import { STORIES } from '../data/stories'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
@@ -16,7 +17,7 @@ import { useAmbience } from '../night/useAmbience'
 const Hall3D = lazy(() => import('../hall/Hall3D'))
 
 /**
- * The Hall of Minds: a lamplit gallery where the forty-seven thinkers stand
+ * The Hall of Minds: a lamplit gallery where the thinkers of the course, and more besides, stand
  * as marble busts in a moonlit stoa, wing by wing through history. Tap a
  * bust and it wakes: a warm light finds it, it turns to you, and its plaque
  * opens.
@@ -189,6 +190,25 @@ function Plaque({ p, onClose, onGoTo, onTalk, onSeat }: { p: Philosopher; onClos
         </div>
         <Block label="THE BIG IDEA" text={p.framework} big />
         <Block label="HOW THEY ARGUE" text={p.attack} />
+        {topicsForThinker(p.id).length > 0 ? (
+          <div className="panel-stone rounded p-3.5" style={{ border: `1px solid ${C.line}` }}>
+            <Eyebrow>ON YOUR OCR COURSE</Eyebrow>
+            <ul className="m-0 mt-1.5 flex list-none flex-col gap-1 p-0">
+              {topicsForThinker(p.id).map((t) => (
+                <li key={t.id} style={{ fontFamily: F.read, fontSize: 14.5, lineHeight: 1.45, color: C.ivory }}>
+                  {t.title}
+                  <span style={{ fontFamily: F.inscr, fontSize: 9.5, fontWeight: 600, letterSpacing: '.14em', color: C.gilt }}>
+                    {'  '}· YEAR {t.year} · {PAPERS.find((x) => x.id === t.paper)?.short.toUpperCase()}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : (
+          <p className="m-0 px-1" style={{ fontFamily: F.read, fontStyle: 'italic', fontSize: 13.5, color: C.muted }}>
+            Beyond the OCR course: worth knowing, and useful for wider reading in your essays.
+          </p>
+        )}
         {links.length > 0 && (
           <div className="flex flex-col gap-1.5">
             <Eyebrow>IN CONVERSATION WITH</Eyebrow>

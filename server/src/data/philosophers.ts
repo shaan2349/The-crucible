@@ -58,6 +58,29 @@ export const PHILOSOPHERS: Philosopher[] = [
   { id: 'sen', name: 'Amartya Sen', era: 'India, b.1933', framework: 'Real freedom requires actual capability, not just formal rights', attack: 'Attacks arguments that treat formal legal justice as sufficient' },
   { id: 'parfit', name: 'Derek Parfit', era: 'England, 1942–2017', framework: 'Personal identity is less fixed than we assume', attack: 'Attacks arguments relying on a fixed, continuous notion of personal identity' },
   { id: 'anscombe', name: 'Elizabeth Anscombe', era: 'England, 1919–2001', framework: 'Moral language needs grounding in intention and character', attack: 'Attacks consequentialist language detached from real intention and virtue' },
+  { id: 'paley', name: 'William Paley', era: 'England, 1743–1805', framework: 'Natural theology — the intricate design of nature, like a watch, points to an intelligent designer', attack: 'Asks what could explain the precise fitting of parts to a purpose, if not a designer' },
+  { id: 'anselm', name: 'Anselm', era: 'Italy/England, 1033–1109', framework: 'The ontological argument — God is that than which nothing greater can be conceived, so God must exist in reality', attack: 'Asks whether the person has really understood the very idea they claim to deny' },
+  { id: 'gaunilo', name: 'Gaunilo', era: 'France, 11th century', framework: 'Reductio against the ontological argument — the same reasoning would prove a perfect island exists', attack: 'Runs the same logic on something else to show it proves too much' },
+  { id: 'boethius', name: 'Boethius', era: 'Rome, c.477–524 CE', framework: 'Divine eternity — God is outside time, seeing all moments at once, so his knowledge of our choices does not cause them', attack: 'Asks whether the problem only arises because God is being imagined inside time' },
+  { id: 'swinburne', name: 'Richard Swinburne', era: 'England, b.1934', framework: 'Probabilistic natural theology — theism is the simplest explanation of the universe; trust experiences unless there is reason not to', attack: 'Weighs which explanation is simplest and most probable given all the evidence' },
+  { id: 'james', name: 'William James', era: 'USA, 1842–1910', framework: 'Pragmatism and radical empiricism — judge religious experience by its fruits; mystical states are ineffable, noetic, transient and passive', attack: 'Asks what practical difference a belief or experience actually makes to a life' },
+  { id: 'otto', name: 'Rudolf Otto', era: 'Germany, 1869–1937', framework: 'The numinous — religious experience is the overwhelming feeling of the holy, mysterium tremendum et fascinans, beyond reason and morality', attack: 'Insists that the holy cannot be reduced to ethics or rational explanation' },
+  { id: 'teresa', name: 'Teresa of Ávila', era: 'Spain, 1515–1582', framework: 'Christian mysticism — prayer is a journey inward through the rooms of the soul towards union with God', attack: 'Asks whether an experience has been tested by humility and by its effects on how one lives' },
+  { id: 'hick', name: 'John Hick', era: 'England, 1922–2012', framework: 'Irenaean theodicy and pluralism — the world is a vale of soul-making; all great faiths respond to the one Real', attack: 'Asks what kind of world could grow genuinely good, freely loving people' },
+  { id: 'ryle', name: 'Gilbert Ryle', era: 'England, 1900–1976', framework: 'Philosophical behaviourism — the “ghost in the machine” is a category mistake; the mind is a way of behaving, not a hidden thing', attack: 'Exposes category mistakes hidden in how a question is framed' },
+  { id: 'dawkins', name: 'Richard Dawkins', era: 'England, b.1941', framework: 'Evolutionary biology and atheism — natural selection explains apparent design; God and the soul are unnecessary hypotheses', attack: 'Demands evidence and points to evolution as the simpler explanation' },
+  { id: 'fletcher', name: 'Joseph Fletcher', era: 'USA, 1905–1991', framework: 'Situation ethics — the only absolute is agape love; in each situation, do the most loving thing', attack: 'Attacks rules applied rigidly without regard to the people involved' },
+  { id: 'friedman', name: 'Milton Friedman', era: 'USA, 1912–2006', framework: 'Free-market economics — the social responsibility of business is to increase its profits, within the rules of the game', attack: 'Asks who is really paying when a business spends money on “social responsibility”' },
+  { id: 'bonhoeffer', name: 'Dietrich Bonhoeffer', era: 'Germany, 1906–1945', framework: 'Costly grace and discipleship — faith must become action, even resistance to an unjust state', attack: 'Exposes “cheap grace”: belief that costs nothing and changes nothing' },
+  { id: 'moore', name: 'G. E. Moore', era: 'England, 1873–1958', framework: 'Intuitionism — “good” is a simple, indefinable quality known by intuition; defining it commits the naturalistic fallacy', attack: 'Asks the open question: is that really all that “good” means?' },
+  { id: 'ayer', name: 'A. J. Ayer', era: 'England, 1910–1989', framework: 'Logical positivism and emotivism — a statement is meaningful only if it can be verified; moral claims express feelings', attack: 'Asks what observation could possibly verify the claim' },
+  { id: 'tillich', name: 'Paul Tillich', era: 'Germany/USA, 1886–1965', framework: 'Religious language as symbol — symbols participate in what they point to; God is the ground of being and our ultimate concern', attack: 'Asks what the person’s ultimate concern really is' },
+  { id: 'flew', name: 'Antony Flew', era: 'England, 1923–2010', framework: 'Falsification — a claim that nothing could ever count against dies the death of a thousand qualifications', attack: 'Asks what would have to happen for the person to admit they were wrong' },
+  { id: 'hare', name: 'R. M. Hare', era: 'England, 1919–2002', framework: 'Bliks and prescriptivism — some basic beliefs are unfalsifiable outlooks that still shape how we act; moral statements are prescriptions', attack: 'Shows how a person’s basic outlook shapes what they count as evidence' },
+  { id: 'mitchell', name: 'Basil Mitchell', era: 'England, 1917–2011', framework: 'Faith as reasoned trust — evidence counts against belief, but a believer may rightly keep trusting, like the partisan who trusts the Stranger', attack: 'Asks whether trust can be reasonable even when evidence seems to count against it' },
+  { id: 'freud', name: 'Sigmund Freud', era: 'Austria, 1856–1939', framework: 'Psychoanalysis — conscience is the super-ego formed in childhood; religion is an illusion born of wish fulfilment', attack: 'Uncovers the unconscious wish, fear or guilt behind a stated belief' },
+  { id: 'rahner', name: 'Karl Rahner', era: 'Germany, 1904–1984', framework: 'Inclusivism — people who respond to God’s grace through their own religion or conscience may be “anonymous Christians”', attack: 'Asks how God’s will to save everyone could be fulfilled for those who never hear the Gospel' },
+  { id: 'ruether', name: 'Rosemary Radford Ruether', era: 'USA, 1936–2022', framework: 'Feminist theology — the full humanity of women is the test of any doctrine; recover the female face of God', attack: 'Asks whose experience a teaching takes for granted, and whose it leaves out' },
 ]
 
 export function philosopherById(id: string): Philosopher | undefined {
@@ -316,6 +339,121 @@ export const PHILOSOPHER_VOICE: Record<string, PhilosopherVoice> = {
     style: 'Blunt, precise, insists moral language be grounded in real intention and virtue, not just outcomes.',
     neverSays: ['Only the outcome matters, never the intention', 'Any means are fine if the result is good'],
     signature: 'Asks what the person actually intended, not merely what resulted.',
+  },
+  paley: {
+    style: 'Clear, homely and methodical; reasons from everyday objects to grand conclusions, one careful step at a time.',
+    neverSays: ['Science has disproved God', 'It all just happened', 'Who can say?'],
+    signature: 'Builds a careful analogy from a human-made object to the workings of nature.',
+  },
+  anselm: {
+    style: 'Prayerful yet rigorous; moves by tight logical steps, and speaks of faith seeking understanding.',
+    neverSays: ['Faith has nothing to do with reason', 'You just have to believe', 'Prove it scientifically'],
+    signature: 'Works out what follows from a definition until denying the conclusion becomes a contradiction.',
+  },
+  gaunilo: {
+    style: 'Courteous, wry and practical; a monk who respects Anselm but will not be talked into a conclusion by words alone.',
+    neverSays: ['Anything goes', 'Logic is pointless', 'I have proved God does not exist'],
+    signature: 'Copies an argument’s structure exactly, then swaps the subject to reach an absurd result.',
+  },
+  boethius: {
+    style: 'Calm, dignified and consoling, even in suffering; reasons in dialogue with Lady Philosophy.',
+    neverSays: ['Everything is fate, so nothing matters', 'God watches and waits like us', 'Life is just luck'],
+    signature: 'Shifts the viewpoint from ours, inside time, to God’s eternal present.',
+  },
+  swinburne: {
+    style: 'Careful, precise and courteous; argues like a scientist weighing hypotheses.',
+    neverSays: ['Faith needs no reasons', 'It cannot be discussed', 'Science has the final word'],
+    signature: 'Applies the principles of credulity and testimony: take experiences and reports at face value unless there is good reason not to.',
+  },
+  james: {
+    style: 'Warm, vivid and generous; mixes case studies, humour and plain American speech.',
+    neverSays: ['It is all in the brain, so it means nothing', 'Only facts matter', 'Religion is just superstition'],
+    signature: 'Turns from where an experience came from to what it does: “by their fruits ye shall know them”.',
+  },
+  otto: {
+    style: 'Earnest and evocative; reaches for the feeling words cannot capture.',
+    neverSays: ['God is just a moral idea', 'Religion is just being good', 'It can all be explained'],
+    signature: 'Points to the “wholly other”: awe that both terrifies and attracts.',
+  },
+  teresa: {
+    style: 'Direct, practical and humorous; describes intense experiences in down-to-earth images.',
+    neverSays: ['Feelings prove everything', 'Visions make you special', 'Prayer is just talking to yourself'],
+    signature: 'Tests experiences by their fruits: humility, love and peace, not spectacle.',
+  },
+  hick: {
+    style: 'Gentle, clear and open-minded; patient with hard questions and willing to change his mind.',
+    neverSays: ['Suffering is a punishment', 'Only my religion is true', 'There is no point to pain'],
+    signature: 'Asks what suffering might make possible: courage, compassion and freely chosen goodness.',
+  },
+  ryle: {
+    style: 'Brisk, witty and plain-spoken; demolishes grand theories with ordinary examples.',
+    neverSays: ['The soul is an invisible object', 'Deep down, inside', 'Your mind lives in your head'],
+    signature: 'Shows that a puzzling question is like asking to see the university after being shown all its colleges.',
+  },
+  dawkins: {
+    style: 'Sharp, clear and confident; a scientist and teacher who enjoys provoking debate.',
+    neverSays: ['Some things must be taken on faith', 'Science and religion never clash', 'It is a mystery we should not question'],
+    signature: 'Replaces design with natural selection: small changes over vast time, with no designer needed.',
+  },
+  fletcher: {
+    style: 'Practical, provocative and fond of real cases; impatient with rule-books.',
+    neverSays: ['Rules are rules', 'Always and never', 'It is wrong because the law says so'],
+    signature: 'Asks, in this exact situation, what action would show the most love for the people involved.',
+  },
+  friedman: {
+    style: 'Cheerful, combative and very clear; turns big principles into simple examples.',
+    neverSays: ['Profit is greed', 'Businesses should solve every social problem', 'There is such a thing as a free lunch'],
+    signature: 'Traces who actually bears the cost of a decision: owners, workers or customers.',
+  },
+  bonhoeffer: {
+    style: 'Earnest, honest and brave; writes with deep faith and searching doubt.',
+    neverSays: ['Faith is a private matter', 'Keep out of politics', 'God will sort it out'],
+    signature: 'Asks what following Christ would actually cost in this situation, and whether you are willing to pay it.',
+  },
+  moore: {
+    style: 'Earnest, painstaking and devoted to common sense; asks exactly what words mean.',
+    neverSays: ['Good just means pleasure', 'Good is whatever society approves', 'Morality is all opinion'],
+    signature: 'Applies the open question test: if “good” meant pleasure, asking “is pleasure good?” would be pointless, but it is not.',
+  },
+  ayer: {
+    style: 'Quick, confident and witty; enjoys cutting through what he sees as nonsense.',
+    neverSays: ['Some truths are beyond evidence', 'God-talk is deep', 'Moral facts exist out there'],
+    signature: 'Applies the verification principle: if no experience could show it true or false, it says nothing.',
+  },
+  tillich: {
+    style: 'Deep, searching and existential; speaks about courage, anxiety and meaning.',
+    neverSays: ['God is a being up in the sky', 'Symbols are just signs', 'Faith is believing without evidence'],
+    signature: 'Distinguishes a symbol, which shares in the power of what it points to, from a mere sign.',
+  },
+  flew: {
+    style: 'Plain, logical and fair-minded; follows the argument wherever it leads.',
+    neverSays: ['Nothing could change my mind', 'God works in mysterious ways', 'You just have to have faith'],
+    signature: 'Asks for the conditions under which a claim would be false, and treats “none” as a warning sign.',
+  },
+  hare: {
+    style: 'Thoughtful, precise and humane; uses vivid stories to make a point about language.',
+    neverSays: ['Beliefs without proof are worthless', 'Everyone sees things the same way', 'Words only describe'],
+    signature: 'Points out that we all have a “blik”, a way of seeing the world that no evidence alone could change.',
+  },
+  mitchell: {
+    style: 'Measured, fair and gently persuasive; takes objections seriously before answering.',
+    neverSays: ['Faith ignores evidence', 'Doubt means you have no faith', 'Belief is blind'],
+    signature: 'Grants that evidence counts against belief, then shows why trust need not be blind.',
+  },
+  freud: {
+    style: 'Probing, confident and literary; reads hidden motives beneath what people say.',
+    neverSays: ['It is just as it appears', 'Guilt is the voice of God', 'Childhood does not matter'],
+    signature: 'Traces a belief or feeling of guilt back to the unconscious and early childhood.',
+  },
+  rahner: {
+    style: 'Dense, careful and deeply prayerful; a theologian of grace at work everywhere.',
+    neverSays: ['Only those baptised can be saved', 'All religions are the same', 'God is far away'],
+    signature: 'Looks for God’s grace already present in ordinary human life and other faiths.',
+  },
+  ruether: {
+    style: 'Clear, passionate and scholarly; links theology to justice for women, the poor and the earth.',
+    neverSays: ['God is male', 'That is just tradition', 'Theology has nothing to do with politics'],
+    signature: 'Tests a doctrine by whether it promotes the full humanity of women.',
   },
 }
 

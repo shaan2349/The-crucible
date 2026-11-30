@@ -1,4 +1,5 @@
 import { LampLoading } from '../night/LampLoading'
+import { PHILOSOPHERS } from '../data/philosophers'
 import { Suspense, lazy, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { User, Volume2, VolumeX } from '../night/icons'
@@ -49,7 +50,7 @@ interface Place {
 const PLACES: Place[] = [
   { id: 'temple', to: '/app/debate', name: 'The Temple', sub: 'DEFEND A BELIEF', lx: 600, ly: 322, px: 600, py: 360, delay: 0.4, description: 'Defend a belief against two philosophers' },
   { id: 'symposium', to: '/app/symposium', name: 'The Symposium', sub: 'TALK IT THROUGH', lx: 466, ly: 478, px: 470, py: 520, delay: 0.7, description: 'Talk something real through with philosophers' },
-  { id: 'hall', to: '/app/hall', name: 'Hall of Minds', sub: '47 THINKERS', lx: 742, ly: 498, px: 736, py: 540, delay: 0.95, description: 'Meet the forty-seven thinkers' },
+  { id: 'hall', to: '/app/hall', name: 'Hall of Minds', sub: `${PHILOSOPHERS.length} THINKERS`, lx: 742, ly: 498, px: 736, py: 540, delay: 0.95, description: 'Meet the thinkers of the A Level course, and more' },
   { id: 'oracle', to: '/app/experiments', name: 'Thought Experiments', sub: 'PLAY THE GREAT PUZZLES', lx: 448, ly: 636, px: 448, py: 672, delay: 1.2, description: 'Play the great thought experiments of philosophy' },
   { id: 'landscape', to: '/app/journey', name: 'The Journey', sub: 'MEET THEM ONE BY ONE', lx: 738, ly: 666, px: 760, py: 700, delay: 1.45, description: 'Journey through history, meeting each thinker in turn' },
 ]
