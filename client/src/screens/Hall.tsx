@@ -84,7 +84,7 @@ export function Hall() {
         </button>
         <div className="flex flex-col">
           <span style={{ fontFamily: F.display, fontSize: 19 }}>Hall of Minds</span>
-          <span style={{ fontFamily: F.inscr, fontSize: 10, fontWeight: 600, letterSpacing: '.26em', color: C.gilt }}>{PHILOSOPHERS.length} THINKERS · {wings.length} WINGS</span>
+          <span style={{ fontFamily: F.inscr, fontSize: 10, fontWeight: 600, letterSpacing: '.26em', color: C.gilt }}>{WINGS.filter((w) => !w.beyond).reduce((n, w) => n + w.ids.length, 0)} ON YOUR COURSE · {PHILOSOPHERS.length} IN ALL</span>
         </div>
         <label className="ml-auto flex min-w-[180px] flex-1 items-center gap-2 rounded-full border px-3 sm:max-w-[280px]" style={{ borderColor: C.lineStrong, height: 44 }}>
           <Search className="h-4 w-4 shrink-0" style={{ color: C.muted }} aria-hidden="true" />

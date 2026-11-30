@@ -18,30 +18,12 @@ import { useSpeechToText } from '../hooks/useSpeechToText'
 import * as api from '../lib/api'
 import type { Debate as DebateState } from '../types'
 
-// Debate is specifically for claims/beliefs under pressure — distinct
-// from Reflect's life-guidance framing (see Reflect.tsx) — so the
-// headline leans on "believe"/"claim"/"defend" rather than the more
-// open "what's on your mind" language Reflect now uses.
-const HERO_QUESTIONS = [
-  'What do you believe?',
-  'What claim would you defend?',
-  'What belief deserves to be tested?',
-  'What are you certain about — and why?',
-  'What would you argue, if pressed?',
-]
-
 function dayOfYear(d = new Date()): number {
   const start = new Date(d.getFullYear(), 0, 1)
   return Math.floor((d.getTime() - start.getTime()) / 86_400_000)
 }
 
-function weekOfYear(d = new Date()): number {
-  return Math.floor(dayOfYear(d) / 7)
-}
 
-function heroQuestion(): string {
-  return HERO_QUESTIONS[weekOfYear() % HERO_QUESTIONS.length]
-}
 
 /** Rotates daily, but topics matching an onboarding interest sort first —
  * the interest picker actually does something rather than sitting unused. */
@@ -235,7 +217,7 @@ export function Debate() {
         </button>
         <div>
           <h1 className="m-0 leading-none" style={{ fontFamily: F.display, fontWeight: 400, fontSize: 24 }}>The Temple</h1>
-          <span style={{ fontFamily: F.inscr, fontSize: 10, fontWeight: 600, letterSpacing: '.24em', color: C.gilt }}>LAY A FOUNDATION</span>
+          <span style={{ fontFamily: F.inscr, fontSize: 10, fontWeight: 600, letterSpacing: '.24em', color: C.gilt }}>DEFEND A COURSE POSITION</span>
         </div>
       </header>
 
@@ -244,43 +226,15 @@ export function Debate() {
 
         {!entering ? (
           <div className="night-enter flex w-full flex-col items-center gap-4">
-            <span style={{ fontFamily: F.inscr, fontSize: 10.5, fontWeight: 600, letterSpacing: '.3em', color: C.gilt }}>EVERY TEMPLE BEGINS WITH A BELIEF</span>
+            <span style={{ fontFamily: F.inscr, fontSize: 10.5, fontWeight: 600, letterSpacing: '.3em', color: C.gilt }}>EVERY TEMPLE BEGINS WITH A CLAIM</span>
             <h2 className="m-0" style={{ fontFamily: F.display, fontWeight: 400, fontSize: 'clamp(28px, 6vw, 40px)', lineHeight: 1.12, textWrap: 'balance' }}>
-              {heroQuestion()}
+              What will you defend?
             </h2>
             <p className="m-0 max-w-[460px]" style={{ fontFamily: F.read, fontSize: 15.5, lineHeight: 1.6, color: C.muted }}>
-              Write it as you would say it. It becomes the roof; what holds it up becomes the columns. Then two philosophers try to bring it down.
+              Choose a position from your OCR course, or write your own. It becomes the roof; the reasons holding it up become the columns. Then two thinkers from the course try to bring it down, as an examiner would want you to answer them.
             </p>
-            <div className="mt-2 w-full overflow-hidden rounded" style={{ background: 'rgba(17,20,26,.82)', border: `1px solid ${C.lineStrong}`, backdropFilter: 'blur(6px)' }}>
-              <textarea
-                ref={textareaRef}
-                value={claim}
-                onChange={(e) => setClaim(e.target.value)}
-                onKeyDown={handleComposerKeyDown}
-                placeholder="I believe…"
-                aria-label="Your belief"
-                rows={3}
-                className="block w-full resize-none bg-transparent px-5 pb-3 pt-5 outline-none"
-                style={{ fontFamily: F.read, fontSize: 18, lineHeight: 1.55, color: C.ivory, minHeight: 120 }}
-              />
-              <div className="flex items-center justify-between gap-3 px-3 py-2.5" style={{ borderTop: `1px solid ${C.line}` }}>
-                <div className="flex min-h-11 items-center gap-2">
-                  {stt.supported && (
-                    <button type="button" onClick={toggleMic} aria-label={stt.listening ? 'Stop dictation' : 'Speak your belief'} aria-pressed={stt.listening} className="night-btn flex h-11 w-11 items-center justify-center rounded-full" style={{ color: stt.listening ? C.gold : C.muted }}>
-                      <Mic className="h-4 w-4" />
-                    </button>
-                  )}
-                  {stt.listening && <span style={{ fontFamily: F.read, fontStyle: 'italic', fontSize: 13, color: C.muted }}>Listening…</span>}
-                  {!stt.listening && stt.error && <span style={{ fontSize: 12, color: C.ember }}>{stt.error}</span>}
-                </div>
-                <button type="button" onClick={enter} disabled={!claim.trim() || submitting} className="btn-gilt night-btn flex min-h-11 items-center gap-2 rounded px-5 disabled:opacity-40" style={{ background: C.gilt, color: C.night, fontWeight: 600 }}>
-                  Raise the temple <ArrowRight className="h-4 w-4" />
-                </button>
-              </div>
-            </div>
-
-            <div className="mt-3 w-full rounded p-4 text-left" style={{ background: 'rgba(17,20,26,.7)', border: `1px solid ${C.line}` }}>
-              <p className="m-0 mb-2.5 text-center" style={{ fontFamily: F.inscr, fontSize: 10, fontWeight: 600, letterSpacing: '.24em', color: C.gilt }}>OR DEFEND A POSITION FROM YOUR OCR COURSE</p>
+            <div className="mt-2 w-full rounded p-4 text-left" style={{ background: 'rgba(17,20,26,.7)', border: `1px solid ${C.line}` }}>
+              <p className="m-0 mb-2.5 text-center" style={{ fontFamily: F.inscr, fontSize: 10, fontWeight: 600, letterSpacing: '.24em', color: C.gilt }}>A POSITION FROM YOUR OCR COURSE</p>
               <label htmlFor="course-topic" className="sr-only">Course topic</label>
               <select
                 id="course-topic"
@@ -319,10 +273,38 @@ export function Debate() {
                 </div>
               )}
             </div>
+            <div className="mt-1 w-full overflow-hidden rounded" style={{ background: 'rgba(17,20,26,.82)', border: `1px solid ${C.lineStrong}`, backdropFilter: 'blur(6px)' }}>
+              <textarea
+                ref={textareaRef}
+                value={claim}
+                onChange={(e) => setClaim(e.target.value)}
+                onKeyDown={handleComposerKeyDown}
+                placeholder="Or write your own claim…"
+                aria-label="The claim you will defend"
+                rows={3}
+                className="block w-full resize-none bg-transparent px-5 pb-3 pt-5 outline-none"
+                style={{ fontFamily: F.read, fontSize: 18, lineHeight: 1.55, color: C.ivory, minHeight: 120 }}
+              />
+              <div className="flex items-center justify-between gap-3 px-3 py-2.5" style={{ borderTop: `1px solid ${C.line}` }}>
+                <div className="flex min-h-11 items-center gap-2">
+                  {stt.supported && (
+                    <button type="button" onClick={toggleMic} aria-label={stt.listening ? 'Stop dictation' : 'Speak your belief'} aria-pressed={stt.listening} className="night-btn flex h-11 w-11 items-center justify-center rounded-full" style={{ color: stt.listening ? C.gold : C.muted }}>
+                      <Mic className="h-4 w-4" />
+                    </button>
+                  )}
+                  {stt.listening && <span style={{ fontFamily: F.read, fontStyle: 'italic', fontSize: 13, color: C.muted }}>Listening…</span>}
+                  {!stt.listening && stt.error && <span style={{ fontSize: 12, color: C.ember }}>{stt.error}</span>}
+                </div>
+                <button type="button" onClick={enter} disabled={!claim.trim() || submitting} className="btn-gilt night-btn flex min-h-11 items-center gap-2 rounded px-5 disabled:opacity-40" style={{ background: C.gilt, color: C.night, fontWeight: 600 }}>
+                  Raise the temple <ArrowRight className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+
 
             {!promptsHidden && (
               <div className="mt-3 w-full transition-opacity duration-500" style={{ opacity: promptsOpacity }}>
-                <p className="mb-2.5" style={{ fontFamily: F.inscr, fontSize: 10, fontWeight: 600, letterSpacing: '.24em', color: C.muted }}>OR BEGIN WITH ONE OF THESE</p>
+                <p className="mb-2.5" style={{ fontFamily: F.inscr, fontSize: 10, fontWeight: 600, letterSpacing: '.24em', color: C.muted }}>OR TAKE ON ONE OF THESE BIG QUESTIONS</p>
                 <div className="flex flex-wrap justify-center gap-2">
                   {suggestions.map((t) => (
                     <button key={t.short} type="button" onClick={() => setClaim(t.label)} className="btn-bronze night-btn min-h-[40px] rounded-full border px-4" style={{ borderColor: C.lineStrong, color: C.body, fontSize: 14 }}>

@@ -1,5 +1,5 @@
 import { LampLoading } from '../night/LampLoading'
-import { PHILOSOPHERS } from '../data/philosophers'
+import { WINGS } from '../data/wings'
 import { Suspense, lazy, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { User, Volume2, VolumeX } from '../night/icons'
@@ -47,11 +47,14 @@ interface Place {
   description: string
 }
 
+// thinkers in the Hall's course wings (the rest are beyond the syllabus)
+const COURSE_THINKERS = WINGS.filter((w) => !w.beyond).reduce((n, w) => n + w.ids.length, 0)
+
 const PLACES: Place[] = [
-  { id: 'temple', to: '/app/debate', name: 'The Temple', sub: 'DEFEND A BELIEF', lx: 600, ly: 322, px: 600, py: 360, delay: 0.4, description: 'Defend a belief against two philosophers' },
-  { id: 'symposium', to: '/app/symposium', name: 'The Symposium', sub: 'TALK IT THROUGH', lx: 466, ly: 478, px: 470, py: 520, delay: 0.7, description: 'Talk something real through with philosophers' },
-  { id: 'hall', to: '/app/hall', name: 'Hall of Minds', sub: `${PHILOSOPHERS.length} THINKERS`, lx: 742, ly: 498, px: 736, py: 540, delay: 0.95, description: 'Meet the thinkers of the A Level course, and more' },
-  { id: 'oracle', to: '/app/experiments', name: 'Thought Experiments', sub: 'PLAY THE GREAT PUZZLES', lx: 448, ly: 636, px: 448, py: 672, delay: 1.2, description: 'Play the great thought experiments of philosophy' },
+  { id: 'temple', to: '/app/debate', name: 'The Temple', sub: 'DEFEND A POSITION', lx: 600, ly: 322, px: 600, py: 360, delay: 0.4, description: 'Defend a position from your course against two thinkers' },
+  { id: 'symposium', to: '/app/symposium', name: 'The Symposium', sub: 'TALK IT THROUGH', lx: 466, ly: 478, px: 470, py: 520, delay: 0.7, description: 'Talk a topic through with its thinkers, or anything on your mind' },
+  { id: 'hall', to: '/app/hall', name: 'Hall of Minds', sub: `${COURSE_THINKERS} COURSE THINKERS`, lx: 742, ly: 498, px: 736, py: 540, delay: 0.95, description: 'Meet the thinkers of the A Level course, and more' },
+  { id: 'oracle', to: '/app/experiments', name: 'Thought Experiments', sub: 'PLAY THE GREAT PUZZLES', lx: 448, ly: 636, px: 448, py: 672, delay: 1.2, description: 'Play the thought experiments on your course' },
   { id: 'landscape', to: '/app/course', name: 'Your Course', sub: 'TOPIC BY TOPIC', lx: 738, ly: 666, px: 760, py: 700, delay: 1.45, description: 'Every topic of your OCR course: notes, quizzes, debates and essays' },
   { id: 'academy', to: '/app/academy', name: 'The Academy', sub: 'PRACTISE FOR THE EXAM', lx: 600, ly: 556, px: 604, py: 600, delay: 1.6, description: 'Write 40-mark essays and get them marked like the exam' },
 ]

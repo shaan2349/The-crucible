@@ -5,7 +5,7 @@ import { ExperimentArt } from '../data/experimentArt'
 import { AiNote } from '../night/AiNote'
 import { mindful } from '../night/support'
 import { createPortal } from 'react-dom'
-import { useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight } from '../night/icons'
 import { NIGHT as C, NIGHT_FONT as F } from '../night/theme'
 import { NightSky } from '../night/NightSky'
@@ -266,6 +266,11 @@ function Play({ exp, onDone, onNext }: { exp: Experiment; onDone: (r: Experiment
       <div className="night-enter flex flex-col items-center gap-2 text-center">
         <span style={{ fontFamily: F.inscr, fontSize: 10.5, fontWeight: 600, letterSpacing: '.28em', color: colour }}>{exp.domain.toUpperCase()}</span>
         <CourseLabel e={exp} />
+        {exp.topic && (
+          <Link to={`/app/course/${exp.topic}`} className="night-btn rounded-full border px-3 py-1 no-underline" style={{ borderColor: C.line, color: C.body, fontSize: 13 }}>
+            Revise this topic →
+          </Link>
+        )}
         <h2 className="m-0" style={{ fontFamily: F.display, fontWeight: 400, fontSize: 'clamp(30px, 7vw, 42px)', lineHeight: 1.08 }}>
           {exp.title}
         </h2>

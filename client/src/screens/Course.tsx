@@ -260,6 +260,23 @@ function TopicPage({ topic }: { topic: Topic }) {
         </Section>
       )}
 
+      <Section title="Talk it through">
+        <Link
+          to="/app/symposium"
+          state={{ withIds: topic.thinkers.filter((id) => philosopherById(id)).slice(0, 3), prefill: `Help me understand ${topic.title.toLowerCase()} for my A Level. ` }}
+          className="panel-stone night-btn flex items-center gap-3 rounded p-3.5 no-underline"
+          style={{ border: `1px solid ${C.line}`, color: C.ivory }}
+        >
+          <span className="flex flex-1 flex-col gap-0.5">
+            <span style={{ fontFamily: F.read, fontSize: 16, lineHeight: 1.4 }}>Ask the thinkers of this topic at the Symposium</span>
+            <span style={{ fontSize: 13, color: C.muted }}>
+              {topic.thinkers.map((id) => philosopherById(id)?.name).filter(Boolean).slice(0, 3).join(', ')} explain it until it makes sense
+            </span>
+          </span>
+          <ArrowRight className="h-4 w-4 shrink-0" style={{ color: C.gilt }} />
+        </Link>
+      </Section>
+
       <Section title="Exam practice">
         {questions.map((q) => (
           <Action key={q.id} to={`/app/academy/${q.id}`} label={q.text} note="40 marks · write an essay or a plan, and get it marked" />

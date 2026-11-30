@@ -1,4 +1,5 @@
 import { Suspense, lazy, useEffect, useRef, useState, type ReactNode } from 'react'
+import { PAPERS, TOPICS } from '../data/syllabus'
 import { AiNote } from '../night/AiNote'
 import { mindful } from '../night/support'
 import { createPortal } from 'react-dom'
@@ -108,6 +109,8 @@ export function Symposium() {
 
   /* ------------------------------ taking a seat ------------------------------ */
 
+  const [topicSeats, setTopicSeats] = useState<string[] | null>(null)
+
   async function begin() {
     const text = situation.trim()
     if (!text || starting) return
@@ -116,7 +119,9 @@ export function Symposium() {
     setStarting(true)
     setStartError(null)
     try {
-      const result = await api.beginReflection(text, { language: level, depth: preferences.depth }, seatRequest?.withIds?.length ? { withIds: seatRequest.withIds, only: !!seatRequest.only } : undefined)
+      // a course topic chosen here seats its thinkers; otherwise any thinkers sent from the Hall or a topic page
+      const seats = topicSeats?.length ? { withIds: topicSeats, only: false } : seatRequest?.withIds?.length ? { withIds: seatRequest.withIds, only: !!seatRequest.only } : undefined
+      const result = await api.beginReflection(text, { language: level, depth: preferences.depth }, seats)
       const next: ReflectSession = {
         id: Date.now(),
         situation: text,
@@ -409,6 +414,36 @@ export function Symposium() {
                   />
                   {stt.supported && <MicButton listening={stt.listening} onClick={() => toggleMic(setSituation)} label="Dictate what is on your mind" />}
                 </div>
+                {!seatRequest?.only && (
+                  <div className="flex flex-col gap-1.5">
+                    <label htmlFor="sym-topic" style={{ fontFamily: F.inscr, fontSize: 10, fontWeight: 600, letterSpacing: '.22em', color: C.gilt }}>
+                      OR TALK A TOPIC FROM YOUR COURSE THROUGH
+                    </label>
+                    <select
+                      id="sym-topic"
+                      defaultValue=""
+                      onChange={(e) => {
+                        const t = TOPICS.find((x) => x.id === e.target.value)
+                        if (!t) return setTopicSeats(null)
+                        setTopicSeats(t.thinkers.filter((id) => philosopherById(id)).slice(0, 3))
+                        setSituation(`Help me understand ${t.title.toLowerCase()} for my A Level. `)
+                      }}
+                      className="min-h-[44px] w-full rounded border px-3"
+                      style={{ background: C.night, borderColor: C.lineStrong, color: C.ivory, fontFamily: F.read, fontSize: 15 }}
+                    >
+                      <option value="">Choose a topic, and its thinkers will take their seats…</option>
+                      {(['philosophy', 'ethics', 'christianity'] as const).map((paper) => (
+                        <optgroup key={paper} label={PAPERS.find((x) => x.id === paper)!.title}>
+                          {TOPICS.filter((t) => t.paper === paper && t.thinkers.some((id) => philosopherById(id))).map((t) => (
+                            <option key={t.id} value={t.id}>
+                              Year {t.year} · {t.title}
+                            </option>
+                          ))}
+                        </optgroup>
+                      ))}
+                    </select>
+                  </div>
+                )}
                 {/* the suggestions fade once you write, but keep their place so nothing below them moves */}
                 {(
                   <div className="flex flex-wrap gap-2" aria-hidden={!!situation.trim()} style={{ opacity: situation.trim() ? 0 : 1, pointerEvents: situation.trim() ? 'none' : undefined, transition: 'opacity .3s ease' }}>
