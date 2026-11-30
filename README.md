@@ -86,10 +86,14 @@ show where each thinker sits on the course; five course thought experiments were
 (Paley's watch, Gaunilo's island, Flew's gardener, Hare's blik, Mitchell's partisan),
 and every experiment is tagged by topic, with course ones first.
 
+Phase 2 (done): the Academy, a sixth place on the hill (`/app/academy`). 80 original
+practice questions in OCR's forms; essays or plans marked on Sonnet with OCR's level
+bands (AO1 /16, AO2 /24) in `server/src/routes/exam.ts`, calibrated on three test essays
+(6, 19 and 30 out of 40, in the right order), about 2p a mark; a timer, course hints and
+saved drafts; 90 prewritten quiz questions across the Year 12 topics; and the Temple can
+take a position from the course, with opponents chosen from course thinkers.
+
 Next:
-2. Exam practice: 40-mark essay questions in OCR's style for each topic, with an
-   essay or plan marked for AO1 and AO2 (level, strengths, what to add), on Sonnet;
-   prewritten key-term quizzes; a Temple mode built on the course debates.
 3. Launch at school: onboarding by year and topic, a syllabus progress tracker, an
    anonymous usage counter and feedback button, then show the teacher.
 
