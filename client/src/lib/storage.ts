@@ -19,6 +19,8 @@ const KEYS = {
   oracle: 'crucible:oracle',
   experiments: 'crucible:experiments',
   journey: 'crucible:journey',
+  academy: 'crucible:academy',
+  academyDrafts: 'crucible:academyDrafts',
 } as const
 
 export type Language = 'simple' | 'standard' | 'scholarly'
@@ -258,4 +260,46 @@ export function loadJourney(): Record<string, JourneyStop> {
 
 export function saveJourneyStop(id: string, stop: JourneyStop): void {
   save(KEYS.journey, { ...loadJourney(), [id]: stop })
+}
+
+/* ------------------------------- the Academy ------------------------------- */
+
+export interface EssayAttempt {
+  questionId: string
+  mode: 'essay' | 'plan'
+  answer: string
+  /** seconds spent writing, if the timer was used */
+  seconds?: number
+  marking: {
+    verdict: string
+    ao1: { level: number; mark: number; comment: string }
+    ao2: { level: number; mark: number; comment: string }
+    total: number
+    strengths: string[]
+    improvements: string[]
+    missing: string[]
+    nextStep: string
+  }
+  at: number
+}
+
+export function loadAttempts(): EssayAttempt[] {
+  return load<EssayAttempt[]>(KEYS.academy, [])
+}
+
+export function saveAttempt(a: EssayAttempt): void {
+  // keep the most recent 200 so storage never fills up
+  save(KEYS.academy, [...loadAttempts(), a].slice(-200))
+}
+
+/** Unfinished answers, kept per question and mode so nothing typed is lost. */
+export function loadDraft(questionId: string, mode: 'essay' | 'plan'): string {
+  return load<Record<string, string>>(KEYS.academyDrafts, {})[`${questionId}|${mode}`] ?? ''
+}
+
+export function saveDraft(questionId: string, mode: 'essay' | 'plan', text: string): void {
+  const all = load<Record<string, string>>(KEYS.academyDrafts, {})
+  if (text.trim()) all[`${questionId}|${mode}`] = text
+  else delete all[`${questionId}|${mode}`]
+  save(KEYS.academyDrafts, all)
 }

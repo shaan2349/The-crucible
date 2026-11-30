@@ -21,7 +21,8 @@ export const CLAUDE_LIGHT_MODEL = process.env.CLAUDE_LIGHT_MODEL ?? 'claude-haik
  * TALK_MODEL for the Symposium, Journey, Thought Experiments and Hall.
  * The Temple falls back to CLAUDE_MODEL; conversation defaults to Haiku.
  */
-const TEMPLE_TOOLS = new Set(['record_attack', 'record_statuses', 'record_verdict'])
+// essay marking needs the same care as judging a debate, so it runs on the Temple's model
+const TEMPLE_TOOLS = new Set(['record_attack', 'record_statuses', 'record_verdict', 'record_marking'])
 const TALK_TOOLS = new Set([
   'begin_reflection',
   'record_conversation',

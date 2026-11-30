@@ -9,6 +9,7 @@ import { trainRouter } from './routes/train.js'
 import { oracleRouter } from './routes/oracle.js'
 import { experimentsRouter } from './routes/experiments.js'
 import { journeyRouter } from './routes/journey.js'
+import { examRouter } from './routes/exam.js'
 import { modelFor } from './claude.js'
 import { today } from './usage.js'
 
@@ -48,7 +49,7 @@ app.use(
 // that keeps one visitor from spending the whole monthly budget.
 const DAILY_LIMIT = Number(process.env.DAILY_SESSION_LIMIT ?? 12)
 const usage = new Map<string, { day: string; count: number }>()
-const STARTS = new Set(['/api/claude/debate/select-opponents', '/api/claude/reflect/begin', '/api/claude/oracle/answer', '/api/claude/experiments/react', '/api/claude/journey/reply'])
+const STARTS = new Set(['/api/claude/debate/select-opponents', '/api/claude/reflect/begin', '/api/claude/oracle/answer', '/api/claude/experiments/react', '/api/claude/journey/reply', '/api/claude/exam/mark'])
 app.use((req, res, next) => {
   if (req.method !== 'POST' || !STARTS.has(req.path) || !(DAILY_LIMIT > 0)) return next()
   const day = new Date().toISOString().slice(0, 10)
@@ -56,14 +57,14 @@ app.use((req, res, next) => {
   const u = usage.get(key)
   const count = u && u.day === day ? u.count : 0
   if (count >= DAILY_LIMIT) {
-    res.status(429).json({ error: `You have reached today's limit of ${DAILY_LIMIT} conversations. The sanctuary reopens tomorrow.` })
+    res.status(429).json({ error: `You have reached today's limit of ${DAILY_LIMIT} sessions. The sanctuary reopens tomorrow.` })
     return
   }
   usage.set(key, { day, count: count + 1 })
   if (usage.size > 50_000) usage.clear()
-  // A start that failed on our side shouldn't use up the visitor's allowance.
+  // A start that failed, or was turned away (too short, say), shouldn't use up the visitor's allowance.
   res.on('finish', () => {
-    if (res.statusCode < 500) return
+    if (res.statusCode < 400) return
     const now = usage.get(key)
     if (now && now.day === day && now.count > 0) usage.set(key, { day, count: now.count - 1 })
   })
@@ -77,6 +78,7 @@ app.use('/api/claude/train', trainRouter)
 app.use('/api/claude/oracle', oracleRouter)
 app.use('/api/claude/experiments', experimentsRouter)
 app.use('/api/claude/journey', journeyRouter)
+app.use('/api/claude/exam', examRouter)
 
 app.get('/api/health', (_req, res) => {
   res.json({ ok: true })

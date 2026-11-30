@@ -14,6 +14,7 @@ const Symposium = lazy(() => import('./screens/Symposium').then((m) => ({ defaul
 const Landscape = lazy(() => import('./screens/Landscape').then((m) => ({ default: m.Landscape })))
 const Hall = lazy(() => import('./screens/Hall').then((m) => ({ default: m.Hall })))
 const Experiments = lazy(() => import('./screens/Experiments').then((m) => ({ default: m.Experiments })))
+const Academy = lazy(() => import('./screens/Academy').then((m) => ({ default: m.Academy })))
 const Journey = lazy(() => import('./screens/Journey').then((m) => ({ default: m.Journey })))
 import { DuotoneDefs } from './components/DuotoneDefs'
 import { DebateProvider } from './context/DebateContext'
@@ -55,6 +56,8 @@ function App() {
                 {/* The Library became the Hall of Minds. */}
                 <Route path="archive" element={<Navigate to="/app/hall" replace />} />
                 <Route path="experiments" element={<Experiments />} />
+                <Route path="academy" element={<Academy />} />
+                <Route path="academy/:qid" element={<Academy />} />
                 <Route path="journey" element={<Journey />} />
                 <Route path="journey/:id" element={<Journey />} />
                 <Route path="experiments/:id" element={<Experiments />} />

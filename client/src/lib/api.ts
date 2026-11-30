@@ -411,3 +411,29 @@ export function openJourneyStop(philosopherId: string, style?: StyleParams) {
 export function replyJourneyStop(params: { philosopherId: string; question: string; answer: string } & StyleParams, onPartial?: (partial: Partial<{ reply: string; takeaway: string }>) => void) {
   return onPartial ? postStream<{ reply: string; takeaway: string }>('/claude/journey/reply', params, onPartial) : postJSON<{ reply: string; takeaway: string }>('/claude/journey/reply', params)
 }
+
+/* ----------------------------------- exam ---------------------------------- */
+
+export interface Marking {
+  mode: 'essay' | 'plan'
+  verdict: string
+  ao1: { level: number; mark: number; comment: string }
+  ao2: { level: number; mark: number; comment: string }
+  total: number
+  strengths: string[]
+  improvements: string[]
+  missing: string[]
+  nextStep: string
+}
+/** Marks a 40-mark essay or plan for OCR A Level Religious Studies, the way an examiner would. */
+export function markEssay(
+  params: {
+    question: string
+    answer: string
+    mode: 'essay' | 'plan'
+    topic: { title: string; summary: string; debates: string[]; thinkers: string[]; paper: string; year: 12 | 13 }
+  },
+  onPartial?: (partial: Partial<Marking>) => void,
+) {
+  return onPartial ? postStream<Marking>('/claude/exam/mark', params, onPartial) : postJSON<Marking>('/claude/exam/mark', params)
+}
