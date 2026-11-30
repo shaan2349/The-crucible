@@ -74,6 +74,30 @@ every push to the tracked branch redeploys the app automatically.
 
 ## Next session: start here
 
+**New direction (30 Nov): an A-level Philosophy app.** Advice from a US university
+advisor: focus on one audience, A-level Philosophy students, starting at my school, so
+the app has real users. Waiting to confirm the exam board (probably AQA 7172:
+epistemology, moral philosophy, God, mind). The plan:
+
+1. Align the content with the syllabus: add the ~20 missing syllabus thinkers (Berkeley,
+   Leibniz, Russell, Gettier, Moore, Ayer, Mackie, Hare, Anselm, Gaunilo, Paley,
+   Swinburne, Malcolm, Plantinga, Hick, Ryle, Smart, Churchland, Putnam, Chalmers,
+   Jackson, Searle...) with stories, meetings and busts; rebuild the Journey around the
+   four topics; add missing thought experiments (Gettier cases, zombies, inverted
+   qualia, Berkeley's tree, Mackie's queerness, the China brain) and tag every
+   experiment by topic.
+2. Exam practice: questions in the board's mark formats (3/5/12/25 for AQA) with feedback
+   on knowledge (AO1) and analysis and evaluation (AO2), on Sonnet; prewritten key-term
+   quizzes; a Temple "25-marker mode".
+3. Launch at school: onboarding by year and topic, a syllabus progress tracker, an
+   anonymous usage counter and feedback button, a share link, and the philosophy
+   teacher's endorsement.
+
+The Symposium and the non-syllabus thinkers stay as "beyond the syllabus".
+Questions to answer first: which board, Year 12 or 13 (and the current class topic),
+and would the teacher look at it.
+
+
 Aesthetics done so far: every place 3D with a shared night look (sea, sky,
 mist, bloom, the view across the bay), real scanned surfaces, carved panels
 and gilt buttons, classical icons, lamplight arrivals between places, a 3D
