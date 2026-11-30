@@ -3,7 +3,7 @@ import { COURSE_CLAIMS } from '../data/courseClaims'
 import { PAPERS, TOPICS } from '../data/syllabus'
 import { mindful } from '../night/support'
 import { createPortal } from 'react-dom'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, Mic } from '../night/icons'
 import { NIGHT, NIGHT_FONT } from '../night/theme'
 import { NightSky } from '../night/NightSky'
@@ -128,7 +128,18 @@ export function Debate() {
   // actually mounts, the cast is already known and their portraits are
   // already warm — it starts on the decomposing phase, skipping the
   // "Choosing your opponents…" loader entirely.
-  const [courseTopic, setCourseTopic] = useState<string | null>(null)
+  // a topic page can send you here with a course position already chosen
+  const [params] = useSearchParams()
+  const [courseTopic, setCourseTopic] = useState<string | null>(() => {
+    const t = params.get('topic')
+    return t && COURSE_CLAIMS[t] ? t : null
+  })
+  useEffect(() => {
+    const t = params.get('topic')
+    const n = Number(params.get('claim'))
+    if (t && COURSE_CLAIMS[t]?.[n]) setClaim(COURSE_CLAIMS[t][n])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   async function enter() {
     if (submitting) return

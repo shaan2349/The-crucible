@@ -2,7 +2,7 @@ import { Suspense, lazy, useEffect, useMemo, useState, type ReactNode } from 're
 import { PAPERS, topicsForThinker } from '../data/syllabus'
 import { STORIES } from '../data/stories'
 import { createPortal } from 'react-dom'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, Search, X } from '../night/icons'
 import { PHILOSOPHERS, PHILOSOPHER_TAGS, philosopherById, type Philosopher } from '../data/philosophers'
 import { relationshipsFor } from '../data/relationships'
@@ -31,7 +31,12 @@ export function Hall() {
   useAmbience('hall')
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
-  const [awake, setAwake] = useState<string | null>(null)
+  // a topic page can link straight to a thinker's plaque
+  const [params] = useSearchParams()
+  const [awake, setAwake] = useState<string | null>(() => {
+    const id = params.get('thinker')
+    return id && philosopherById(id) ? id : null
+  })
 
   // every philosopher should be in exactly one wing; anyone missing gets a home
   const wings = useMemo(() => {

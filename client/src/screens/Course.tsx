@@ -1,0 +1,372 @@
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { ArrowLeft, ArrowRight } from '../night/icons'
+import { NIGHT as C, NIGHT_FONT as F } from '../night/theme'
+import { NightSky } from '../night/NightSky'
+import { useAmbience } from '../night/useAmbience'
+import { PAPERS, TOPICS, type PaperId, type Topic } from '../data/syllabus'
+import { NOTES, type Notes } from '../data/notes'
+import { QUIZZES } from '../data/quizzes'
+import { COURSE_CLAIMS } from '../data/courseClaims'
+import { questionsFor } from '../data/examQuestions'
+import { EXPERIMENTS } from '../data/experiments'
+import { PHILOSOPHER_TAGS, philosopherById } from '../data/philosophers'
+import { loadAttempts, loadDebates, loadNotesRead, loadQuizScores, markNotesRead } from '../lib/storage'
+
+/**
+ * Your Course: the OCR A Level Religious Studies course, topic by topic.
+ * Each topic page gathers everything for that topic in one place: revision
+ * notes, its thinkers, a quiz, its thought experiments, a position to defend
+ * in the Temple, and 40-mark questions to write in the Academy.
+ */
+
+interface Progress {
+  notes: boolean
+  quiz: { best: number; of: number } | null
+  essay: number | null
+  debate: boolean
+}
+
+function progressFor(t: Topic): Progress {
+  const read = loadNotesRead()
+  const quiz = loadQuizScores()[t.id] ?? null
+  const qids = new Set(questionsFor(t.id).map((q) => q.id))
+  const essays = loadAttempts().filter((a) => qids.has(a.questionId) && a.mode === 'essay')
+  const claims = COURSE_CLAIMS[t.id] ?? []
+  const debate = loadDebates().some((d) => claims.includes(d.claim.trim()))
+  return { notes: read.includes(t.id), quiz, essay: essays.length ? Math.max(...essays.map((a) => a.marking.total)) : null, debate }
+}
+
+/** How much of a topic is done, out of four steps. */
+const stepsDone = (p: Progress) => [p.notes, !!p.quiz && p.quiz.best >= p.quiz.of - 1, p.essay !== null, p.debate].filter(Boolean).length
+
+export function Course() {
+  useAmbience('hall')
+  const { topic: tid } = useParams()
+  const navigate = useNavigate()
+  const topic = tid ? TOPICS.find((t) => t.id === tid) : undefined
+
+  return createPortal(
+    <div className="fixed inset-0 z-[60] flex flex-col" style={{ background: C.night, color: C.ivory, fontFamily: F.ui }}>
+      <NightSky />
+      <header className="relative z-[1] flex items-center gap-3 border-b px-4 py-2" style={{ borderColor: C.line, background: 'rgba(11,13,17,.7)', paddingTop: 'max(8px, env(safe-area-inset-top))' }}>
+        <button type="button" onClick={() => navigate(topic ? '/app/course' : '/app')} className="night-btn flex h-11 w-11 items-center justify-center rounded-full" aria-label={topic ? 'Back to your course' : 'Back to the sanctuary'}>
+          <ArrowLeft className="h-5 w-5" />
+        </button>
+        <div className="flex min-w-0 flex-col">
+          <h1 className="m-0 truncate" style={{ fontFamily: F.display, fontWeight: 400, fontSize: 19 }}>
+            {topic ? topic.title : 'Your Course'}
+          </h1>
+          <span style={{ fontFamily: F.inscr, fontSize: 10, fontWeight: 600, letterSpacing: '.24em', color: C.gilt }}>
+            {topic ? `${PAPERS.find((p) => p.id === topic.paper)!.title.toUpperCase()} · YEAR ${topic.year}` : 'OCR A LEVEL RELIGIOUS STUDIES'}
+          </span>
+        </div>
+      </header>
+      <main className="relative z-[1] min-h-0 flex-1 overflow-y-auto">{topic ? <TopicPage key={topic.id} topic={topic} /> : <Overview />}</main>
+    </div>,
+    document.body,
+  )
+}
+
+/* -------------------------------- the whole course -------------------------------- */
+
+function Overview() {
+  const [year, setYear] = useState<12 | 13>(12)
+  const progress = useMemo(() => new Map(TOPICS.map((t) => [t.id, progressFor(t)])), [])
+  // the next thing to do: the first Year 12 topic not yet finished
+  const next = TOPICS.find((t) => t.year === 12 && NOTES[t.id] && stepsDone(progress.get(t.id)!) < 4)
+
+  return (
+    <div className="night-enter mx-auto flex w-full max-w-[860px] flex-col gap-5 px-5 pb-16 pt-6">
+      {next && (
+        <Link to={`/app/course/${next.id}`} className="panel-stone night-btn flex items-center gap-4 rounded p-5 no-underline" style={{ border: `1px solid ${C.lineStrong}`, color: C.ivory }}>
+          <span className="flex flex-1 flex-col gap-1">
+            <span style={{ fontFamily: F.inscr, fontSize: 10.5, fontWeight: 600, letterSpacing: '.26em', color: C.gold }}>CARRY ON WHERE YOU LEFT OFF</span>
+            <span style={{ fontFamily: F.display, fontSize: 24, lineHeight: 1.15 }}>{next.title}</span>
+            <span style={{ fontSize: 14, color: C.muted }}>{nextStepFor(progress.get(next.id)!)}</span>
+          </span>
+          <ArrowRight className="h-5 w-5 shrink-0" style={{ color: C.gold }} />
+        </Link>
+      )}
+
+      <div className="flex gap-2" role="radiogroup" aria-label="Year">
+        {([12, 13] as const).map((y) => (
+          <button
+            key={y}
+            type="button"
+            role="radio"
+            aria-checked={year === y}
+            onClick={() => setYear(y)}
+            className={`${year === y ? 'btn-gilt ' : 'btn-bronze '}night-btn min-h-[40px] rounded-full border px-4 text-sm`}
+            style={year === y ? { background: C.gilt, borderColor: C.gilt, color: C.night, fontWeight: 600 } : { borderColor: C.line, color: C.body }}
+          >
+            Year {y}
+          </button>
+        ))}
+      </div>
+
+      {PAPERS.map((paper) => {
+        const topics = TOPICS.filter((t) => t.paper === paper.id && t.year === year)
+        if (!topics.length) return null
+        return (
+          <section key={paper.id} className="flex flex-col gap-2.5" aria-labelledby={`p-${paper.id}`}>
+            <div className="flex items-baseline justify-between px-1">
+              <h2 id={`p-${paper.id}`} className="m-0" style={{ fontFamily: F.display, fontWeight: 400, fontSize: 22 }}>
+                {paper.title}
+              </h2>
+              <span style={{ fontFamily: F.inscr, fontSize: 10, letterSpacing: '.16em', color: C.muted }}>{paper.code}</span>
+            </div>
+            <ul className="m-0 grid list-none grid-cols-1 gap-2.5 p-0 sm:grid-cols-2">
+              {topics.map((t) => (
+                <li key={t.id}>
+                  <TopicCard topic={t} p={progress.get(t.id)!} paper={paper.id} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      })}
+      <Link to="/app/journey" className="night-btn self-center rounded-full border px-4 py-2 no-underline" style={{ borderColor: C.line, color: C.body, fontSize: 14 }}>
+        Or meet the thinkers one by one on the Journey →
+      </Link>
+      {year === 13 && (
+        <p className="m-0 text-center" style={{ fontFamily: F.read, fontStyle: 'italic', fontSize: 14.5, color: C.muted }}>
+          Year 13 revision notes and quizzes are on their way. The thinkers, essay questions and debates are ready now.
+        </p>
+      )}
+    </div>
+  )
+}
+
+function nextStepFor(p: Progress) {
+  if (!p.notes) return 'Next: read the revision notes'
+  if (!p.quiz || p.quiz.best < p.quiz.of - 1) return 'Next: take the quick quiz'
+  if (!p.debate) return 'Next: defend a position in the Temple'
+  return 'Next: write a 40-mark essay'
+}
+
+function TopicCard({ topic, p }: { topic: Topic; p: Progress; paper: PaperId }) {
+  const done = stepsDone(p)
+  return (
+    <Link to={`/app/course/${topic.id}`} className="panel-stone night-btn flex h-full flex-col gap-2 rounded p-4 no-underline" style={{ border: `1px solid ${done === 4 ? C.gilt : C.line}`, color: C.ivory }}>
+      <span style={{ fontFamily: F.display, fontSize: 19, lineHeight: 1.2 }}>{topic.title}</span>
+      <span style={{ fontFamily: F.read, fontSize: 14, lineHeight: 1.45, color: C.muted }}>{topic.summary}</span>
+      <span className="mt-auto flex items-center gap-2 pt-1">
+        <span className="flex gap-1" aria-hidden="true">
+          {[0, 1, 2, 3].map((i) => (
+            <i key={i} className="block h-1.5 w-6 rounded-full" style={{ background: i < done ? C.gold : 'rgba(194,161,94,.18)' }} />
+          ))}
+        </span>
+        <span style={{ fontSize: 12.5, color: done ? C.gold : C.muted }}>{done === 4 ? 'Complete' : `${done} of 4 done`}</span>
+      </span>
+    </Link>
+  )
+}
+
+/* -------------------------------- one topic -------------------------------- */
+
+function TopicPage({ topic }: { topic: Topic }) {
+  const notes = NOTES[topic.id]
+  const [p, setP] = useState(() => progressFor(topic))
+  const quiz = QUIZZES[topic.id]
+  const experiments = EXPERIMENTS.filter((e) => e.topic === topic.id)
+  const claims = COURSE_CLAIMS[topic.id] ?? []
+  const questions = questionsFor(topic.id)
+
+  useEffect(() => {
+    document.querySelector('main')?.scrollTo({ top: 0 })
+  }, [topic.id])
+
+  return (
+    <div className="night-enter mx-auto flex w-full max-w-[760px] flex-col gap-6 px-5 pb-20 pt-6">
+      <section className="flex flex-col gap-2">
+        <p className="m-0" style={{ fontFamily: F.read, fontSize: 17, lineHeight: 1.6, color: C.body }}>
+          {topic.summary}
+        </p>
+        <Steps p={p} />
+      </section>
+
+      <Section title="Revision notes">
+        {notes ? (
+          <>
+            <NotesView notes={notes} />
+            <button
+              type="button"
+              onClick={() => {
+                markNotesRead(topic.id)
+                setP(progressFor(topic))
+              }}
+              disabled={p.notes}
+              className="btn-bronze night-btn min-h-[46px] rounded border disabled:opacity-60"
+              style={{ borderColor: C.lineStrong, color: '#E9D5A6' }}
+            >
+              {p.notes ? '✓ Notes read' : 'I’ve read these notes'}
+            </button>
+          </>
+        ) : (
+          <p className="m-0" style={{ fontFamily: F.read, fontStyle: 'italic', color: C.muted }}>
+            Notes for this topic are on their way. For now, the debates the exam can ask about:
+          </p>
+        )}
+        {!notes && (
+          <ul className="m-0 pl-5" style={{ fontFamily: F.read, fontSize: 15.5, lineHeight: 1.6, color: C.body }}>
+            {topic.debates.map((d) => (
+              <li key={d}>{d}</li>
+            ))}
+          </ul>
+        )}
+      </Section>
+
+      <Section title="The thinkers">
+        <div className="flex flex-wrap gap-2">
+          {topic.thinkers.map((id) => {
+            const ph = philosopherById(id)
+            if (!ph) return null
+            return (
+              <Link key={id} to={`/app/hall?thinker=${id}`} className="panel-stone night-btn flex flex-col rounded px-3.5 py-2.5 no-underline" style={{ border: `1px solid ${C.line}`, color: C.ivory }}>
+                <span style={{ fontFamily: F.display, fontSize: 16.5 }}>{ph.name}</span>
+                <span style={{ fontFamily: F.inscr, fontSize: 9.5, fontWeight: 600, letterSpacing: '.14em', color: C.gilt }}>{(PHILOSOPHER_TAGS[id] ?? '').toUpperCase()}</span>
+              </Link>
+            )
+          })}
+        </div>
+        {topic.alsoNamed?.length ? (
+          <p className="m-0" style={{ fontSize: 14, color: C.muted }}>
+            Also worth knowing: {topic.alsoNamed.join(', ')}.
+          </p>
+        ) : null}
+      </Section>
+
+      {quiz && (
+        <Section title="Test yourself">
+          <Action to={`/app/academy/quiz/${topic.id}`} label={`Quick quiz · ${quiz.length} questions`} note={p.quiz ? `Your best: ${p.quiz.best}/${p.quiz.of}` : 'Key terms and arguments, for the knowledge marks (AO1)'} />
+        </Section>
+      )}
+
+      {experiments.length > 0 && (
+        <Section title="Think it through">
+          {experiments.map((e) => (
+            <Action key={e.id} to={`/app/experiments/${e.id}`} label={e.title} note={e.teaser} />
+          ))}
+        </Section>
+      )}
+
+      {claims.length > 0 && (
+        <Section title="Debate it in the Temple">
+          {claims.map((c, i) => (
+            <Action key={c} to={`/app/debate?topic=${topic.id}&claim=${i}`} label={c} note="Defend it against thinkers from the course" />
+          ))}
+        </Section>
+      )}
+
+      <Section title="Exam practice">
+        {questions.map((q) => (
+          <Action key={q.id} to={`/app/academy/${q.id}`} label={q.text} note="40 marks · write an essay or a plan, and get it marked" />
+        ))}
+      </Section>
+    </div>
+  )
+}
+
+function Steps({ p }: { p: Progress }) {
+  const items: [string, boolean][] = [
+    ['Notes read', p.notes],
+    ['Quiz passed', !!p.quiz && p.quiz.best >= p.quiz.of - 1],
+    ['Debated', p.debate],
+    [p.essay !== null ? `Essay: ${p.essay}/40` : 'Essay written', p.essay !== null],
+  ]
+  return (
+    <div className="flex flex-wrap gap-2" aria-label="Your progress on this topic">
+      {items.map(([label, done]) => (
+        <span key={label} className="rounded-full border px-3 py-1" style={{ borderColor: done ? C.gilt : C.line, color: done ? C.gold : C.muted, fontSize: 13 }}>
+          {done ? '✓ ' : ''}
+          {label}
+        </span>
+      ))}
+    </div>
+  )
+}
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="flex flex-col gap-3 border-t pt-5" style={{ borderColor: C.line }}>
+      <h2 className="m-0" style={{ fontFamily: F.display, fontWeight: 400, fontSize: 24 }}>
+        {title}
+      </h2>
+      {children}
+    </section>
+  )
+}
+
+function Action({ to, label, note }: { to: string; label: string; note: string }) {
+  return (
+    <Link to={to} className="panel-stone night-btn flex items-center gap-3 rounded p-3.5 no-underline" style={{ border: `1px solid ${C.line}`, color: C.ivory }}>
+      <span className="flex flex-1 flex-col gap-0.5">
+        <span style={{ fontFamily: F.read, fontSize: 16, lineHeight: 1.4 }}>{label}</span>
+        <span style={{ fontSize: 13, color: C.muted }}>{note}</span>
+      </span>
+      <ArrowRight className="h-4 w-4 shrink-0" style={{ color: C.gilt }} />
+    </Link>
+  )
+}
+
+/** The notes: overview, key ideas, key terms, both sides, exam tips. */
+function NotesView({ notes }: { notes: Notes }) {
+  const label = (t: string) => <span style={{ fontFamily: F.inscr, fontSize: 10.5, fontWeight: 600, letterSpacing: '.22em', color: C.gilt }}>{t}</span>
+  return (
+    <div className="flex flex-col gap-4">
+      <p className="m-0 rounded p-4" style={{ background: 'rgba(194,161,94,.08)', border: `1px solid ${C.line}`, fontFamily: F.read, fontSize: 16.5, lineHeight: 1.6, color: C.ivory }}>
+        {notes.overview}
+      </p>
+      {notes.sections.map((s) => (
+        <div key={s.heading} className="panel-stone flex flex-col gap-2 rounded p-4" style={{ border: `1px solid ${C.line}` }}>
+          <h3 className="m-0" style={{ fontFamily: F.display, fontWeight: 400, fontSize: 19 }}>
+            {s.heading}
+          </h3>
+          <ul className="m-0 flex flex-col gap-1.5 pl-5" style={{ fontFamily: F.read, fontSize: 15.5, lineHeight: 1.6, color: C.body }}>
+            {s.points.map((pt) => (
+              <li key={pt}>{pt}</li>
+            ))}
+          </ul>
+        </div>
+      ))}
+      <div className="flex flex-col gap-2">
+        {label('KEY TERMS')}
+        <dl className="m-0 grid grid-cols-1 gap-x-4 gap-y-2 sm:grid-cols-[auto_1fr]" style={{ fontFamily: F.read, fontSize: 15, lineHeight: 1.5 }}>
+          {notes.terms.map(([term, meaning]) => (
+            <div key={term} className="contents">
+              <dt style={{ color: C.gold }}>{term}</dt>
+              <dd className="m-0" style={{ color: C.body }}>
+                {meaning}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        {([
+          [notes.evaluation.forLabel ?? 'For', notes.evaluation.for, '#7FC4A6'],
+          [notes.evaluation.againstLabel ?? 'Against', notes.evaluation.against, '#E07A62'],
+        ] as const).map(([t, pts, colour]) => (
+          <div key={t} className="flex flex-col gap-2 rounded p-4" style={{ border: `1px solid ${C.line}`, borderTop: `2px solid ${colour}` }}>
+            <span style={{ fontFamily: F.inscr, fontSize: 10.5, fontWeight: 600, letterSpacing: '.2em', color: colour }}>{t.toUpperCase()}</span>
+            <ul className="m-0 flex flex-col gap-1.5 pl-5" style={{ fontFamily: F.read, fontSize: 15, lineHeight: 1.55, color: C.body }}>
+              {pts.map((pt) => (
+                <li key={pt}>{pt}</li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <div className="flex flex-col gap-2 rounded p-4" style={{ background: 'rgba(194,161,94,.1)', border: `1px solid ${C.lineStrong}` }}>
+        {label('IN THE EXAM')}
+        <ul className="m-0 flex flex-col gap-1.5 pl-5" style={{ fontFamily: F.read, fontSize: 15.5, lineHeight: 1.55, color: C.ivory }}>
+          {notes.examTips.map((t) => (
+            <li key={t}>{t}</li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  )
+}

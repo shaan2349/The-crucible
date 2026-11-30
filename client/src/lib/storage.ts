@@ -22,6 +22,7 @@ const KEYS = {
   academy: 'crucible:academy',
   academyDrafts: 'crucible:academyDrafts',
   quizzes: 'crucible:quizzes',
+  notesRead: 'crucible:notesRead',
 } as const
 
 export type Language = 'simple' | 'standard' | 'scholarly'
@@ -313,4 +314,13 @@ export function saveQuizScore(topic: string, score: number, of: number): void {
   const all = loadQuizScores()
   if (!all[topic] || score > all[topic].best) all[topic] = { best: score, of }
   save(KEYS.quizzes, all)
+}
+
+/** Topics whose revision notes have been read through. */
+export function loadNotesRead(): string[] {
+  return load<string[]>(KEYS.notesRead, [])
+}
+export function markNotesRead(topic: string): void {
+  const all = loadNotesRead()
+  if (!all.includes(topic)) save(KEYS.notesRead, [...all, topic])
 }
