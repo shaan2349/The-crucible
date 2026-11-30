@@ -162,8 +162,9 @@ async function postStream<T>(path: string, body: unknown, onPartial: (partial: P
 export interface SelectOpponentsResponse {
   ids: string[]
 }
-export function selectOpponents(claim: string) {
-  return postJSON<SelectOpponentsResponse>('/claude/debate/select-opponents', { claim })
+/** With `course`, opponents are chosen from that course topic's thinkers where they genuinely disagree. */
+export function selectOpponents(claim: string, course?: { topic: string; thinkers: string[] }) {
+  return postJSON<SelectOpponentsResponse>('/claude/debate/select-opponents', { claim, ...(course ? { course } : {}) })
 }
 
 export interface DecomposeResponse {

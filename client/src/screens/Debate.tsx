@@ -1,4 +1,6 @@
 import { Suspense, lazy, useEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { COURSE_CLAIMS } from '../data/courseClaims'
+import { PAPERS, TOPICS } from '../data/syllabus'
 import { mindful } from '../night/support'
 import { createPortal } from 'react-dom'
 import { useLocation, useNavigate } from 'react-router-dom'
@@ -126,6 +128,8 @@ export function Debate() {
   // actually mounts, the cast is already known and their portraits are
   // already warm — it starts on the decomposing phase, skipping the
   // "Choosing your opponents…" loader entirely.
+  const [courseTopic, setCourseTopic] = useState<string | null>(null)
+
   async function enter() {
     if (submitting) return
     const trimmed = claim.trim()
@@ -139,7 +143,17 @@ export function Debate() {
     clearDebateDraft()
     try {
       const minWait = new Promise<void>((resolve) => setTimeout(resolve, 650))
-      const [{ ids }] = await Promise.all([api.selectOpponents(trimmed), minWait])
+      const fromCourse = courseTopic && COURSE_CLAIMS[courseTopic]?.includes(trimmed) ? TOPICS.find((t) => t.id === courseTopic) : undefined
+      const [{ ids }] = await Promise.all([
+        // the topic's own thinkers first, then every course thinker on the same paper, so critics are included
+        api.selectOpponents(
+          trimmed,
+          fromCourse
+            ? { topic: fromCourse.title, thinkers: [...new Set([...fromCourse.thinkers, ...TOPICS.filter((t) => t.paper === fromCourse.paper).flatMap((t) => t.thinkers)])] }
+            : undefined,
+        ),
+        minWait,
+      ])
       // Both the cast-reveal thumbnails AND the Council backdrop's full
       // split-screen portraits need to be warm before anything shows — two
       // different sizes, two different cache entries, both preloaded here
@@ -170,6 +184,7 @@ export function Debate() {
   }
 
   const trimmedLength = claim.trim().length
+  const courseTopics = TOPICS.filter((t) => COURSE_CLAIMS[t.id])
   const presence = Math.min(trimmedLength / 80, 1)
   const suggestions = dailySuggestions()
   // Example prompts fade as the user writes their own thought, and
@@ -251,6 +266,47 @@ export function Debate() {
                   Raise the temple <ArrowRight className="h-4 w-4" />
                 </button>
               </div>
+            </div>
+
+            <div className="mt-3 w-full rounded p-4 text-left" style={{ background: 'rgba(17,20,26,.7)', border: `1px solid ${C.line}` }}>
+              <p className="m-0 mb-2.5 text-center" style={{ fontFamily: F.inscr, fontSize: 10, fontWeight: 600, letterSpacing: '.24em', color: C.gilt }}>OR DEFEND A POSITION FROM YOUR OCR COURSE</p>
+              <label htmlFor="course-topic" className="sr-only">Course topic</label>
+              <select
+                id="course-topic"
+                value={courseTopic ?? ''}
+                onChange={(e) => setCourseTopic(e.target.value || null)}
+                className="night-btn min-h-[44px] w-full rounded border px-3"
+                style={{ background: C.night, borderColor: C.lineStrong, color: C.ivory, fontFamily: F.read, fontSize: 15 }}
+              >
+                <option value="">Choose a topic…</option>
+                {(['philosophy', 'ethics', 'christianity'] as const).map((paper) => (
+                  <optgroup key={paper} label={PAPERS.find((p) => p.id === paper)!.title}>
+                    {courseTopics
+                      .filter((t) => t.paper === paper)
+                      .map((t) => (
+                        <option key={t.id} value={t.id}>
+                          Year {t.year} · {t.title}
+                        </option>
+                      ))}
+                  </optgroup>
+                ))}
+              </select>
+              {courseTopic && COURSE_CLAIMS[courseTopic] && (
+                <div className="mt-2.5 flex flex-col gap-2">
+                  {COURSE_CLAIMS[courseTopic].map((c) => (
+                    <button
+                      key={c}
+                      type="button"
+                      onClick={() => setClaim(c)}
+                      className="btn-bronze night-btn rounded border px-3.5 py-2.5 text-left"
+                      style={{ borderColor: claim.trim() === c ? C.gilt : C.line, color: C.ivory, fontFamily: F.read, fontSize: 15, lineHeight: 1.45 }}
+                    >
+                      {c}
+                    </button>
+                  ))}
+                  <p className="m-0" style={{ fontSize: 13, color: C.muted }}>Your opponents will be thinkers from the course, so you meet the objections the exam expects.</p>
+                </div>
+              )}
             </div>
 
             {!promptsHidden && (

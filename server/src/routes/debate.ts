@@ -45,6 +45,13 @@ debateRouter.post('/select-opponents', async (req, res) => {
   if (claim.length > 2000) return badRequest(res, 'claim is too long')
 
   const list = PHILOSOPHERS.map((p) => `${p.id}: ${p.name} — ${p.framework}`).join('\n')
+  // a debate from the OCR course: prefer that topic's thinkers, so the objections are ones the exam expects
+  const course = req.body?.course
+  const preferred = Array.isArray(course?.thinkers) ? (course.thinkers as unknown[]).filter((id): id is string => typeof id === 'string' && !!philosopherById(id)).slice(0, 30) : []
+  const topicTitle = typeof course?.topic === 'string' ? course.topic.slice(0, 120) : ''
+  const courseNote = preferred.length
+    ? `\n\nThis position comes from the OCR A Level topic "${topicTitle}". Strongly prefer opponents from these course thinkers, whom students must know (listed most relevant first): ${preferred.join(', ')}. Choose the two from this list who most genuinely disagree with the position; only go outside it if fewer than two of them would.`
+    : ''
 
   try {
     const result = await structured<SelectOpponentsResult>({
@@ -54,7 +61,7 @@ debateRouter.post('/select-opponents', async (req, res) => {
         'conflict with the position — not the two most famous names, and not a pairing that would require ' +
         "inventing disagreement neither philosopher would really have. If a philosopher's real framework " +
         "would mostly agree with the user's position, do not select them just to manufacture a fight.",
-      prompt: `Position: "${claim}"\n\nPhilosophers:\n${list}`,
+      prompt: `Position: "${claim}"${courseNote}\n\nPhilosophers:\n${list}`,
       tier: 'light',
       toolName: 'select_opponents',
       toolDescription: 'Records the two chosen philosopher ids.',
