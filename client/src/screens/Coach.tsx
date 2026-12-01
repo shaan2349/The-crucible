@@ -92,7 +92,7 @@ function Hub() {
       <div className="flex flex-col gap-2">
         {q1 && <Drill n={1} to={`/app/coach/question/${q1.id}`} title="Read the question" time="3 min" what="Pick out the key terms and what you’re really being asked to argue." done={log.filter((e) => e.drill === 'question' && e.topic === tid).length} />}
         {q2 && <Drill n={2} to={`/app/coach/thesis/${q2.id}`} title="Write a thesis" time="5 min" what="A two-sentence judgement that answers the question and that you could defend for 40 minutes." done={log.filter((e) => e.drill === 'thesis' && e.topic === tid).length} />}
-        {para && <Drill n={3} to={`/app/coach/paragraph/${para.id}`} title="Write a paragraph, then rewrite it" time="8 + 5 min" what="One evaluative paragraph, coached on six A* habits; then rewrite it and see what improved. Model paragraphs at Level 4 and Level 6 to compare." done={log.filter((e) => e.drill === 'paragraph' && e.topic === tid).length} />}
+        {para && <Drill n={3} to={`/app/coach/paragraph/${para.id}`} title="Write a paragraph, then rewrite it" time="8 + 5 min" what="One evaluative paragraph, coached on six A* habits; then rewrite it and see what improved. A typical and a top-band model paragraph to compare." done={log.filter((e) => e.drill === 'paragraph' && e.topic === tid).length} />}
         {q2 && <Drill n={4} to={`/app/academy/${q2.id}?mode=plan`} title="Plan an essay" time="7 min" what="Thesis, three steps of argument, the best objection, the conclusion. Marked to the level it would reach." />}
         {q2 && <Drill n={5} to={`/app/academy/${q2.id}`} title="Write the full essay" time="40 min" what="Timed, marked to OCR’s levels for AO1 and AO2." />}
       </div>
@@ -555,10 +555,10 @@ function Bullets({ label, items, color }: { label: string; items: string[]; colo
 function Models({ task }: { task: ParagraphTask }) {
   return (
     <section className="night-enter flex flex-col gap-3">
-      <ModelCard label="A LEVEL 4 PARAGRAPH: SOLID BUT LIMITED" text={task.level4} tone={C.muted} />
-      <ModelCard label="A LEVEL 6 PARAGRAPH" text={task.level6} tone={C.gold} />
+      <ModelCard label="A TYPICAL PARAGRAPH (AROUND LEVEL 3 TO 4)" text={task.level4} tone={C.muted} />
+      <ModelCard label="A TOP-BAND PARAGRAPH (LEVEL 6)" text={task.level6} tone={C.gold} />
       <div className="flex flex-col gap-1.5 rounded border p-4" style={{ borderColor: C.line }}>
-        <span style={{ fontFamily: F.inscr, fontSize: 10, fontWeight: 600, letterSpacing: '.22em', color: C.gilt }}>WHY THE LEVEL 6 ONE IS BETTER</span>
+        <span style={{ fontFamily: F.inscr, fontSize: 10, fontWeight: 600, letterSpacing: '.22em', color: C.gilt }}>WHY THE TOP-BAND ONE IS BETTER</span>
         <ul className="m-0 flex flex-col gap-1 pl-5" style={{ fontFamily: F.read, color: C.body, fontSize: 15, lineHeight: 1.55 }}>
           {task.difference.map((d) => (
             <li key={d}>{d}</li>

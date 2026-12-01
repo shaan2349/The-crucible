@@ -156,8 +156,18 @@ ${thesis}
       maxTokens: 800,
       effort: 'low',
     })
-    const c = r.checks ?? ({} as ThesisFeedback['checks'])
-    const m = r.comments ?? ({} as ThesisFeedback['comments'])
+    const obj = <T,>(v: unknown): T => {
+      if (typeof v === 'string') {
+        try {
+          return JSON.parse(v) as T
+        } catch {
+          return {} as T
+        }
+      }
+      return (v ?? {}) as T
+    }
+    const c = obj<ThesisFeedback['checks']>(r.checks)
+    const m = obj<ThesisFeedback['comments']>(r.comments)
     reply.done({
       checks: { answers: !!c.answers, position: !!c.position, reason: !!c.reason, precise: !!c.precise },
       comments: { answers: str(m.answers, 400), position: str(m.position, 400), reason: str(m.reason, 400), precise: str(m.precise, 400) },
@@ -206,7 +216,7 @@ This drill trains one evaluative paragraph, the building block of a Level 6 essa
 - judgement: it ends with a justified mini-judgement that answers the task.
 "shown" means clearly done; "partly" means attempted but weak or asserted; "missing" means absent. Most paragraphs by good students show two or three habits; reserve "shown" for real success.
 
-levelLike: on OCR's 1-6 scale for AO2, roughly what level of essay paragraphs like this one would belong to. Be calibrated: a descriptive paragraph with a "however" and a weak conclusion is about Level 3; clear argument with some evaluation is Level 4; sustained, critical, justified argument is Level 5-6.
+levelLike: on OCR's 1-6 scale for AO2, roughly what level of essay paragraphs like this one would belong to. Judge the paragraph as a paragraph: do not mark it down for lacking the range a whole essay needs. Anchors: a descriptive paragraph with a "however" and a weak conclusion is about Level 3; clear argument with some evaluation is Level 4; a paragraph that argues throughout, uses scholars critically, meets the strongest objection and answers it, and ends with a precise, justified judgement is Level 6, even if a few details could be added; Level 5 is that standard with one habit clearly weaker.
 strength: the single best thing in the paragraph.
 oneChange: the single change that would lift it most, saying exactly what to do and where, without writing it for them.${previous ? '\n\nThis is a REWRITE. The earlier version is given too. Fill progress: what improved (be specific) and what still needs work. Judge the rewrite on its own merits for the habits and level.' : ''}`,
       prompt: `${topicLines(b)}
@@ -233,11 +243,27 @@ ${paragraph}
       },
       maxTokens: 1400,
     })
+    // Models sometimes send a nested object as a JSON string, or as a list of
+    // { habit, rating } items; accept any of those shapes.
+    let raw: unknown = r.habits
+    if (typeof raw === 'string') {
+      try {
+        raw = JSON.parse(raw)
+      } catch {
+        raw = {}
+      }
+    }
+    if (Array.isArray(raw)) raw = Object.fromEntries(raw.map((x) => [x?.habit ?? x?.id ?? x?.name, x]))
+    const got = (raw ?? {}) as Record<string, { rating?: string; comment?: string } | string>
     const habits = {} as ParagraphFeedback['habits']
     for (const h of HABITS) {
-      const x = r.habits?.[h]
-      habits[h] = { rating: x && ['shown', 'partly', 'missing'].includes(x.rating) ? x.rating : 'missing', comment: str(x?.comment, 400) }
+      const v = got[h]
+      const x = typeof v === 'string' ? { rating: v.toLowerCase(), comment: '' } : v
+      const rating = String(x?.rating ?? '').toLowerCase()
+      habits[h] = { rating: (['shown', 'partly', 'missing'].includes(rating) ? rating : 'missing') as Rating, comment: str(x?.comment, 400) }
     }
+    // every habit missing usually means an unexpected shape; log it to diagnose
+    if (HABITS.every((h) => habits[h].rating === 'missing')) console.log('coach habits all missing; raw:', typeof r.habits, JSON.stringify(r.habits)?.slice(0, 400))
     reply.done({
       habits,
       levelLike: Math.max(1, Math.min(6, Math.round(Number(r.levelLike) || 3))),
