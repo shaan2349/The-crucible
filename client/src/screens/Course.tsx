@@ -10,6 +10,7 @@ import { NOTES, type Notes } from '../data/notes'
 import { QUIZZES } from '../data/quizzes'
 import { COURSE_CLAIMS } from '../data/courseClaims'
 import { questionsFor } from '../data/examQuestions'
+import { paragraphTaskFor } from '../data/drills'
 import { EXPERIMENTS } from '../data/experiments'
 import { PHILOSOPHER_TAGS, philosopherById } from '../data/philosophers'
 import { loadAttempts, loadDebates, loadNotesRead, loadQuizScores, markNotesRead } from '../lib/storage'
@@ -283,6 +284,9 @@ function TopicPage({ topic }: { topic: Topic }) {
       </Section>
 
       <Section title="Exam practice">
+        {paragraphTaskFor(topic.id) && (
+          <Action to={`/app/coach/paragraph/${paragraphTaskFor(topic.id)!.id}`} label="Coached paragraph drill" note="One evaluative paragraph, feedback on six A* habits, a rewrite, and model paragraphs to compare" />
+        )}
         {questions.map((q) => (
           <Action key={q.id} to={`/app/academy/${q.id}`} label={q.text} note="40 marks · write an essay or a plan, and get it marked" />
         ))}

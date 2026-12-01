@@ -1,0 +1,251 @@
+import { Router } from 'express'
+import { structured } from '../claude.js'
+import { SAFETY_RULE } from '../authenticity.js'
+import { replyChannel } from '../reply.js'
+
+/**
+ * The essay coach: short drills for OCR A Level Religious Studies (H573),
+ * each giving fast, specific feedback on one skill. The coach never writes
+ * the student's answer for them; it names what worked, what didn't, and one
+ * change to make, so the student does the rewriting.
+ */
+export const coachRouter = Router()
+
+const str = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '')
+const list = (v: unknown, max: number, len = 400) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string').map((x) => (x as string).slice(0, len)).slice(0, max) : [])
+
+const COACH = `You are an expert OCR A Level Religious Studies (H573) teacher coaching a student who is aiming for an A*. You give short, specific, honest feedback on one skill at a time.
+
+Rules:
+- Address the student as "you", in plain English suitable for a sixteen- to eighteen-year-old. Be warm but never inflate praise: an A* student needs to know exactly what is not yet good enough.
+- Be specific to what they wrote. Quote their own words (a few words, exactly as written) when you point to something.
+- Never write their answer, thesis or paragraph for them, and never give a full model sentence that answers the task. You may suggest a short sentence opening of a few words at most. The student must do the improving.
+- Never invent quotations or attribute views to thinkers that they did not hold. If unsure of a detail, do not mention it.
+- OCR rewards two things: AO1, accurate and detailed knowledge with precise terms and scholars; and AO2, analysis and evaluation, worth more, which means a clear line of argument, critical use of scholars, weighing the strongest objections, and justified judgements.
+${SAFETY_RULE}`
+
+function topicLines(b: Record<string, unknown>) {
+  const t = (b.topic ?? {}) as Record<string, unknown>
+  const title = str(t.title, 200)
+  const thinkers = list(t.thinkers, 12, 80)
+  const debates = list(t.debates, 6, 300)
+  return `${title ? `Topic: ${title}\n` : ''}${thinkers.length ? `Course thinkers: ${thinkers.join(', ')}\n` : ''}${debates.length ? `Specification debates:\n${debates.map((d) => `- ${d}`).join('\n')}\n` : ''}`
+}
+
+const fail = (reply: { fail: (s: number, m: string) => void }, err: unknown, what: string) => {
+  console.error(`coach/${what} failed`, err)
+  reply.fail(502, 'The coach couldn’t read that just now. Please try again in a moment.')
+}
+
+/* ------------------------------ read the question ------------------------------ */
+
+interface QuestionFeedback {
+  rating: 'spot on' | 'nearly' | 'missed it'
+  keyTerms: string
+  demand: string
+  trap: string
+  tip: string
+}
+
+coachRouter.post('/question', async (req, res) => {
+  const b = req.body ?? {}
+  const question = str(b.question, 500)
+  const keyTerms = str(b.keyTerms, 600)
+  const demand = str(b.demand, 800)
+  if (!question) return void res.status(400).json({ error: 'question is required' })
+  if (keyTerms.length + demand.length < 15) return void res.status(400).json({ error: 'Write a little about the key terms and what the question is asking first.' })
+  const reply = replyChannel<QuestionFeedback>(req, res)
+  try {
+    const r = await structured<QuestionFeedback>({
+      onPartial: reply.onPartial,
+      system: `${COACH}
+
+This drill trains reading a 40-mark question before writing. The student has written (1) the key terms they must define or unpack, and (2) what the question is really asking them to argue. Judge whether they have caught the precise demand of THIS question (its exact wording, any qualifier such as "only", "fully", "best", "more than", and whether it asks them to compare, assess a claim, or judge success), rather than the topic in general.`,
+      prompt: `${topicLines(b)}
+Question (40 marks): ${question}
+
+The student's key terms: ${keyTerms || '(none given)'}
+What the student thinks the question is asking: ${demand || '(none given)'}`,
+      toolName: 'record_question_feedback',
+      toolDescription: 'Records feedback on how well the student read the question.',
+      schema: {
+        type: 'object',
+        properties: {
+          rating: { type: 'string', enum: ['spot on', 'nearly', 'missed it'] },
+          keyTerms: { type: 'string', description: 'Two sentences on their key terms: which were right, which they missed.' },
+          demand: { type: 'string', description: 'Two sentences on whether they caught what the question asks them to argue.' },
+          trap: { type: 'string', description: 'One sentence: the most common way students go wrong with this particular question.' },
+          tip: { type: 'string', description: 'One sentence: what to do in the introduction as a result.' },
+        },
+        required: ['rating', 'demand'],
+      },
+      maxTokens: 700,
+      effort: 'low',
+    })
+    reply.done({
+      rating: ['spot on', 'nearly', 'missed it'].includes(r.rating) ? r.rating : 'nearly',
+      keyTerms: str(r.keyTerms, 600),
+      demand: str(r.demand, 600),
+      trap: str(r.trap, 400),
+      tip: str(r.tip, 400),
+    })
+  } catch (err) {
+    fail(reply, err, 'question')
+  }
+})
+
+/* ----------------------------------- thesis ----------------------------------- */
+
+interface ThesisFeedback {
+  checks: { answers: boolean; position: boolean; reason: boolean; precise: boolean }
+  comments: { answers: string; position: string; reason: string; precise: string }
+  verdict: string
+  tip: string
+}
+
+coachRouter.post('/thesis', async (req, res) => {
+  const b = req.body ?? {}
+  const question = str(b.question, 500)
+  const thesis = str(b.thesis, 1200)
+  if (!question) return void res.status(400).json({ error: 'question is required' })
+  if (thesis.length < 25) return void res.status(400).json({ error: 'Write your judgement in a sentence or two first.' })
+  const reply = replyChannel<ThesisFeedback>(req, res)
+  try {
+    const r = await structured<ThesisFeedback>({
+      onPartial: reply.onPartial,
+      system: `${COACH}
+
+This drill trains the thesis: the two-sentence judgement that opens an A* essay and is defended all the way through. A strong thesis (1) answers the exact question set, (2) takes a clear position, not a fence-sit (a qualified position is fine if the qualification is precise), (3) gives the main reason for that position, and (4) is precise, using the question's key terms and, ideally, naming the decisive issue or thinker. Check each of the four strictly.`,
+      prompt: `${topicLines(b)}
+Question (40 marks): ${question}
+
+The student's thesis:
+"""
+${thesis}
+"""`,
+      toolName: 'record_thesis_feedback',
+      toolDescription: 'Records the four checks on the student’s thesis, with comments.',
+      schema: {
+        type: 'object',
+        properties: {
+          checks: {
+            type: 'object',
+            properties: {
+              answers: { type: 'boolean', description: 'Answers the exact question set.' },
+              position: { type: 'boolean', description: 'Takes a clear position.' },
+              reason: { type: 'boolean', description: 'Gives the main reason for the position.' },
+              precise: { type: 'boolean', description: 'Precise, using the key terms.' },
+            },
+            required: ['answers', 'position', 'reason', 'precise'],
+          },
+          comments: {
+            type: 'object',
+            properties: {
+              answers: { type: 'string' },
+              position: { type: 'string' },
+              reason: { type: 'string' },
+              precise: { type: 'string' },
+            },
+            description: 'One sentence on each check, quoting their words where useful.',
+          },
+          verdict: { type: 'string', description: 'One sentence summing up the thesis.' },
+          tip: { type: 'string', description: 'One concrete change to make in the rewrite, without writing it for them.' },
+        },
+        required: ['checks'],
+      },
+      maxTokens: 800,
+      effort: 'low',
+    })
+    const c = r.checks ?? ({} as ThesisFeedback['checks'])
+    const m = r.comments ?? ({} as ThesisFeedback['comments'])
+    reply.done({
+      checks: { answers: !!c.answers, position: !!c.position, reason: !!c.reason, precise: !!c.precise },
+      comments: { answers: str(m.answers, 400), position: str(m.position, 400), reason: str(m.reason, 400), precise: str(m.precise, 400) },
+      verdict: str(r.verdict, 300),
+      tip: str(r.tip, 400),
+    })
+  } catch (err) {
+    fail(reply, err, 'thesis')
+  }
+})
+
+/* ---------------------------------- paragraph ---------------------------------- */
+
+const HABITS = ['focus', 'knowledge', 'evaluation', 'scholars', 'objection', 'judgement'] as const
+type Habit = (typeof HABITS)[number]
+type Rating = 'shown' | 'partly' | 'missing'
+
+interface ParagraphFeedback {
+  habits: Record<Habit, { rating: Rating; comment: string }>
+  levelLike: number
+  strength: string
+  oneChange: string
+  progress?: { improved: string[]; still: string[] }
+}
+
+coachRouter.post('/paragraph', async (req, res) => {
+  const b = req.body ?? {}
+  const task = str(b.task, 400)
+  const paragraph = str(b.paragraph, 4000)
+  const previous = str(b.previous, 4000)
+  if (!task) return void res.status(400).json({ error: 'task is required' })
+  if (paragraph.split(/\s+/).length < 40) return void res.status(400).json({ error: 'Write a full paragraph first: at least forty words.' })
+  const reply = replyChannel<ParagraphFeedback>(req, res)
+  const habit = { type: 'object', properties: { rating: { type: 'string', enum: ['shown', 'partly', 'missing'] }, comment: { type: 'string', description: 'One sentence, quoting their words where useful.' } }, required: ['rating'] }
+  try {
+    const r = await structured<ParagraphFeedback>({
+      onPartial: reply.onPartial,
+      system: `${COACH}
+
+This drill trains one evaluative paragraph, the building block of a Level 6 essay. Judge the paragraph against six habits, strictly, as an A* examiner would:
+- focus: it answers the exact task set, not the topic in general.
+- knowledge: accurate, precise knowledge and technical terms.
+- evaluation: it weighs and judges, saying how strong a point is and why, rather than describing views and adding "however, some disagree".
+- scholars: scholars are used as evidence for a step in the student's own argument and are tested, not summarised one after another.
+- objection: it meets the strongest relevant objection and answers it.
+- judgement: it ends with a justified mini-judgement that answers the task.
+"shown" means clearly done; "partly" means attempted but weak or asserted; "missing" means absent. Most paragraphs by good students show two or three habits; reserve "shown" for real success.
+
+levelLike: on OCR's 1-6 scale for AO2, roughly what level of essay paragraphs like this one would belong to. Be calibrated: a descriptive paragraph with a "however" and a weak conclusion is about Level 3; clear argument with some evaluation is Level 4; sustained, critical, justified argument is Level 5-6.
+strength: the single best thing in the paragraph.
+oneChange: the single change that would lift it most, saying exactly what to do and where, without writing it for them.${previous ? '\n\nThis is a REWRITE. The earlier version is given too. Fill progress: what improved (be specific) and what still needs work. Judge the rewrite on its own merits for the habits and level.' : ''}`,
+      prompt: `${topicLines(b)}
+Task: ${task}
+${previous ? `\nThe student's earlier version:\n"""\n${previous}\n"""\n` : ''}
+The student's paragraph${previous ? ' (rewrite)' : ''}:
+"""
+${paragraph}
+"""`,
+      toolName: 'record_paragraph_feedback',
+      toolDescription: 'Records the six habit ratings and feedback on the student’s paragraph.',
+      schema: {
+        type: 'object',
+        properties: {
+          habits: { type: 'object', properties: Object.fromEntries(HABITS.map((h) => [h, habit])), required: [...HABITS] },
+          levelLike: { type: 'integer', minimum: 1, maximum: 6 },
+          strength: { type: 'string' },
+          oneChange: { type: 'string' },
+          ...(previous
+            ? { progress: { type: 'object', properties: { improved: { type: 'array', items: { type: 'string' }, maxItems: 3 }, still: { type: 'array', items: { type: 'string' }, maxItems: 3 } } } }
+            : {}),
+        },
+        required: ['habits', 'levelLike'],
+      },
+      maxTokens: 1400,
+    })
+    const habits = {} as ParagraphFeedback['habits']
+    for (const h of HABITS) {
+      const x = r.habits?.[h]
+      habits[h] = { rating: x && ['shown', 'partly', 'missing'].includes(x.rating) ? x.rating : 'missing', comment: str(x?.comment, 400) }
+    }
+    reply.done({
+      habits,
+      levelLike: Math.max(1, Math.min(6, Math.round(Number(r.levelLike) || 3))),
+      strength: str(r.strength, 400),
+      oneChange: str(r.oneChange, 500),
+      ...(previous ? { progress: { improved: list(r.progress?.improved, 3), still: list(r.progress?.still, 3) } } : {}),
+    })
+  } catch (err) {
+    fail(reply, err, 'paragraph')
+  }
+})

@@ -193,8 +193,8 @@ function Pill({ on, onClick, children, small }: { on: boolean; onClick: () => vo
 
 function Practice({ question, attempts, onMarked, onAnother }: { question: ExamQuestion; attempts: EssayAttempt[]; onMarked: (a: EssayAttempt) => void; onAnother: () => void }) {
   const topic = topicOf(question)
-  const [mode, setMode] = useState<'essay' | 'plan'>('essay')
-  const [text, setText] = useState(() => loadDraft(question.id, 'essay'))
+  const [mode, setMode] = useState<'essay' | 'plan'>(() => (new URLSearchParams(window.location.search).get('mode') === 'plan' ? 'plan' : 'essay'))
+  const [text, setText] = useState(() => loadDraft(question.id, mode))
   const [marking, setMarking] = useState<Partial<api.Marking> | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)

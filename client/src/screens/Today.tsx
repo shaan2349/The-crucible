@@ -10,7 +10,8 @@ import { PAPERS, TOPICS, type Topic } from '../data/syllabus'
 import { EXAM_QUESTIONS, questionsFor } from '../data/examQuestions'
 import { NOTES } from '../data/notes'
 import { dueCards, minutesFor, newCards, NEW_PER_SESSION, paperStats, studyTopicIds, topicStats } from '../lib/review'
-import { cardStreak, loadAllDrafts, loadAttempts, loadCardStates, loadNotesRead, loadYear, saveStudyTopics, saveYear } from '../lib/storage'
+import { paragraphTaskFor } from '../data/drills'
+import { cardStreak, loadAllDrafts, loadAttempts, loadCardStates, loadCoachLog, loadNotesRead, loadYear, saveStudyTopics, saveYear } from '../lib/storage'
 
 /**
  * Today: the home screen. What to do in this session, built from what the
@@ -137,8 +138,12 @@ function chooseFocus(topics: string[]): Focus | null {
     return { topic, why: 'You haven’t read the revision notes yet.', action: { label: 'Read the notes', to: `/app/course/${topic.id}`, note: 'About 10 minutes' } }
   if (s.known < Math.ceil(s.total * 0.7))
     return { topic, why: `${s.known} of ${s.total} cards known.`, action: { label: 'Practise its flashcards', to: `/app/cards/${topic.id}`, note: `About ${minutesFor(Math.min(20, s.total - s.known))} minutes` } }
+  const para = paragraphTaskFor(topic.id)
+  const coached = loadCoachLog().some((e) => e.drill === 'paragraph' && e.topic === topic.id)
+  if (para && !coached)
+    return { topic, why: 'You know the content. Now use it in an argument.', action: { label: 'Write a coached paragraph', to: `/app/coach/paragraph/${para.id}`, note: 'About 15 minutes, with a rewrite' } }
   if (!essays.length && qs[0])
-    return { topic, why: 'You know the content. Now use it in an argument.', action: { label: 'Plan a 40-mark answer', to: `/app/academy/${qs[0].id}`, note: 'About 10 minutes, marked to OCR’s levels' } }
+    return { topic, why: 'Your paragraphs are under way. Now shape a whole argument.', action: { label: 'Plan a 40-mark answer', to: `/app/academy/${qs[0].id}?mode=plan`, note: 'About 10 minutes, marked to OCR’s levels' } }
   const best = Math.max(0, ...essays.map((a) => a.marking.total))
   const q = qs.find((x) => !essays.some((a) => a.questionId === x.id)) ?? qs[0]
   return { topic, why: best ? `Your best essay so far: ${best}/40.` : 'Keep the knowledge fresh and push the argument.', action: { label: 'Write a timed essay', to: `/app/academy/${q.id}`, note: '40 minutes, the exam’s timing' } }
@@ -241,7 +246,7 @@ function Plan({ year, onChangeYear }: { year: 12 | 13; onChangeYear: () => void 
 
       <div className="grid grid-cols-2 gap-2">
         <Tile to="/app/course" title="Your course" sub="Every topic, notes and questions" />
-        <Tile to="/app/academy" title="Essay practice" sub="Write, get marked, improve" />
+        <Tile to="/app/coach" title="The essay coach" sub="Drills, rewrites, full essays" />
         <Tile to="/app/debate" title="The Temple" sub="Defend a judgement" />
         <Tile to="/app/symposium" title="The Symposium" sub="Talk an idea through" />
         <Tile to="/app/hall" title="The Hall" sub="Every thinker on the course" />

@@ -9,6 +9,7 @@ import { trainRouter } from './routes/train.js'
 import { oracleRouter } from './routes/oracle.js'
 import { experimentsRouter } from './routes/experiments.js'
 import { journeyRouter } from './routes/journey.js'
+import { coachRouter } from './routes/coach.js'
 import { examRouter } from './routes/exam.js'
 import { modelFor } from './claude.js'
 import { recentFailures, today } from './usage.js'
@@ -48,25 +49,30 @@ app.use(
 // one allowance; a much larger cap per IP address stops anyone faking ids to
 // get round it. Resets when the server restarts; a floor, not a fortress.
 const DAILY_LIMIT = Number(process.env.DAILY_SESSION_LIMIT ?? 12)
-const IP_DAILY_LIMIT = Number(process.env.IP_DAILY_LIMIT ?? DAILY_LIMIT * 10)
 const usage = new Map<string, { day: string; count: number }>()
+// Coaching drills are short and frequent, so they have their own, larger allowance.
+const COACH_DAILY_LIMIT = Number(process.env.COACH_DAILY_LIMIT ?? 40)
+const COACH = new Set(['/api/claude/coach/question', '/api/claude/coach/thesis', '/api/claude/coach/paragraph'])
 const STARTS = new Set(['/api/claude/debate/select-opponents', '/api/claude/reflect/begin', '/api/claude/oracle/answer', '/api/claude/experiments/react', '/api/claude/journey/reply', '/api/claude/exam/mark'])
 function deviceOf(req: express.Request): string | null {
   const id = req.get('x-crucible-device')
   return id && /^[a-z0-9]{16,40}$/.test(id) ? id : null
 }
 app.use((req, res, next) => {
-  if (req.method !== 'POST' || !STARTS.has(req.path) || !(DAILY_LIMIT > 0)) return next()
+  const coach = COACH.has(req.path)
+  if (req.method !== 'POST' || !(STARTS.has(req.path) || coach) || !(DAILY_LIMIT > 0)) return next()
   const day = new Date().toISOString().slice(0, 10)
-  const ip = `ip:${req.ip ?? 'unknown'}`
+  const limit = coach ? COACH_DAILY_LIMIT : DAILY_LIMIT
+  const kind = coach ? 'coach' : 'start'
+  const ip = `ip:${kind}:${req.ip ?? 'unknown'}`
   const device = deviceOf(req)
-  const keys: [string, number][] = device ? [[`dev:${device}`, DAILY_LIMIT], [ip, IP_DAILY_LIMIT]] : [[ip, DAILY_LIMIT]]
+  const keys: [string, number][] = device ? [[`dev:${kind}:${device}`, limit], [ip, limit * 10]] : [[ip, limit]]
   const countOf = (k: string) => {
     const u = usage.get(k)
     return u && u.day === day ? u.count : 0
   }
   if (keys.some(([k, limit]) => countOf(k) >= limit)) {
-    res.status(429).json({ error: `You have reached today's limit of ${DAILY_LIMIT} sessions. It resets tomorrow; flashcards and notes still work.` })
+    res.status(429).json({ error: coach ? `You have used today's ${limit} coaching drills. They reset tomorrow; flashcards and notes still work.` : `You have reached today's limit of ${limit} sessions. It resets tomorrow; flashcards and notes still work.` })
     return
   }
   for (const [k] of keys) usage.set(k, { day, count: countOf(k) + 1 })
@@ -116,6 +122,7 @@ app.use('/api/claude/oracle', oracleRouter)
 app.use('/api/claude/experiments', experimentsRouter)
 app.use('/api/claude/journey', journeyRouter)
 app.use('/api/claude/exam', examRouter)
+app.use('/api/claude/coach', coachRouter)
 
 app.get('/api/health', (_req, res) => {
   res.json({ ok: true })

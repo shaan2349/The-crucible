@@ -453,3 +453,47 @@ export async function sendFeedback(message: string, context: { page?: string; re
     return false
   }
 }
+
+/* ------------------------------- the essay coach ------------------------------- */
+
+export interface CoachTopic {
+  title: string
+  thinkers: string[]
+  debates: string[]
+}
+
+export interface QuestionFeedback {
+  rating: 'spot on' | 'nearly' | 'missed it'
+  keyTerms: string
+  demand: string
+  trap: string
+  tip: string
+}
+
+export interface ThesisFeedback {
+  checks: { answers: boolean; position: boolean; reason: boolean; precise: boolean }
+  comments: { answers: string; position: string; reason: string; precise: string }
+  verdict: string
+  tip: string
+}
+
+export type HabitRating = 'shown' | 'partly' | 'missing'
+export interface ParagraphFeedback {
+  habits: Record<'focus' | 'knowledge' | 'evaluation' | 'scholars' | 'objection' | 'judgement', { rating: HabitRating; comment: string }>
+  levelLike: number
+  strength: string
+  oneChange: string
+  progress?: { improved: string[]; still: string[] }
+}
+
+export function coachQuestion(params: { question: string; keyTerms: string; demand: string; topic: CoachTopic }, onPartial: (p: Partial<QuestionFeedback>) => void) {
+  return postStream<QuestionFeedback>('/claude/coach/question', params, onPartial)
+}
+
+export function coachThesis(params: { question: string; thesis: string; topic: CoachTopic }, onPartial: (p: Partial<ThesisFeedback>) => void) {
+  return postStream<ThesisFeedback>('/claude/coach/thesis', params, onPartial)
+}
+
+export function coachParagraph(params: { task: string; paragraph: string; previous?: string; topic: CoachTopic }, onPartial: (p: Partial<ParagraphFeedback>) => void) {
+  return postStream<ParagraphFeedback>('/claude/coach/paragraph', params, onPartial)
+}

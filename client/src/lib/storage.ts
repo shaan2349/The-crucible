@@ -28,6 +28,8 @@ const KEYS = {
   studyTopics: 'crucible:studyTopics',
   cardLog: 'crucible:cardLog',
   device: 'crucible:device',
+  coach: 'crucible:coach',
+  coachDrafts: 'crucible:coachDrafts',
 } as const
 
 export type Language = 'simple' | 'standard' | 'scholarly'
@@ -427,4 +429,55 @@ export function deviceId(): string {
     save(KEYS.device, id)
   }
   return id
+}
+
+/* ------------------------------- the essay coach ------------------------------- */
+
+export type CoachDrill = 'question' | 'thesis' | 'paragraph'
+export type HabitRatingStored = 'shown' | 'partly' | 'missing'
+
+export interface CoachEntry {
+  drill: CoachDrill
+  /** the exam question id or paragraph task id */
+  ref: string
+  topic: string
+  at: number
+  /** question drill: spot on / nearly / missed it; thesis: checks passed out of 4 */
+  rating?: string
+  levelLike?: number
+  habits?: Record<string, HabitRatingStored>
+  rewrite?: boolean
+}
+
+const COACH_KEY = KEYS.coach
+const COACH_DRAFTS_KEY = KEYS.coachDrafts
+
+export function loadCoachLog(): CoachEntry[] {
+  return load<CoachEntry[]>(COACH_KEY, [])
+}
+export function saveCoachEntry(e: CoachEntry): void {
+  save(COACH_KEY, [...loadCoachLog(), e].slice(-300))
+}
+
+export function loadCoachDraft(key: string): string {
+  return load<Record<string, string>>(COACH_DRAFTS_KEY, {})[key] ?? ''
+}
+export function saveCoachDraft(key: string, text: string): void {
+  const all = load<Record<string, string>>(COACH_DRAFTS_KEY, {})
+  if (text.trim()) all[key] = text
+  else delete all[key]
+  save(COACH_DRAFTS_KEY, all)
+}
+
+/** Average strength of each habit over the last ten coached paragraphs (2 shown, 1 partly, 0 missing). */
+export function habitScores(): Record<string, number> | null {
+  const recent = loadCoachLog()
+    .filter((e) => e.drill === 'paragraph' && e.habits)
+    .slice(-10)
+  if (!recent.length) return null
+  const totals: Record<string, number> = {}
+  for (const e of recent)
+    for (const [h, r] of Object.entries(e.habits!)) totals[h] = (totals[h] ?? 0) + (r === 'shown' ? 2 : r === 'partly' ? 1 : 0)
+  for (const h of Object.keys(totals)) totals[h] = totals[h] / recent.length
+  return totals
 }
