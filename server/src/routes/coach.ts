@@ -3,6 +3,7 @@ import { structured } from '../claude.js'
 import { SAFETY_RULE } from '../authenticity.js'
 import { replyChannel } from '../reply.js'
 import { noteFailure } from '../usage.js'
+import { parsePartialJson } from '../partialJson.js'
 
 /**
  * The essay coach: short drills for OCR A Level Religious Studies (H573),
@@ -31,6 +32,19 @@ function topicLines(b: Record<string, unknown>) {
   const thinkers = list(t.thinkers, 12, 80)
   const debates = list(t.debates, 6, 300)
   return `${title ? `Topic: ${title}\n` : ''}${thinkers.length ? `Course thinkers: ${thinkers.join(', ')}\n` : ''}${debates.length ? `Specification debates:\n${debates.map((d) => `- ${d}`).join('\n')}\n` : ''}`
+}
+
+/** Parse JSON sent as a string, tolerating raw newlines and a cut-off end. */
+function parseLoose(text: string): unknown {
+  try {
+    return JSON.parse(text)
+  } catch {
+    try {
+      return JSON.parse(text.replace(/[\u0000-\u001f]+/g, ' ').replace(/\\'/g, "'"))
+    } catch {
+      return parsePartialJson(text) ?? {}
+    }
+  }
 }
 
 const fail = (reply: { fail: (s: number, m: string) => void }, err: unknown, what: string) => {
@@ -157,16 +171,7 @@ ${thesis}
       maxTokens: 800,
       effort: 'low',
     })
-    const obj = <T,>(v: unknown): T => {
-      if (typeof v === 'string') {
-        try {
-          return JSON.parse(v) as T
-        } catch {
-          return {} as T
-        }
-      }
-      return (v ?? {}) as T
-    }
+    const obj = <T,>(v: unknown): T => (typeof v === 'string' ? parseLoose(v) : (v ?? {})) as T
     const c = obj<ThesisFeedback['checks']>(r.checks)
     const m = obj<ThesisFeedback['comments']>(r.comments)
     reply.done({
@@ -247,13 +252,7 @@ ${paragraph}
     // Models sometimes send a nested object as a JSON string, or as a list of
     // { habit, rating } items; accept any of those shapes.
     let raw: unknown = r.habits
-    if (typeof raw === 'string') {
-      try {
-        raw = JSON.parse(raw)
-      } catch {
-        raw = {}
-      }
-    }
+    if (typeof raw === 'string') raw = parseLoose(raw)
     if (Array.isArray(raw)) raw = Object.fromEntries(raw.map((x) => [x?.habit ?? x?.id ?? x?.name, x]))
     const got = (raw ?? {}) as Record<string, { rating?: string; comment?: string } | string>
     const habits = {} as ParagraphFeedback['habits']
