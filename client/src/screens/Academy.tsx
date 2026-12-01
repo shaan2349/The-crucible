@@ -519,7 +519,19 @@ function useTimer() {
 
 /** One question at a time; the answer and why appear once you choose. */
 function Quiz({ topic }: { topic: Topic }) {
-  const items = QUIZZES[topic.id]
+  // Shuffle each question's options, so the right answer isn't always in the same place.
+  const items = useMemo(
+    () =>
+      QUIZZES[topic.id].map((q) => {
+        const order = q.options.map((_, k) => k)
+        for (let k = order.length - 1; k > 0; k--) {
+          const j = Math.floor(Math.random() * (k + 1))
+          ;[order[k], order[j]] = [order[j], order[k]]
+        }
+        return { ...q, options: order.map((k) => q.options[k]), answer: order.indexOf(q.answer) }
+      }),
+    [topic.id],
+  )
   const [i, setI] = useState(0)
   const [picked, setPicked] = useState<number | null>(null)
   const [score, setScore] = useState(0)

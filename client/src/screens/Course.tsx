@@ -130,11 +130,6 @@ function Overview() {
       <Link to="/app/journey" className="night-btn self-center rounded-full border px-4 py-2 no-underline" style={{ borderColor: C.line, color: C.body, fontSize: 14 }}>
         Or meet the thinkers one by one on the Journey →
       </Link>
-      {year === 13 && (
-        <p className="m-0 text-center" style={{ fontFamily: F.read, fontStyle: 'italic', fontSize: 14.5, color: C.muted }}>
-          Year 13 revision notes and quizzes are on their way. The thinkers, essay questions and debates are ready now.
-        </p>
-      )}
     </div>
   )
 }
