@@ -1,6 +1,6 @@
 import { Suspense, lazy, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { hasOnboarded, loadDebates } from '../lib/storage'
+import { loadDebates } from '../lib/storage'
 import { NIGHT as C, NIGHT_FONT as F } from '../night/theme'
 import { NightSky } from '../night/NightSky'
 
@@ -33,7 +33,7 @@ export function Landing() {
         <div className="mt-3 flex w-full max-w-[380px] flex-col gap-2.5">
           <button
             type="button"
-            onClick={() => navigate(hasOnboarded() ? '/app' : '/onboarding')}
+            onClick={() => navigate('/app')}
             className="btn-gilt night-btn min-h-[52px] rounded"
             style={{ background: C.gilt, color: C.night, fontWeight: 600, fontSize: 16 }}
           >

@@ -3,7 +3,6 @@ import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-route
 import { liftVeil } from './night/veil'
 import { LampLoading } from './night/LampLoading'
 import { Landing } from './screens/Landing'
-const Onboarding = lazy(() => import('./screens/Onboarding').then((m) => ({ default: m.Onboarding })))
 import { AppShell } from './components/AppShell'
 const Debate = lazy(() => import('./screens/Debate').then((m) => ({ default: m.Debate })))
 const Council = lazy(() => import('./screens/Council').then((m) => ({ default: m.Council })))
@@ -16,6 +15,9 @@ const Hall = lazy(() => import('./screens/Hall').then((m) => ({ default: m.Hall 
 const Experiments = lazy(() => import('./screens/Experiments').then((m) => ({ default: m.Experiments })))
 const Course = lazy(() => import('./screens/Course').then((m) => ({ default: m.Course })))
 const Academy = lazy(() => import('./screens/Academy').then((m) => ({ default: m.Academy })))
+const Cards = lazy(() => import('./screens/Cards').then((m) => ({ default: m.Cards })))
+const Review = lazy(() => import('./screens/Review').then((m) => ({ default: m.Review })))
+import { Today } from './screens/Today'
 const Journey = lazy(() => import('./screens/Journey').then((m) => ({ default: m.Journey })))
 import { DuotoneDefs } from './components/DuotoneDefs'
 import { DebateProvider } from './context/DebateContext'
@@ -23,7 +25,7 @@ import { ReflectProvider } from './context/ReflectContext'
 import { PreferencesProvider } from './context/PreferencesContext'
 
 /** Places drawn in 3D lift the veil themselves once drawn; every other page lifts it straight away. */
-const SELF_LIFTING = ['/app', '/app/symposium', '/app/hall', '/app/landscape']
+const SELF_LIFTING = ['/app/hill', '/app/symposium', '/app/hall', '/app/landscape']
 function VeilOnRouteChange() {
   const { pathname } = useLocation()
   useEffect(() => {
@@ -45,9 +47,13 @@ function App() {
             <Suspense fallback={<LampLoading />}>
             <Routes>
               <Route path="/" element={<Landing />} />
-              <Route path="/onboarding" element={<Onboarding />} />
+              <Route path="/onboarding" element={<Navigate to="/app" replace />} />
               <Route path="/app" element={<AppShell />}>
-                <Route index element={<Sanctuary />} />
+                <Route index element={<Today />} />
+                <Route path="hill" element={<Sanctuary />} />
+                <Route path="cards" element={<Cards />} />
+                <Route path="cards/:topic" element={<Cards />} />
+                <Route path="review" element={<Review />} />
                 <Route path="symposium" element={<Symposium />} />
                 {/* Reflect became the Symposium; old links still land there. */}
                 <Route path="reflect" element={<Navigate to="/app/symposium" replace />} />

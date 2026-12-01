@@ -13,6 +13,7 @@ import { questionsFor } from '../data/examQuestions'
 import { EXPERIMENTS } from '../data/experiments'
 import { PHILOSOPHER_TAGS, philosopherById } from '../data/philosophers'
 import { loadAttempts, loadDebates, loadNotesRead, loadQuizScores, markNotesRead } from '../lib/storage'
+import { topicStats, type DeckStats } from '../lib/review'
 
 /**
  * Your Course: the OCR A Level Religious Studies course, topic by topic.
@@ -24,6 +25,7 @@ import { loadAttempts, loadDebates, loadNotesRead, loadQuizScores, markNotesRead
 interface Progress {
   notes: boolean
   quiz: { best: number; of: number } | null
+  cards: DeckStats
   essay: number | null
   debate: boolean
 }
@@ -35,11 +37,14 @@ function progressFor(t: Topic): Progress {
   const essays = loadAttempts().filter((a) => qids.has(a.questionId) && a.mode === 'essay')
   const claims = COURSE_CLAIMS[t.id] ?? []
   const debate = loadDebates().some((d) => claims.includes(d.claim.trim()))
-  return { notes: read.includes(t.id), quiz, essay: essays.length ? Math.max(...essays.map((a) => a.marking.total)) : null, debate }
+  return { notes: read.includes(t.id), quiz, cards: topicStats(t.id), essay: essays.length ? Math.max(...essays.map((a) => a.marking.total)) : null, debate }
 }
 
+/** A topic's cards count as learnt once seven in ten are known. */
+const cardsLearnt = (p: Progress) => p.cards.total > 0 && p.cards.known >= Math.ceil(p.cards.total * 0.7)
+
 /** How much of a topic is done, out of four steps. */
-const stepsDone = (p: Progress) => [p.notes, !!p.quiz && p.quiz.best >= p.quiz.of - 1, p.essay !== null, p.debate].filter(Boolean).length
+const stepsDone = (p: Progress) => [p.notes, cardsLearnt(p), p.essay !== null, p.debate].filter(Boolean).length
 
 export function Course() {
   useAmbience('hall')
@@ -136,7 +141,7 @@ function Overview() {
 
 function nextStepFor(p: Progress) {
   if (!p.notes) return 'Next: read the revision notes'
-  if (!p.quiz || p.quiz.best < p.quiz.of - 1) return 'Next: take the quick quiz'
+  if (!cardsLearnt(p)) return 'Next: learn the flashcards'
   if (!p.debate) return 'Next: defend a position in the Temple'
   return 'Next: write a 40-mark essay'
 }
@@ -233,9 +238,14 @@ function TopicPage({ topic }: { topic: Topic }) {
         ) : null}
       </Section>
 
-      {quiz && (
+      {p.cards.total > 0 && (
         <Section title="Test yourself">
-          <Action to={`/app/academy/quiz/${topic.id}`} label={`Quick quiz · ${quiz.length} questions`} note={p.quiz ? `Your best: ${p.quiz.best}/${p.quiz.of}` : 'Key terms and arguments, for the knowledge marks (AO1)'} />
+          <Action
+            to={`/app/cards/${topic.id}`}
+            label={`Flashcards · ${p.cards.total} cards`}
+            note={p.cards.known || p.cards.learning ? `${p.cards.known} known, ${p.cards.learning} still learning. Cards come back just before you would forget them.` : 'Key terms, scholars, quotations and arguments, for the knowledge marks (AO1)'}
+          />
+          {quiz && <Action to={`/app/academy/quiz/${topic.id}`} label={`Quick quiz · ${quiz.length} questions`} note={p.quiz ? `Your best: ${p.quiz.best}/${p.quiz.of}` : 'A quick check of the essentials'} />}
         </Section>
       )}
 
@@ -284,7 +294,7 @@ function TopicPage({ topic }: { topic: Topic }) {
 function Steps({ p }: { p: Progress }) {
   const items: [string, boolean][] = [
     ['Notes read', p.notes],
-    ['Quiz passed', !!p.quiz && p.quiz.best >= p.quiz.of - 1],
+    [`Cards: ${p.cards.known}/${p.cards.total} known`, cardsLearnt(p)],
     ['Debated', p.debate],
     [p.essay !== null ? `Essay: ${p.essay}/40` : 'Essay written', p.essay !== null],
   ]
@@ -324,7 +334,7 @@ function Action({ to, label, note }: { to: string; label: string; note: string }
 }
 
 /** The notes: overview, key ideas, key terms, both sides, exam tips. */
-function NotesView({ notes }: { notes: Notes }) {
+export function NotesView({ notes }: { notes: Notes }) {
   const label = (t: string) => <span style={{ fontFamily: F.inscr, fontSize: 10.5, fontWeight: 600, letterSpacing: '.22em', color: C.gilt }}>{t}</span>
   return (
     <div className="flex flex-col gap-4">

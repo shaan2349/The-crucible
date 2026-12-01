@@ -43,32 +43,69 @@ app.use(
   }),
 )
 
-// A daily allowance per visitor for the things that start real AI work:
-// a new debate, a new symposium, an Oracle answer. Without accounts this
-// is per IP address and resets when the server restarts; it is a floor
-// that keeps one visitor from spending the whole monthly budget.
+// A daily allowance for the things that start real AI work. Each device
+// sends a random id, so a class sharing one school connection doesn't share
+// one allowance; a much larger cap per IP address stops anyone faking ids to
+// get round it. Resets when the server restarts; a floor, not a fortress.
 const DAILY_LIMIT = Number(process.env.DAILY_SESSION_LIMIT ?? 12)
+const IP_DAILY_LIMIT = Number(process.env.IP_DAILY_LIMIT ?? DAILY_LIMIT * 10)
 const usage = new Map<string, { day: string; count: number }>()
 const STARTS = new Set(['/api/claude/debate/select-opponents', '/api/claude/reflect/begin', '/api/claude/oracle/answer', '/api/claude/experiments/react', '/api/claude/journey/reply', '/api/claude/exam/mark'])
+function deviceOf(req: express.Request): string | null {
+  const id = req.get('x-crucible-device')
+  return id && /^[a-z0-9]{16,40}$/.test(id) ? id : null
+}
 app.use((req, res, next) => {
   if (req.method !== 'POST' || !STARTS.has(req.path) || !(DAILY_LIMIT > 0)) return next()
   const day = new Date().toISOString().slice(0, 10)
-  const key = req.ip ?? 'unknown'
-  const u = usage.get(key)
-  const count = u && u.day === day ? u.count : 0
-  if (count >= DAILY_LIMIT) {
-    res.status(429).json({ error: `You have reached today's limit of ${DAILY_LIMIT} sessions. The sanctuary reopens tomorrow.` })
+  const ip = `ip:${req.ip ?? 'unknown'}`
+  const device = deviceOf(req)
+  const keys: [string, number][] = device ? [[`dev:${device}`, DAILY_LIMIT], [ip, IP_DAILY_LIMIT]] : [[ip, DAILY_LIMIT]]
+  const countOf = (k: string) => {
+    const u = usage.get(k)
+    return u && u.day === day ? u.count : 0
+  }
+  if (keys.some(([k, limit]) => countOf(k) >= limit)) {
+    res.status(429).json({ error: `You have reached today's limit of ${DAILY_LIMIT} sessions. It resets tomorrow; flashcards and notes still work.` })
     return
   }
-  usage.set(key, { day, count: count + 1 })
+  for (const [k] of keys) usage.set(k, { day, count: countOf(k) + 1 })
   if (usage.size > 50_000) usage.clear()
   // A start that failed, or was turned away (too short, say), shouldn't use up the visitor's allowance.
   res.on('finish', () => {
     if (res.statusCode < 400) return
-    const now = usage.get(key)
-    if (now && now.day === day && now.count > 0) usage.set(key, { day, count: now.count - 1 })
+    for (const [k] of keys) {
+      const now = usage.get(k)
+      if (now && now.day === day && now.count > 0) usage.set(k, { day, count: now.count - 1 })
+    }
   })
   next()
+})
+
+// Feedback and reported mistakes. Kept in memory (the latest 500) and written
+// to the server log, which survives restarts on Render. Reading it back needs
+// FEEDBACK_KEY to be set on the server.
+const feedback: { at: string; message: string; page?: string; ref?: string; kind?: string; device?: string }[] = []
+const clean = (v: unknown, n: number) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, n) : undefined)
+app.post('/api/feedback', (req, res) => {
+  const message = clean(req.body?.message, 2000)
+  if (!message) {
+    res.status(400).json({ error: 'Feedback needs a message.' })
+    return
+  }
+  const item = { at: new Date().toISOString(), message, page: clean(req.body?.page, 200), ref: clean(req.body?.ref, 200), kind: clean(req.body?.kind, 40), device: deviceOf(req)?.slice(0, 6) }
+  feedback.push(item)
+  if (feedback.length > 500) feedback.shift()
+  console.log('FEEDBACK', JSON.stringify(item))
+  res.json({ ok: true })
+})
+app.get('/api/feedback', (req, res) => {
+  const key = process.env.FEEDBACK_KEY
+  if (!key || req.query.key !== key) {
+    res.status(404).end()
+    return
+  }
+  res.json({ count: feedback.length, items: [...feedback].reverse() })
 })
 
 app.use('/api/claude/debate', debateRouter)

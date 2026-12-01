@@ -204,6 +204,13 @@ export function Sanctuary() {
           </span>
         </div>
         <div className="flex items-center gap-2">
+        <Link
+          to="/app"
+          className="flex h-11 items-center rounded-full border px-4 no-underline"
+          style={{ borderColor: 'rgba(194,161,94,.45)', color: C.ivory, fontSize: 14 }}
+        >
+          Today
+        </Link>
         <button
           type="button"
           onClick={toggleSound}

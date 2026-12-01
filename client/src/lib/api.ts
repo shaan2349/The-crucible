@@ -1,5 +1,6 @@
 import type { CouncilOutcome, ParticipationLevel } from '../types'
 import type { Language, Depth } from './storage'
+import { deviceId } from './storage'
 
 /** Sent on every request whose response is prose a user reads — Debate's
  * attack/verdict, Reflect's begin/respond/ending, Library's bio — so the
@@ -67,7 +68,7 @@ async function postJSON<T>(path: string, body: unknown, attempts = 3): Promise<T
     try {
       const res = await fetchWithin(`${API_BASE}/api${path}`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'X-Crucible-Device': deviceId() },
         body: JSON.stringify(body),
       })
       let data: unknown
@@ -104,7 +105,7 @@ async function postStream<T>(path: string, body: unknown, onPartial: (partial: P
   try {
     const res = await fetchWithin(`${API_BASE}/api${path}?stream=1`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream' },
+      headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream', 'X-Crucible-Device': deviceId() },
       body: JSON.stringify(body),
     })
     const isStream = (res.headers.get('content-type') ?? '').includes('text/event-stream')
@@ -437,4 +438,18 @@ export function markEssay(
   onPartial?: (partial: Partial<Marking>) => void,
 ) {
   return onPartial ? postStream<Marking>('/claude/exam/mark', params, onPartial) : postJSON<Marking>('/claude/exam/mark', params)
+}
+
+/** Send feedback or a reported mistake. Fire and forget: it never throws. */
+export async function sendFeedback(message: string, context: { page?: string; ref?: string; kind?: string } = {}): Promise<boolean> {
+  try {
+    const res = await fetchWithin(`${API_BASE}/api/feedback`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Crucible-Device': deviceId() },
+      body: JSON.stringify({ message: message.slice(0, 2000), ...context }),
+    }, 20_000)
+    return res.ok
+  } catch {
+    return false
+  }
 }

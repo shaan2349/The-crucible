@@ -23,6 +23,11 @@ const KEYS = {
   academyDrafts: 'crucible:academyDrafts',
   quizzes: 'crucible:quizzes',
   notesRead: 'crucible:notesRead',
+  year: 'crucible:year',
+  cards: 'crucible:cards',
+  studyTopics: 'crucible:studyTopics',
+  cardLog: 'crucible:cardLog',
+  device: 'crucible:device',
 } as const
 
 export type Language = 'simple' | 'standard' | 'scholarly'
@@ -323,4 +328,103 @@ export function loadNotesRead(): string[] {
 export function markNotesRead(topic: string): void {
   const all = loadNotesRead()
   if (!all.includes(topic)) save(KEYS.notesRead, [...all, topic])
+}
+
+/* ------------------------------ year and study ------------------------------ */
+
+export function loadYear(): 12 | 13 | null {
+  const y = load<number | null>(KEYS.year, null)
+  return y === 12 || y === 13 ? y : null
+}
+export function saveYear(y: 12 | 13): void {
+  save(KEYS.year, y)
+}
+
+/** The topics the student has covered in class, whose cards they are learning. Null = not chosen yet. */
+export function loadStudyTopics(): string[] | null {
+  return load<string[] | null>(KEYS.studyTopics, null)
+}
+export function saveStudyTopics(ids: string[]): void {
+  save(KEYS.studyTopics, ids)
+}
+
+/** All unfinished essay and plan drafts, newest kept first by insertion. */
+export function loadAllDrafts(): { questionId: string; mode: 'essay' | 'plan'; text: string }[] {
+  const all = load<Record<string, string>>(KEYS.academyDrafts, {})
+  return Object.entries(all).map(([k, text]) => {
+    const [questionId, mode] = k.split('|')
+    return { questionId, mode: mode as 'essay' | 'plan', text }
+  })
+}
+
+/* --------------------------------- flashcards --------------------------------- */
+
+/** Where a card sits in spaced repetition: its box (0 = still learning) and the day it is next due. */
+export interface CardState {
+  box: number
+  due: string
+  seen: number
+  lapses: number
+}
+
+/** Days until a card is seen again, by box. A card in box 3 or above counts as known. */
+export const CARD_INTERVALS = [0, 1, 3, 7, 14, 30, 60]
+export const KNOWN_BOX = 3
+
+export function dayString(d = new Date()): string {
+  const y = d.getFullYear(), m = d.getMonth() + 1, day = d.getDate()
+  return `${y}-${String(m).padStart(2, '0')}-${String(day).padStart(2, '0')}`
+}
+function addDays(n: number): string {
+  const d = new Date()
+  d.setDate(d.getDate() + n)
+  return dayString(d)
+}
+
+export function loadCardStates(): Record<string, CardState> {
+  return load<Record<string, CardState>>(KEYS.cards, {})
+}
+
+/** Record an answer: known cards move up a box and wait longer; missed cards start again. */
+export function rateCard(id: string, knew: boolean): CardState {
+  const all = loadCardStates()
+  const prev = all[id] ?? { box: 0, due: dayString(), seen: 0, lapses: 0 }
+  const box = knew ? Math.min(prev.box + 1, CARD_INTERVALS.length - 1) : 0
+  const next: CardState = {
+    box,
+    due: knew ? addDays(CARD_INTERVALS[box]) : dayString(),
+    seen: prev.seen + 1,
+    lapses: prev.lapses + (knew || prev.seen === 0 ? 0 : 1),
+  }
+  all[id] = next
+  save(KEYS.cards, all)
+  // a small log of days studied, for the streak
+  const log = load<Record<string, number>>(KEYS.cardLog, {})
+  const today = dayString()
+  log[today] = (log[today] ?? 0) + 1
+  save(KEYS.cardLog, log)
+  return next
+}
+
+/** Days in a row (ending today or yesterday) with at least one card reviewed. */
+export function cardStreak(): number {
+  const log = load<Record<string, number>>(KEYS.cardLog, {})
+  const d = new Date()
+  if (!log[dayString(d)]) d.setDate(d.getDate() - 1)
+  let n = 0
+  while (log[dayString(d)]) {
+    n++
+    d.setDate(d.getDate() - 1)
+  }
+  return n
+}
+
+/** A random id for this device, sent with AI requests so each device gets its own daily allowance. */
+export function deviceId(): string {
+  let id = load<string | null>(KEYS.device, null)
+  if (!id || !/^[a-z0-9]{16,40}$/.test(id)) {
+    id = Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(36).padStart(2, '0')).join('').slice(0, 24)
+    save(KEYS.device, id)
+  }
+  return id
 }

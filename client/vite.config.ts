@@ -8,7 +8,7 @@ import { join } from 'node:path'
 const PAGES = [
   'onboarding',
   'app',
-  ...['symposium', 'reflect', 'debate', 'council', 'hall', 'archive', 'oracle', 'train', 'landscape', 'mythinking', 'journal', 'profile', 'settings', 'experiments', 'journey', 'academy', 'course'].map(
+  ...['symposium', 'reflect', 'debate', 'council', 'hall', 'archive', 'oracle', 'train', 'landscape', 'mythinking', 'journal', 'profile', 'settings', 'experiments', 'journey', 'academy', 'course', 'hill', 'cards', 'review'].map(
     (p) => `app/${p}`,
   ),
 ]
