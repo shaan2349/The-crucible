@@ -2,6 +2,7 @@ import { Router } from 'express'
 import { structured } from '../claude.js'
 import { SAFETY_RULE } from '../authenticity.js'
 import { replyChannel } from '../reply.js'
+import { noteFailure } from '../usage.js'
 
 /**
  * The essay coach: short drills for OCR A Level Religious Studies (H573),
@@ -263,7 +264,7 @@ ${paragraph}
       habits[h] = { rating: (['shown', 'partly', 'missing'].includes(rating) ? rating : 'missing') as Rating, comment: str(x?.comment, 400) }
     }
     // every habit missing usually means an unexpected shape; log it to diagnose
-    if (HABITS.every((h) => habits[h].rating === 'missing')) console.log('coach habits all missing; raw:', typeof r.habits, JSON.stringify(r.habits)?.slice(0, 400))
+    if (HABITS.every((h) => habits[h].rating === 'missing')) noteFailure({ tool: 'record_paragraph_feedback', missing: 'all habits', raw: `${typeof r.habits}: ${JSON.stringify(r.habits)?.slice(0, 300)}` })
     reply.done({
       habits,
       levelLike: Math.max(1, Math.min(6, Math.round(Number(r.levelLike) || 3))),
