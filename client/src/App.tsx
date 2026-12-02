@@ -12,7 +12,6 @@ import { Sanctuary } from './screens/Sanctuary'
 const Symposium = lazy(() => import('./screens/Symposium').then((m) => ({ default: m.Symposium })))
 const Landscape = lazy(() => import('./screens/Landscape').then((m) => ({ default: m.Landscape })))
 const Hall = lazy(() => import('./screens/Hall').then((m) => ({ default: m.Hall })))
-const Experiments = lazy(() => import('./screens/Experiments').then((m) => ({ default: m.Experiments })))
 const Course = lazy(() => import('./screens/Course').then((m) => ({ default: m.Course })))
 const Academy = lazy(() => import('./screens/Academy').then((m) => ({ default: m.Academy })))
 const Cards = lazy(() => import('./screens/Cards').then((m) => ({ default: m.Cards })))
@@ -20,7 +19,6 @@ const Coach = lazy(() => import('./screens/Coach').then((m) => ({ default: m.Coa
 const Mock = lazy(() => import('./screens/Mock').then((m) => ({ default: m.Mock })))
 const Defend = lazy(() => import('./screens/Defend').then((m) => ({ default: m.Defend })))
 const Review = lazy(() => import('./screens/Review').then((m) => ({ default: m.Review })))
-import { Today } from './screens/Today'
 const Journey = lazy(() => import('./screens/Journey').then((m) => ({ default: m.Journey })))
 import { DuotoneDefs } from './components/DuotoneDefs'
 import { DebateProvider } from './context/DebateContext'
@@ -28,7 +26,7 @@ import { ReflectProvider } from './context/ReflectContext'
 import { PreferencesProvider } from './context/PreferencesContext'
 
 /** Places drawn in 3D lift the veil themselves once drawn; every other page lifts it straight away. */
-const SELF_LIFTING = ['/app/hill', '/app/symposium', '/app/hall', '/app/landscape']
+const SELF_LIFTING = ['/app', '/app/symposium', '/app/hall', '/app/landscape']
 function VeilOnRouteChange() {
   const { pathname } = useLocation()
   useEffect(() => {
@@ -52,8 +50,9 @@ function App() {
               <Route path="/" element={<Landing />} />
               <Route path="/onboarding" element={<Navigate to="/app" replace />} />
               <Route path="/app" element={<AppShell />}>
-                <Route index element={<Today />} />
-                <Route path="hill" element={<Sanctuary />} />
+                <Route index element={<Sanctuary />} />
+                <Route path="hill" element={<Navigate to="/app" replace />} />
+                <Route path="today" element={<Navigate to="/app" replace />} />
                 <Route path="cards" element={<Cards />} />
                 <Route path="cards/:topic" element={<Cards />} />
                 <Route path="review" element={<Review />} />
@@ -70,7 +69,7 @@ function App() {
                 <Route path="hall" element={<Hall />} />
                 {/* The Library became the Hall of Minds. */}
                 <Route path="archive" element={<Navigate to="/app/hall" replace />} />
-                <Route path="experiments" element={<Experiments />} />
+                <Route path="experiments" element={<Navigate to="/app" replace />} />
                 <Route path="course" element={<Course />} />
                 <Route path="course/:topic" element={<Course />} />
                 <Route path="academy" element={<Academy />} />
@@ -78,11 +77,11 @@ function App() {
                 <Route path="academy/:qid" element={<Academy />} />
                 <Route path="journey" element={<Journey />} />
                 <Route path="journey/:id" element={<Journey />} />
-                <Route path="experiments/:id" element={<Experiments />} />
+                <Route path="experiments/:id" element={<Navigate to="/app" replace />} />
                 {/* The Oracle became the Thought Experiments. */}
-                <Route path="oracle" element={<Navigate to="/app/experiments" replace />} />
+                <Route path="oracle" element={<Navigate to="/app/cards" replace />} />
                 {/* Training became the Oracle. */}
-                <Route path="train" element={<Navigate to="/app/experiments" replace />} />
+                <Route path="train" element={<Navigate to="/app/cards" replace />} />
                 <Route path="landscape" element={<Landscape />} />
                 {/* My Thinking became Your Landscape. */}
                 <Route path="mythinking" element={<Navigate to="/app/landscape" replace />} />

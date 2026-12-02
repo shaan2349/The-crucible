@@ -10,7 +10,7 @@ export function AppShell() {
   const { pathname } = useLocation()
   // The sanctuary is the home of the app and draws its own full-screen
   // world, so it gets none of the frame below.
-  if (pathname === '/app' || pathname === '/app/' || pathname.startsWith('/app/hill')) return <Outlet />
+  if (pathname === '/app' || pathname === '/app/') return <Outlet />
   return (
     <div className="relative flex min-h-svh flex-col">
       <header className="sticky top-0 z-10 border-b border-parchment-300 bg-parchment-50/90 backdrop-blur">

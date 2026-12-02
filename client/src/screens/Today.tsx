@@ -49,7 +49,7 @@ export function Today() {
 
 /* -------------------------------- first visit -------------------------------- */
 
-function Welcome({ onDone }: { onDone: (y: 12 | 13) => void }) {
+export function Welcome({ onDone }: { onDone: (y: 12 | 13) => void }) {
   const [year, setYear] = useState<12 | 13 | null>(null)
   const [chosen, setChosen] = useState<string[]>([])
 
@@ -120,7 +120,7 @@ interface Focus {
 }
 
 /** The topic most in need of work, and the single best next thing to do on it. */
-function chooseFocus(topics: string[]): Focus | null {
+export function chooseFocus(topics: string[]): Focus | null {
   const states = loadCardStates()
   const read = loadNotesRead()
   const attempts = loadAttempts()

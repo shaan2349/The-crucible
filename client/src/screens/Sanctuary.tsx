@@ -1,4 +1,5 @@
 import { LampLoading } from '../night/LampLoading'
+import { HillStatus } from '../night/HillStatus'
 import { WINGS } from '../data/wings'
 import { Suspense, lazy, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
@@ -51,12 +52,12 @@ interface Place {
 const COURSE_THINKERS = WINGS.filter((w) => !w.beyond).reduce((n, w) => n + w.ids.length, 0)
 
 const PLACES: Place[] = [
-  { id: 'temple', to: '/app/debate', name: 'The Temple', sub: 'DEFEND A POSITION', lx: 600, ly: 322, px: 600, py: 360, delay: 0.4, description: 'Defend a position from your course against two thinkers' },
-  { id: 'symposium', to: '/app/symposium', name: 'The Symposium', sub: 'TALK IT THROUGH', lx: 466, ly: 478, px: 470, py: 520, delay: 0.7, description: 'Talk a topic through with its thinkers, or anything on your mind' },
-  { id: 'hall', to: '/app/hall', name: 'Hall of Minds', sub: `${COURSE_THINKERS} COURSE THINKERS`, lx: 742, ly: 498, px: 736, py: 540, delay: 0.95, description: 'Meet the thinkers of the A Level course, and more' },
-  { id: 'oracle', to: '/app/experiments', name: 'Thought Experiments', sub: 'PLAY THE GREAT PUZZLES', lx: 448, ly: 636, px: 448, py: 672, delay: 1.2, description: 'Play the thought experiments on your course' },
-  { id: 'landscape', to: '/app/course', name: 'Your Course', sub: 'TOPIC BY TOPIC', lx: 738, ly: 666, px: 760, py: 700, delay: 1.45, description: 'Every topic of your OCR course: notes, quizzes, debates and essays' },
-  { id: 'academy', to: '/app/academy', name: 'The Academy', sub: 'PRACTISE FOR THE EXAM', lx: 600, ly: 556, px: 604, py: 600, delay: 1.6, description: 'Write 40-mark essays and get them marked like the exam' },
+  { id: 'temple', to: '/app/defend', name: 'The Temple', sub: 'DEFEND YOUR JUDGEMENT', lx: 600, ly: 322, px: 600, py: 360, delay: 0.4, description: 'State a judgement and answer the objections of the course’s thinkers' },
+  { id: 'symposium', to: '/app/symposium', name: 'The Symposium', sub: 'TALK IT THROUGH', lx: 466, ly: 478, px: 470, py: 520, delay: 0.7, description: 'Talk a topic through with its thinkers' },
+  { id: 'hall', to: '/app/hall', name: 'Hall of Minds', sub: `${COURSE_THINKERS} COURSE THINKERS`, lx: 742, ly: 498, px: 736, py: 540, delay: 0.95, description: 'Every thinker on the A Level course' },
+  { id: 'oracle', to: '/app/cards', name: 'The Oracle', sub: 'FLASHCARDS', lx: 448, ly: 636, px: 448, py: 672, delay: 1.2, description: 'Today’s flashcards: the ones you are about to forget' },
+  { id: 'landscape', to: '/app/course', name: 'The Library', sub: 'NOTES, TOPIC BY TOPIC', lx: 738, ly: 666, px: 760, py: 700, delay: 1.45, description: 'Full revision notes for every topic on the course' },
+  { id: 'academy', to: '/app/coach', name: 'The Academy', sub: 'ESSAYS AND EXAMS', lx: 600, ly: 556, px: 604, py: 600, delay: 1.6, description: 'Essay drills, marked essays and mock exams' },
 ]
 
 const QUOTES = quotesForToday()
@@ -204,13 +205,6 @@ export function Sanctuary() {
           </span>
         </div>
         <div className="flex items-center gap-2">
-        <Link
-          to="/app"
-          className="flex h-11 items-center rounded-full border px-4 no-underline"
-          style={{ borderColor: 'rgba(194,161,94,.45)', color: C.ivory, fontSize: 14 }}
-        >
-          Today
-        </Link>
         <button
           type="button"
           onClick={toggleSound}
@@ -231,6 +225,7 @@ export function Sanctuary() {
         </Link>
         </div>
       </header>
+      <HillStatus />
 
       <div ref={stageRef} className="relative min-h-0 flex-1">
         {three !== 'failed' && (

@@ -36,7 +36,7 @@ function ChooseTopic() {
   const study = studyTopicIds()
   const saved = loadDefences()
   return (
-    <NightPage title="Defend your judgement" eyebrow="ARGUMENT PRACTICE" back="/app" backLabel="Back to today">
+    <NightPage title="Defend your judgement" eyebrow="ARGUMENT PRACTICE" back="/app" backLabel="Back to the hill">
       <p className="m-0" style={{ fontFamily: F.read, fontSize: 16.5, lineHeight: 1.6, color: C.body }}>
         State your judgement on a debate from the specification. Then three thinkers from the course raise the strongest objections they can, and you answer each one in writing, exactly as you would in an evaluation paragraph.
       </p>

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight } from '../night/icons'
 import { NIGHT as C, NIGHT_FONT as F } from '../night/theme'
 import { NightSky } from '../night/NightSky'
@@ -12,7 +12,6 @@ import { QUIZZES } from '../data/quizzes'
 import { COURSE_CLAIMS } from '../data/courseClaims'
 import { questionsFor } from '../data/examQuestions'
 import { paragraphTaskFor } from '../data/drills'
-import { EXPERIMENTS } from '../data/experiments'
 import { PHILOSOPHER_TAGS, philosopherById } from '../data/philosophers'
 import { loadAttempts, loadDebates, loadNotesRead, loadQuizScores, markNotesRead } from '../lib/storage'
 import { topicStats, type DeckStats } from '../lib/review'
@@ -63,7 +62,7 @@ export function Course() {
         </button>
         <div className="flex min-w-0 flex-col">
           <h1 className="m-0 truncate" style={{ fontFamily: F.display, fontWeight: 400, fontSize: 19 }}>
-            {topic ? topic.title : 'Your Course'}
+            {topic ? topic.title : 'The Library'}
           </h1>
           <span style={{ fontFamily: F.inscr, fontSize: 10, fontWeight: 600, letterSpacing: '.24em', color: C.gilt }}>
             {topic ? `${PAPERS.find((p) => p.id === topic.paper)!.title.toUpperCase()} · YEAR ${topic.year}` : 'OCR A LEVEL RELIGIOUS STUDIES'}
@@ -168,140 +167,138 @@ function TopicCard({ topic, p }: { topic: Topic; p: Progress; paper: PaperId }) 
 
 /* -------------------------------- one topic -------------------------------- */
 
+type Tab = 'notes' | 'cards' | 'practice'
+const TABS: { id: Tab; name: string }[] = [
+  { id: 'notes', name: 'Notes' },
+  { id: 'cards', name: 'Cards' },
+  { id: 'practice', name: 'Practice' },
+]
+
 function TopicPage({ topic }: { topic: Topic }) {
   const notes = NOTES[topic.id]
   const [p, setP] = useState(() => progressFor(topic))
+  const [params, setParams] = useSearchParams()
+  const tab: Tab = (TABS.find((t) => t.id === params.get('tab'))?.id ?? 'notes') as Tab
   const quiz = QUIZZES[topic.id]
-  const experiments = EXPERIMENTS.filter((e) => e.topic === topic.id)
   const claims = COURSE_CLAIMS[topic.id] ?? []
   const questions = questionsFor(topic.id)
+  const para = paragraphTaskFor(topic.id)
 
   useEffect(() => {
     document.querySelector('main')?.scrollTo({ top: 0 })
-  }, [topic.id])
+  }, [topic.id, tab])
 
   return (
-    <div className="night-enter mx-auto flex w-full max-w-[760px] flex-col gap-6 px-5 pb-20 pt-6">
-      <section className="flex flex-col gap-2">
-        <p className="m-0" style={{ fontFamily: F.read, fontSize: 17, lineHeight: 1.6, color: C.body }}>
-          {topic.summary}
-        </p>
+    <div className="night-enter mx-auto flex w-full max-w-[760px] flex-col gap-6 px-5 pb-20 pt-4">
+      <section className="flex flex-col gap-3">
         <Steps p={p} />
+        <div role="tablist" aria-label="Topic sections" className="flex gap-1 rounded-full border p-1" style={{ borderColor: C.line, background: 'rgba(11,13,17,.6)' }}>
+          {TABS.map((t) => (
+            <button
+              key={t.id}
+              role="tab"
+              type="button"
+              aria-selected={tab === t.id}
+              onClick={() => setParams(t.id === 'notes' ? {} : { tab: t.id }, { replace: true })}
+              className="night-btn min-h-[40px] flex-1 rounded-full"
+              style={tab === t.id ? { background: C.gilt, color: C.night, fontWeight: 600 } : { color: C.body }}
+            >
+              {t.name}
+            </button>
+          ))}
+        </div>
       </section>
 
-      <Section title="Revision notes">
-        {notes ? (
-          <>
-            <NotesView notes={notes} />
-            <button
-              type="button"
-              onClick={() => {
-                markNotesRead(topic.id)
-                setP(progressFor(topic))
-              }}
-              disabled={p.notes}
-              className="btn-bronze night-btn min-h-[46px] rounded border disabled:opacity-60"
-              style={{ borderColor: C.lineStrong, color: '#E9D5A6' }}
-            >
-              {p.notes ? '✓ Notes read' : 'I’ve read these notes'}
-            </button>
-          </>
-        ) : (
-          <p className="m-0" style={{ fontFamily: F.read, fontStyle: 'italic', color: C.muted }}>
-            Notes for this topic are on their way. For now, the debates the exam can ask about:
-          </p>
-        )}
-        {!notes && (
-          <ul className="m-0 pl-5" style={{ fontFamily: F.read, fontSize: 15.5, lineHeight: 1.6, color: C.body }}>
-            {topic.debates.map((d) => (
-              <li key={d}>{d}</li>
-            ))}
-          </ul>
-        )}
-      </Section>
+      {tab === 'notes' && (
+        <>
+          {notes ? (
+            <>
+              <NotesView notes={notes} />
+              <button
+                type="button"
+                onClick={() => {
+                  markNotesRead(topic.id)
+                  setP(progressFor(topic))
+                }}
+                disabled={p.notes}
+                className="btn-bronze night-btn min-h-[46px] rounded border disabled:opacity-60"
+                style={{ borderColor: C.lineStrong, color: '#E9D5A6' }}
+              >
+                {p.notes ? '✓ Notes read' : 'I’ve read these notes'}
+              </button>
+            </>
+          ) : (
+            <p className="m-0" style={{ fontFamily: F.read, fontStyle: 'italic', color: C.muted }}>
+              Notes for this topic are on their way.
+            </p>
+          )}
 
-      {DEPTH[topic.id] && (
-        <Section title="Aiming for an A*">
-          <DepthView depth={DEPTH[topic.id]} />
-        </Section>
+          {DEPTH[topic.id] && (
+            <Section title="Aiming for an A*">
+              <DepthView depth={DEPTH[topic.id]} />
+            </Section>
+          )}
+
+          <Section title="The thinkers">
+            <div className="flex flex-wrap gap-2">
+              {topic.thinkers.map((id) => {
+                const ph = philosopherById(id)
+                if (!ph) return null
+                return (
+                  <Link key={id} to={`/app/hall?thinker=${id}`} className="panel-stone night-btn flex flex-col rounded px-3.5 py-2.5 no-underline" style={{ border: `1px solid ${C.line}`, color: C.ivory }}>
+                    <span style={{ fontFamily: F.display, fontSize: 16.5 }}>{ph.name}</span>
+                    <span style={{ fontFamily: F.inscr, fontSize: 9.5, fontWeight: 600, letterSpacing: '.14em', color: C.gilt }}>{(PHILOSOPHER_TAGS[id] ?? '').toUpperCase()}</span>
+                  </Link>
+                )
+              })}
+            </div>
+          </Section>
+        </>
       )}
 
-      <Section title="The thinkers">
-        <div className="flex flex-wrap gap-2">
-          {topic.thinkers.map((id) => {
-            const ph = philosopherById(id)
-            if (!ph) return null
-            return (
-              <Link key={id} to={`/app/hall?thinker=${id}`} className="panel-stone night-btn flex flex-col rounded px-3.5 py-2.5 no-underline" style={{ border: `1px solid ${C.line}`, color: C.ivory }}>
-                <span style={{ fontFamily: F.display, fontSize: 16.5 }}>{ph.name}</span>
-                <span style={{ fontFamily: F.inscr, fontSize: 9.5, fontWeight: 600, letterSpacing: '.14em', color: C.gilt }}>{(PHILOSOPHER_TAGS[id] ?? '').toUpperCase()}</span>
-              </Link>
-            )
-          })}
-        </div>
-        {topic.alsoNamed?.length ? (
-          <p className="m-0" style={{ fontSize: 14, color: C.muted }}>
-            Also worth knowing: {topic.alsoNamed.join(', ')}.
-          </p>
-        ) : null}
-      </Section>
-
-      {p.cards.total > 0 && (
+      {tab === 'cards' && (
         <Section title="Test yourself">
-          <Action
-            to={`/app/cards/${topic.id}`}
-            label={`Flashcards · ${p.cards.total} cards`}
-            note={p.cards.known || p.cards.learning ? `${p.cards.known} known, ${p.cards.learning} still learning. Cards come back just before you would forget them.` : 'Key terms, scholars, quotations and arguments, for the knowledge marks (AO1)'}
-          />
+          {p.cards.total > 0 && (
+            <Action
+              to={`/app/cards/${topic.id}`}
+              label={`Flashcards · ${p.cards.total} cards`}
+              note={p.cards.known || p.cards.learning ? `${p.cards.known} known, ${p.cards.learning} still learning. Cards come back just before you would forget them.` : 'Key terms, scholars, quotations and arguments'}
+            />
+          )}
           {quiz && <Action to={`/app/academy/quiz/${topic.id}`} label={`Quick quiz · ${quiz.length} questions`} note={p.quiz ? `Your best: ${p.quiz.best}/${p.quiz.of}` : 'A quick check of the essentials'} />}
         </Section>
       )}
 
-      {experiments.length > 0 && (
-        <Section title="Think it through">
-          {experiments.map((e) => (
-            <Action key={e.id} to={`/app/experiments/${e.id}`} label={e.title} note={e.teaser} />
-          ))}
-        </Section>
+      {tab === 'practice' && (
+        <>
+          <Section title="Write">
+            {para && <Action to={`/app/coach/paragraph/${para.id}`} label="Paragraph drill" note="One evaluative paragraph, coached, then rewritten, with model paragraphs to compare" />}
+            <Action to={`/app/defend/${topic.id}`} label="Defend your judgement" note="Three thinkers object; you answer each in writing" />
+          </Section>
+          <Section title="40-mark questions">
+            {questions.map((q) => (
+              <Action key={q.id} to={`/app/academy/${q.id}`} label={q.text} note="Write an essay or a plan, and get it marked" />
+            ))}
+          </Section>
+          <Section title="Talk and debate">
+            <Link
+              to="/app/symposium"
+              state={{ withIds: topic.thinkers.filter((id) => philosopherById(id)).slice(0, 3), prefill: `Help me understand ${topic.title.toLowerCase()} for my A Level. ` }}
+              className="panel-stone night-btn flex items-center gap-3 rounded p-3.5 no-underline"
+              style={{ border: `1px solid ${C.line}`, color: C.ivory }}
+            >
+              <span className="flex flex-1 flex-col gap-0.5">
+                <span style={{ fontFamily: F.read, fontSize: 16, lineHeight: 1.4 }}>Talk it through at the Symposium</span>
+                <span style={{ fontSize: 13, color: C.muted }}>{topic.thinkers.map((id) => philosopherById(id)?.name).filter(Boolean).slice(0, 3).join(', ')}</span>
+              </span>
+              <ArrowRight className="h-4 w-4 shrink-0" style={{ color: C.gilt }} />
+            </Link>
+            {claims.slice(0, 2).map((c, i) => (
+              <Action key={c} to={`/app/debate?topic=${topic.id}&claim=${i}`} label={c} note="A spoken debate in the 3D Temple" />
+            ))}
+          </Section>
+        </>
       )}
-
-      <Section title="Defend a judgement">
-        <Action to={`/app/defend/${topic.id}`} label="Defend your judgement in writing" note="Three thinkers object; you answer each as you would in an evaluation paragraph (AO2)" />
-      </Section>
-
-      {claims.length > 0 && (
-        <Section title="Debate it in the Temple">
-          {claims.map((c, i) => (
-            <Action key={c} to={`/app/debate?topic=${topic.id}&claim=${i}`} label={c} note="Defend it against thinkers from the course" />
-          ))}
-        </Section>
-      )}
-
-      <Section title="Talk it through">
-        <Link
-          to="/app/symposium"
-          state={{ withIds: topic.thinkers.filter((id) => philosopherById(id)).slice(0, 3), prefill: `Help me understand ${topic.title.toLowerCase()} for my A Level. ` }}
-          className="panel-stone night-btn flex items-center gap-3 rounded p-3.5 no-underline"
-          style={{ border: `1px solid ${C.line}`, color: C.ivory }}
-        >
-          <span className="flex flex-1 flex-col gap-0.5">
-            <span style={{ fontFamily: F.read, fontSize: 16, lineHeight: 1.4 }}>Ask the thinkers of this topic at the Symposium</span>
-            <span style={{ fontSize: 13, color: C.muted }}>
-              {topic.thinkers.map((id) => philosopherById(id)?.name).filter(Boolean).slice(0, 3).join(', ')} explain it until it makes sense
-            </span>
-          </span>
-          <ArrowRight className="h-4 w-4 shrink-0" style={{ color: C.gilt }} />
-        </Link>
-      </Section>
-
-      <Section title="Exam practice">
-        {paragraphTaskFor(topic.id) && (
-          <Action to={`/app/coach/paragraph/${paragraphTaskFor(topic.id)!.id}`} label="Coached paragraph drill" note="One evaluative paragraph, feedback on six A* habits, a rewrite, and model paragraphs to compare" />
-        )}
-        {questions.map((q) => (
-          <Action key={q.id} to={`/app/academy/${q.id}`} label={q.text} note="40 marks · write an essay or a plan, and get it marked" />
-        ))}
-      </Section>
     </div>
   )
 }
@@ -361,11 +358,34 @@ export function NotesView({ notes }: { notes: Notes }) {
           <h3 className="m-0" style={{ fontFamily: F.display, fontWeight: 400, fontSize: 19 }}>
             {s.heading}
           </h3>
-          <ul className="m-0 flex flex-col gap-1.5 pl-5" style={{ fontFamily: F.read, fontSize: 15.5, lineHeight: 1.6, color: C.body }}>
-            {s.points.map((pt) => (
-              <li key={pt}>{pt}</li>
-            ))}
-          </ul>
+          {s.body?.map((para) => (
+            <p key={para} className="m-0" style={{ fontFamily: F.read, fontSize: 16, lineHeight: 1.7, color: C.body }}>
+              {para}
+            </p>
+          ))}
+          {s.points && (
+            <ul className="m-0 flex flex-col gap-1.5 pl-5" style={{ fontFamily: F.read, fontSize: 15.5, lineHeight: 1.6, color: C.body }}>
+              {s.points.map((pt) => (
+                <li key={pt}>{pt}</li>
+              ))}
+            </ul>
+          )}
+          {s.quotes?.map(([q, src]) => (
+            <blockquote key={q} className="m-0 border-l-2 py-1 pl-3" style={{ borderColor: C.gilt }}>
+              <p className="m-0" style={{ fontFamily: F.read, fontStyle: 'italic', fontSize: 16, lineHeight: 1.55, color: C.ivory }}>“{q}”</p>
+              <cite style={{ fontStyle: 'normal', fontSize: 13, color: C.muted }}>{src}</cite>
+            </blockquote>
+          ))}
+          {s.evaluate?.length ? (
+            <div className="mt-1 flex flex-col gap-1.5 rounded p-3" style={{ background: 'rgba(171,164,236,.07)', border: '1px solid rgba(171,164,236,.3)' }}>
+              <span style={{ fontFamily: F.inscr, fontSize: 10, fontWeight: 600, letterSpacing: '.22em', color: C.iris }}>EVALUATE</span>
+              <ul className="m-0 flex flex-col gap-1.5 pl-5" style={{ fontFamily: F.read, fontSize: 15.5, lineHeight: 1.6, color: C.body }}>
+                {s.evaluate.map((e) => (
+                  <li key={e}>{e}</li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
         </div>
       ))}
       <div className="flex flex-col gap-2">

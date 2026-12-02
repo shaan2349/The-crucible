@@ -26,7 +26,7 @@ export function Cards() {
     )
 
   return (
-    <NightPage title={topic ? topic.title : 'Flashcards'} eyebrow={topic ? 'FLASHCARDS · THIS TOPIC' : 'TODAY’S REVIEW'} back={topic ? `/app/course/${topic.id}` : '/app'} backLabel={topic ? 'Back to the topic' : 'Back to today'}>
+    <NightPage title={topic ? topic.title : 'Flashcards'} eyebrow={topic ? 'FLASHCARDS · THIS TOPIC' : 'TODAY’S REVIEW'} back={topic ? `/app/course/${topic.id}` : '/app'} backLabel={topic ? 'Back to the topic' : 'Back to the hill'}>
       <Session key={tid ?? 'all'} topics={topic ? [topic.id] : studyTopicIds()} single={!!topic} onChangeTopics={topic ? undefined : () => setChoosing(true)} />
     </NightPage>
   )
@@ -107,7 +107,7 @@ function Session({ topics, single, onChangeTopics }: { topics: string[]; single:
           </button>
         )}
         <Link to="/app" className="btn-gilt night-btn mt-2 rounded px-6 py-3 no-underline" style={{ background: C.gilt, color: C.night, fontWeight: 600 }}>
-          Back to today
+          Back to the hill
         </Link>
       </div>
     )
@@ -123,7 +123,7 @@ function Session({ topics, single, onChangeTopics }: { topics: string[]; single:
         {single && <TopicSummary topic={topics[0]} />}
         <div className="mt-2 flex w-full flex-col gap-2">
           <button type="button" onClick={() => navigate('/app')} className="btn-gilt night-btn min-h-[50px] rounded" style={{ background: C.gilt, color: C.night, fontWeight: 600 }}>
-            Back to today
+            Back to the hill
           </button>
           {single && (
             <Link to={`/app/course/${topics[0]}`} className="night-btn min-h-[48px] rounded border py-3 text-center no-underline" style={{ borderColor: C.line, color: C.body }}>

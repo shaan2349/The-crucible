@@ -30,7 +30,6 @@ export function Profile() {
         {[
           ['Temples', stats.temples, '/app/landscape'],
           ['Lamps', stats.lamps, '/app/landscape'],
-          ['Experiments played', stats.oracle, '/app/experiments'],
           ['Thinkers met', stats.met, '/app/journey'],
         ].map(([label, n, to]) => (
           <button key={label as string} type="button" onClick={() => navigate(to as string)} className="panel-stone night-btn flex flex-col items-center gap-1 rounded px-2 py-4" style={{ background: 'rgba(17,20,26,.85)', border: `1px solid ${C.line}` }}>

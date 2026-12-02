@@ -72,7 +72,7 @@ function Hub() {
   const log = loadCoachLog()
 
   return (
-    <NightPage title="The essay coach" eyebrow="ONE SKILL AT A TIME" back="/app" backLabel="Back to today">
+    <NightPage title="The Academy" eyebrow="ESSAYS AND EXAMS" back="/app" backLabel="Back to the hill">
       <p className="m-0" style={{ fontFamily: F.read, fontSize: 16.5, lineHeight: 1.6, color: C.body }}>
         A* essays are built from a few habits practised until they’re automatic. Each drill takes minutes and trains one of them, with feedback straight away.
       </p>

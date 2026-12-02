@@ -80,7 +80,7 @@ function Setup({ onStart }: { onStart: (p: PaperId) => void }) {
   const [paper, setPaper] = useState<PaperId>('philosophy')
   const past = loadMockResults().slice().reverse()
   return (
-    <NightPage title="Mock exam" eyebrow="EXAM CONDITIONS" back="/app" backLabel="Back to today">
+    <NightPage title="Mock exam" eyebrow="EXAM CONDITIONS" back="/app" backLabel="Back to the hill">
       <p className="m-0" style={{ fontFamily: F.read, fontSize: 16.5, lineHeight: 1.6, color: C.body }}>
         A full paper, as in the exam: four questions you haven’t seen, answer <b style={{ color: C.ivory }}>three</b> in <b style={{ color: C.ivory }}>two hours</b>. No notes. Each essay is then marked to OCR’s levels, out of 120 in all.
       </p>
@@ -282,7 +282,7 @@ function Results({ result, marks, onAgain }: { result: MockResult; marks: Record
     return ao2 < ao1 ? 'analysis and evaluation (AO2)' : 'knowledge and understanding (AO1)'
   }, [result])
   return (
-    <NightPage title="Mock results" eyebrow={paper.title.toUpperCase()} back="/app" backLabel="Back to today">
+    <NightPage title="Mock results" eyebrow={paper.title.toUpperCase()} back="/app" backLabel="Back to the hill">
       <div className="flex flex-col items-center gap-1 pt-2 text-center">
         <p className="m-0" style={{ fontFamily: F.display, fontSize: 56, lineHeight: 1, color: C.gold }}>
           {result.total}

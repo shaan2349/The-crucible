@@ -6,8 +6,18 @@
 export interface Notes {
   /** two or three sentences: what the topic is about */
   overview: string
-  /** the key ideas, a heading and a few points each */
-  sections: { heading: string; points: string[] }[]
+  /** the content, one section per specification point */
+  sections: {
+    heading: string
+    /** full explanation, as paragraphs */
+    body?: string[]
+    /** short points (older, briefer notes) */
+    points?: string[]
+    /** key quotations: [quotation, source] */
+    quotes?: [string, string][]
+    /** evaluation of this section's ideas: strengths, criticisms and replies */
+    evaluate?: string[]
+  }[]
   /** key terms and what they mean */
   terms: [string, string][]
   /** the strongest points on each side, for evaluation */
