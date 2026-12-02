@@ -30,6 +30,8 @@ const KEYS = {
   device: 'crucible:device',
   coach: 'crucible:coach',
   coachDrafts: 'crucible:coachDrafts',
+  mock: 'crucible:mock',
+  mockResults: 'crucible:mockResults',
 } as const
 
 export type Language = 'simple' | 'standard' | 'scholarly'
@@ -480,4 +482,47 @@ export function habitScores(): Record<string, number> | null {
     for (const [h, r] of Object.entries(e.habits!)) totals[h] = (totals[h] ?? 0) + (r === 'shown' ? 2 : r === 'partly' ? 1 : 0)
   for (const h of Object.keys(totals)) totals[h] = totals[h] / recent.length
   return totals
+}
+
+/* --------------------------------- mock exams --------------------------------- */
+
+/** A mock paper in progress, kept so a reload or a closed tab loses nothing. */
+export interface MockInProgress {
+  paper: string
+  startedAt: number
+  questions: string[]
+  answers: Record<string, string>
+}
+
+export interface MockResult {
+  paper: string
+  at: number
+  minutes: number
+  essays: { questionId: string; total: number; ao1: number; ao2: number; level1: number; level2: number }[]
+  total: number
+}
+
+export function loadMockInProgress(): MockInProgress | null {
+  return load<MockInProgress | null>(KEYS.mock, null)
+}
+export function saveMockInProgress(m: MockInProgress | null): void {
+  if (m) save(KEYS.mock, m)
+  else {
+    try {
+      localStorage.removeItem(KEYS.mock)
+    } catch {
+      /* ignore */
+    }
+  }
+}
+export function loadMockResults(): MockResult[] {
+  return load<MockResult[]>(KEYS.mockResults, [])
+}
+export function saveMockResult(r: MockResult): void {
+  save(KEYS.mockResults, [...loadMockResults(), r].slice(-50))
+}
+
+/** Roughly which OCR level a 40-mark total sits in, using the combined AO1 and AO2 bands. */
+export function levelForTotal(total: number): number {
+  return total >= 34 ? 6 : total >= 27 ? 5 : total >= 20 ? 4 : total >= 14 ? 3 : total >= 7 ? 2 : total > 0 ? 1 : 0
 }

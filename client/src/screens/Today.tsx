@@ -11,6 +11,7 @@ import { EXAM_QUESTIONS, questionsFor } from '../data/examQuestions'
 import { NOTES } from '../data/notes'
 import { dueCards, minutesFor, newCards, NEW_PER_SESSION, paperStats, studyTopicIds, topicStats } from '../lib/review'
 import { paragraphTaskFor } from '../data/drills'
+import { levelForTotal } from '../lib/storage'
 import { cardStreak, loadAllDrafts, loadAttempts, loadCardStates, loadCoachLog, loadNotesRead, loadYear, saveStudyTopics, saveYear } from '../lib/storage'
 
 /**
@@ -222,13 +223,17 @@ function Plan({ year, onChangeYear }: { year: 12 | 13; onChangeYear: () => void 
           const s = paperStats(p.id, topics, states)
           if (!s.total) return null
           const qids = new Set(EXAM_QUESTIONS.filter((q) => TOPICS.find((t) => t.id === q.topic)?.paper === p.id).map((q) => q.id))
-          const best = attempts.filter((a) => a.mode === 'essay' && qids.has(a.questionId)).reduce((m, a) => Math.max(m, a.marking.total), 0)
+          const essays = attempts.filter((a) => a.mode === 'essay' && qids.has(a.questionId))
+          const best = essays.reduce((m, a) => Math.max(m, a.marking.total), 0)
+          // readiness: the average of the last three marked essays on this paper
+          const recent = essays.slice(-3)
+          const level = recent.length ? levelForTotal(Math.round(recent.reduce((n, a) => n + a.marking.total, 0) / recent.length)) : 0
           return (
             <div key={p.id} className="flex flex-col gap-1.5">
               <div className="flex items-baseline justify-between gap-3">
                 <span style={{ fontSize: 15 }}>{p.title}</span>
                 <span style={{ color: C.muted, fontSize: 13 }}>
-                  {s.known}/{s.total} cards{best ? ` · best essay ${best}/40` : ''}
+                  {s.known}/{s.total} cards{best ? ` · best essay ${best}/40` : ''}{level ? ` · working at Level ${level}` : ''}
                 </span>
               </div>
               <div className="flex h-1.5 overflow-hidden rounded-full" style={{ background: 'rgba(194,161,94,.14)' }}>
@@ -247,6 +252,7 @@ function Plan({ year, onChangeYear }: { year: 12 | 13; onChangeYear: () => void 
       <div className="grid grid-cols-2 gap-2">
         <Tile to="/app/course" title="Your course" sub="Every topic, notes and questions" />
         <Tile to="/app/coach" title="The essay coach" sub="Drills, rewrites, full essays" />
+        <Tile to="/app/mock" title="Mock exam" sub="A full paper, timed and marked" />
         <Tile to="/app/debate" title="The Temple" sub="Defend a judgement" />
         <Tile to="/app/symposium" title="The Symposium" sub="Talk an idea through" />
         <Tile to="/app/hall" title="The Hall" sub="Every thinker on the course" />

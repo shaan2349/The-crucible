@@ -95,6 +95,7 @@ function Hub() {
         {para && <Drill n={3} to={`/app/coach/paragraph/${para.id}`} title="Write a paragraph, then rewrite it" time="8 + 5 min" what="One evaluative paragraph, coached on six A* habits; then rewrite it and see what improved. A typical and a top-band model paragraph to compare." done={log.filter((e) => e.drill === 'paragraph' && e.topic === tid).length} />}
         {q2 && <Drill n={4} to={`/app/academy/${q2.id}?mode=plan`} title="Plan an essay" time="7 min" what="Thesis, three steps of argument, the best objection, the conclusion. Marked to the level it would reach." />}
         {q2 && <Drill n={5} to={`/app/academy/${q2.id}`} title="Write the full essay" time="40 min" what="Timed, marked to OCR’s levels for AO1 and AO2." />}
+        <Drill n={6} to="/app/mock" title="Sit a mock paper" time="2 hours" what="Four unseen questions, answer three, under exam conditions. Marked out of 120." />
       </div>
 
       <section className="panel-stone flex flex-col gap-2.5 rounded border p-4" style={{ background: 'rgba(17,20,26,.86)', borderColor: C.line }}>
