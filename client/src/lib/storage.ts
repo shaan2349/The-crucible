@@ -32,6 +32,7 @@ const KEYS = {
   coachDrafts: 'crucible:coachDrafts',
   mock: 'crucible:mock',
   mockResults: 'crucible:mockResults',
+  defences: 'crucible:defences',
 } as const
 
 export type Language = 'simple' | 'standard' | 'scholarly'
@@ -525,4 +526,23 @@ export function saveMockResult(r: MockResult): void {
 /** Roughly which OCR level a 40-mark total sits in, using the combined AO1 and AO2 bands. */
 export function levelForTotal(total: number): number {
   return total >= 34 ? 6 : total >= 27 ? 5 : total >= 20 ? 4 : total >= 14 ? 3 : total >= 7 ? 2 : total > 0 ? 1 : 0
+}
+
+/* ---------------------------- defend your judgement ---------------------------- */
+
+export interface SavedDefence {
+  topic: string
+  debate: string
+  judgement: string
+  rounds: { thinker: string; objection: string; reply: string; rating?: string }[]
+  outcome?: string
+  revisedJudgement?: string
+  at: number
+}
+
+export function loadDefences(): SavedDefence[] {
+  return load<SavedDefence[]>(KEYS.defences, [])
+}
+export function saveDefence(d: SavedDefence): void {
+  save(KEYS.defences, [...loadDefences(), d].slice(-100))
 }

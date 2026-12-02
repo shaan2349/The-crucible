@@ -275,3 +275,135 @@ ${paragraph}
     fail(reply, err, 'paragraph')
   }
 })
+
+/* ----------------------------- defend your judgement ----------------------------- */
+
+interface Round {
+  thinker: string
+  objection: string
+  reply: string
+}
+
+function roundsFrom(v: unknown): Round[] {
+  if (!Array.isArray(v)) return []
+  return v.slice(0, 3).map((r) => ({ thinker: str(r?.thinker, 80), objection: str(r?.objection, 1200), reply: str(r?.reply, 3000) }))
+}
+
+interface Objection {
+  thinker: string
+  objection: string
+}
+
+coachRouter.post('/defend/objection', async (req, res) => {
+  const b = req.body ?? {}
+  const debate = str(b.debate, 400)
+  const judgement = str(b.judgement, 1200)
+  const rounds = roundsFrom(b.rounds)
+  if (!debate) return void res.status(400).json({ error: 'debate is required' })
+  if (judgement.length < 25) return void res.status(400).json({ error: 'State your judgement in a sentence or two first.' })
+  const reply = replyChannel<Objection>(req, res)
+  try {
+    const r = await structured<Objection>({
+      onPartial: reply.onPartial,
+      system: `${COACH}
+
+This is "Defend your judgement": training for AO2. The student has stated a judgement on a debate from the specification. Your job now is to give the STRONGEST objection to their judgement that has not yet been raised, as a named thinker would put it, so the student must answer it in writing as they would in an evaluation paragraph.
+
+Rules for the objection:
+- Choose a thinker from the course list who genuinely held a view opposed to the student's judgement, and make the objection one they would actually make. Never put words or views in a thinker's mouth that they did not hold. If no listed thinker fits, use "An examiner" as the speaker.
+- Aim at the weakest point in the student's judgement${rounds.length ? ' or in their previous replies' : ''}. Do not repeat an objection already raised.
+- Two to four sentences, in plain modern English (not a pastiche of old-fashioned speech), ending with a direct challenge the student must answer.
+- Do not quote the thinker unless you are certain of the exact words.`,
+      prompt: `${topicLines(b)}
+Debate: ${debate}
+
+The student's judgement: "${judgement}"
+${rounds.length ? `\nThe exchange so far:\n${rounds.map((x, i) => `Round ${i + 1}. ${x.thinker} objected: ${x.objection}\nThe student replied: ${x.reply}`).join('\n\n')}\n` : ''}
+Give objection number ${rounds.length + 1} of 3.`,
+      toolName: 'record_objection',
+      toolDescription: 'Records the next objection and who makes it.',
+      schema: {
+        type: 'object',
+        properties: {
+          thinker: { type: 'string', description: 'The thinker making the objection, by name, or "An examiner".' },
+          objection: { type: 'string' },
+        },
+        required: ['thinker', 'objection'],
+      },
+      maxTokens: 500,
+      effort: 'low',
+    })
+    reply.done({ thinker: str(r.thinker, 80) || 'An examiner', objection: str(r.objection, 1200) })
+  } catch (err) {
+    fail(reply, err, 'defend/objection')
+  }
+})
+
+interface DefenceReview {
+  outcome: 'held' | 'refined' | 'weakened'
+  verdict: string
+  rounds: { rating: 'strong' | 'adequate' | 'weak'; comment: string }[]
+  best: number
+  revisedJudgement: string
+  advice: string
+}
+
+coachRouter.post('/defend/review', async (req, res) => {
+  const b = req.body ?? {}
+  const debate = str(b.debate, 400)
+  const judgement = str(b.judgement, 1200)
+  const rounds = roundsFrom(b.rounds).filter((r) => r.reply)
+  if (!debate || judgement.length < 25 || !rounds.length) return void res.status(400).json({ error: 'Answer at least one objection first.' })
+  const reply = replyChannel<DefenceReview>(req, res)
+  try {
+    const r = await structured<DefenceReview>({
+      onPartial: reply.onPartial,
+      system: `${COACH}
+
+Review how well the student defended their judgement across the exchange, as an A* examiner judging AO2. For each reply: "strong" means it engaged the objection directly and either answered it or justifiably refined the judgement; "adequate" means it responded but asserted more than it argued; "weak" means it dodged, repeated itself, or misunderstood the objection.
+outcome: "held" if the judgement survived intact, "refined" if the student sensibly qualified it in response to objections (this is a strength, not a failure), "weakened" if objections were left standing.
+revisedJudgement: describe in one sentence how their judgement now stands after the exchange, in their terms, without writing their essay for them.
+best: the 1-based number of the strongest reply.
+advice: one concrete thing to do in an essay on this debate.`,
+      prompt: `${topicLines(b)}
+Debate: ${debate}
+The student's judgement: "${judgement}"
+
+${rounds.map((x, i) => `Round ${i + 1}. ${x.thinker} objected: ${x.objection}\nThe student replied: ${x.reply}`).join('\n\n')}`,
+      toolName: 'record_defence_review',
+      toolDescription: 'Records the review of the student’s defence.',
+      schema: {
+        type: 'object',
+        properties: {
+          outcome: { type: 'string', enum: ['held', 'refined', 'weakened'] },
+          verdict: { type: 'string', description: 'Two sentences on the defence overall.' },
+          rounds: {
+            type: 'array',
+            items: { type: 'object', properties: { rating: { type: 'string', enum: ['strong', 'adequate', 'weak'] }, comment: { type: 'string' } }, required: ['rating'] },
+          },
+          best: { type: 'integer', minimum: 1, maximum: 3 },
+          revisedJudgement: { type: 'string' },
+          advice: { type: 'string' },
+        },
+        required: ['outcome', 'rounds'],
+      },
+      maxTokens: 1200,
+    })
+    let rs: unknown = r.rounds
+    if (typeof rs === 'string') rs = parseLoose(rs)
+    const list2 = Array.isArray(rs) ? rs : []
+    reply.done({
+      outcome: ['held', 'refined', 'weakened'].includes(r.outcome) ? r.outcome : 'refined',
+      verdict: str(r.verdict, 600),
+      rounds: rounds.map((_, i) => {
+        const x = list2[i] as { rating?: string; comment?: string } | undefined
+        return { rating: ['strong', 'adequate', 'weak'].includes(String(x?.rating)) ? x!.rating : 'adequate', comment: str(x?.comment, 500) }
+      }),
+      best: Math.max(1, Math.min(rounds.length, Math.round(Number(r.best) || 1))),
+      revisedJudgement: str(r.revisedJudgement, 500),
+      advice: str(r.advice, 500),
+    })
+  } catch (err) {
+    fail(reply, err, 'defend/review')
+  }
+})

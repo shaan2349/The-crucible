@@ -497,3 +497,28 @@ export function coachThesis(params: { question: string; thesis: string; topic: C
 export function coachParagraph(params: { task: string; paragraph: string; previous?: string; topic: CoachTopic }, onPartial: (p: Partial<ParagraphFeedback>) => void) {
   return postStream<ParagraphFeedback>('/claude/coach/paragraph', params, onPartial)
 }
+
+export interface Objection {
+  thinker: string
+  objection: string
+}
+export interface DefenceRound {
+  thinker: string
+  objection: string
+  reply: string
+}
+export interface DefenceReview {
+  outcome: 'held' | 'refined' | 'weakened'
+  verdict: string
+  rounds: { rating: 'strong' | 'adequate' | 'weak'; comment: string }[]
+  best: number
+  revisedJudgement: string
+  advice: string
+}
+
+export function defendObjection(params: { debate: string; judgement: string; rounds: DefenceRound[]; topic: CoachTopic }, onPartial: (p: Partial<Objection>) => void) {
+  return postStream<Objection>('/claude/coach/defend/objection', params, onPartial)
+}
+export function defendReview(params: { debate: string; judgement: string; rounds: DefenceRound[]; topic: CoachTopic }, onPartial: (p: Partial<DefenceReview>) => void) {
+  return postStream<DefenceReview>('/claude/coach/defend/review', params, onPartial)
+}

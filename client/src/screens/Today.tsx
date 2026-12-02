@@ -253,7 +253,7 @@ function Plan({ year, onChangeYear }: { year: 12 | 13; onChangeYear: () => void 
         <Tile to="/app/course" title="Your course" sub="Every topic, notes and questions" />
         <Tile to="/app/coach" title="The essay coach" sub="Drills, rewrites, full essays" />
         <Tile to="/app/mock" title="Mock exam" sub="A full paper, timed and marked" />
-        <Tile to="/app/debate" title="The Temple" sub="Defend a judgement" />
+        <Tile to="/app/defend" title="Defend your judgement" sub="Answer objections in writing" />
         <Tile to="/app/symposium" title="The Symposium" sub="Talk an idea through" />
         <Tile to="/app/hall" title="The Hall" sub="Every thinker on the course" />
         <Tile to="/app/hill" title="The hill" sub="Walk the night world" />

@@ -265,6 +265,10 @@ function TopicPage({ topic }: { topic: Topic }) {
         </Section>
       )}
 
+      <Section title="Defend a judgement">
+        <Action to={`/app/defend/${topic.id}`} label="Defend your judgement in writing" note="Three thinkers object; you answer each as you would in an evaluation paragraph (AO2)" />
+      </Section>
+
       {claims.length > 0 && (
         <Section title="Debate it in the Temple">
           {claims.map((c, i) => (

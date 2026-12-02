@@ -52,7 +52,7 @@ const DAILY_LIMIT = Number(process.env.DAILY_SESSION_LIMIT ?? 12)
 const usage = new Map<string, { day: string; count: number }>()
 // Coaching drills are short and frequent, so they have their own, larger allowance.
 const COACH_DAILY_LIMIT = Number(process.env.COACH_DAILY_LIMIT ?? 40)
-const COACH = new Set(['/api/claude/coach/question', '/api/claude/coach/thesis', '/api/claude/coach/paragraph'])
+const COACH = new Set(['/api/claude/coach/question', '/api/claude/coach/thesis', '/api/claude/coach/paragraph', '/api/claude/coach/defend/objection', '/api/claude/coach/defend/review'])
 const STARTS = new Set(['/api/claude/debate/select-opponents', '/api/claude/reflect/begin', '/api/claude/oracle/answer', '/api/claude/experiments/react', '/api/claude/journey/reply', '/api/claude/exam/mark'])
 function deviceOf(req: express.Request): string | null {
   const id = req.get('x-crucible-device')

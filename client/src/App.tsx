@@ -18,6 +18,7 @@ const Academy = lazy(() => import('./screens/Academy').then((m) => ({ default: m
 const Cards = lazy(() => import('./screens/Cards').then((m) => ({ default: m.Cards })))
 const Coach = lazy(() => import('./screens/Coach').then((m) => ({ default: m.Coach })))
 const Mock = lazy(() => import('./screens/Mock').then((m) => ({ default: m.Mock })))
+const Defend = lazy(() => import('./screens/Defend').then((m) => ({ default: m.Defend })))
 const Review = lazy(() => import('./screens/Review').then((m) => ({ default: m.Review })))
 import { Today } from './screens/Today'
 const Journey = lazy(() => import('./screens/Journey').then((m) => ({ default: m.Journey })))
@@ -58,6 +59,8 @@ function App() {
                 <Route path="review" element={<Review />} />
                 <Route path="coach" element={<Coach />} />
                 <Route path="mock" element={<Mock />} />
+                <Route path="defend" element={<Defend />} />
+                <Route path="defend/:topic" element={<Defend />} />
                 <Route path="coach/:drill/:id" element={<Coach />} />
                 <Route path="symposium" element={<Symposium />} />
                 {/* Reflect became the Symposium; old links still land there. */}
