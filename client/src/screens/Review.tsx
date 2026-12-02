@@ -6,7 +6,8 @@ import { PAPERS, TOPICS } from '../data/syllabus'
 import { NOTES } from '../data/notes'
 import { QUIZZES } from '../data/quizzes'
 import { cardsFor, KIND_LABEL } from '../data/cards'
-import { NotesView } from './Course'
+import { DepthView, NotesView } from './Course'
+import { DEPTH } from '../data/depth'
 
 /**
  * For teachers: every revision note, flashcard and quiz question for one
@@ -52,6 +53,13 @@ export function Review() {
         <>
           <Heading title="Revision notes" action={<FeedbackButton quiet label="Flag" refId={`notes:${tid}`} kind="review" prompt="What’s wrong or missing in these notes?" />} />
           <NotesView notes={notes} />
+        </>
+      )}
+
+      {DEPTH[tid] && (
+        <>
+          <Heading title="The A* layer" action={<FeedbackButton quiet label="Flag" refId={`depth:${tid}`} kind="review" prompt="What’s wrong or missing in the A* layer?" />} />
+          <DepthView depth={DEPTH[tid]} />
         </>
       )}
 

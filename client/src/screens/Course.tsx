@@ -7,6 +7,7 @@ import { NightSky } from '../night/NightSky'
 import { useAmbience } from '../night/useAmbience'
 import { PAPERS, TOPICS, type PaperId, type Topic } from '../data/syllabus'
 import { NOTES, type Notes } from '../data/notes'
+import { DEPTH, type Depth } from '../data/depth'
 import { QUIZZES } from '../data/quizzes'
 import { COURSE_CLAIMS } from '../data/courseClaims'
 import { questionsFor } from '../data/examQuestions'
@@ -219,6 +220,12 @@ function TopicPage({ topic }: { topic: Topic }) {
         )}
       </Section>
 
+      {DEPTH[topic.id] && (
+        <Section title="Aiming for an A*">
+          <DepthView depth={DEPTH[topic.id]} />
+        </Section>
+      )}
+
       <Section title="The thinkers">
         <div className="flex flex-wrap gap-2">
           {topic.thinkers.map((id) => {
@@ -393,6 +400,81 @@ export function NotesView({ notes }: { notes: Notes }) {
           ))}
         </ul>
       </div>
+    </div>
+  )
+}
+
+/** The A* layer: lines of argument, scholars in conversation, set texts, mistakes and links. */
+export function DepthView({ depth }: { depth: Depth }) {
+  const h = (t: string) => (
+    <h3 className="m-0 mt-1" style={{ fontFamily: F.inscr, fontSize: 10, fontWeight: 600, letterSpacing: '.22em', color: C.gilt }}>
+      {t}
+    </h3>
+  )
+  const body = { fontFamily: F.read, fontSize: 15.5, lineHeight: 1.6, color: C.body } as const
+  return (
+    <div className="flex flex-col gap-3">
+      <p className="m-0" style={{ ...body, color: C.muted, fontSize: 14.5 }}>
+        Top-band essays argue a line from start to finish, set scholars against each other, and know the set texts. Use these to choose your line.
+      </p>
+      {h('THREE LINES YOU COULD ARGUE')}
+      {depth.lines.map((l, i) => (
+        <div key={l.thesis} className="flex flex-col gap-1 rounded border p-3" style={{ borderColor: C.line, background: 'rgba(17,20,26,.6)' }}>
+          <span style={{ fontFamily: F.display, fontSize: 17, lineHeight: 1.3, color: C.ivory }}>
+            {i + 1}. {l.thesis}
+          </span>
+          <span style={body}>
+            <b style={{ fontFamily: F.ui, color: C.sage, fontSize: 13.5 }}>Your best evidence:</b> {l.evidence}
+          </span>
+          <span style={body}>
+            <b style={{ fontFamily: F.ui, color: C.gold, fontSize: 13.5 }}>You must answer:</b> {l.mustAnswer}
+          </span>
+        </div>
+      ))}
+      {h('SCHOLARS IN CONVERSATION')}
+      <ul className="m-0 flex flex-col gap-1.5 pl-5" style={body}>
+        {depth.conversations.map((c) => (
+          <li key={c.who + c.replyTo}>
+            <b style={{ color: C.ivory }}>{c.who}</b> <span style={{ color: C.muted }}>replying to</span> <b style={{ color: C.ivory }}>{c.replyTo}</b>: {c.point}
+          </li>
+        ))}
+      </ul>
+      {depth.texts?.length ? (
+        <>
+          {h('THE TEXTS THEMSELVES')}
+          <ul className="m-0 flex flex-col gap-1.5 pl-5" style={body}>
+            {depth.texts.map((t) => (
+              <li key={t.text}>
+                <i style={{ color: C.ivory }}>{t.text}</i>: {t.claim}
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : null}
+      {h('MISTAKES THAT COST MARKS')}
+      <ul className="m-0 flex flex-col gap-1.5 pl-5" style={body}>
+        {depth.mistakes.map((m) => (
+          <li key={m}>{m}</li>
+        ))}
+      </ul>
+      {h('LINKS THAT STRENGTHEN AN ARGUMENT')}
+      <ul className="m-0 flex flex-col gap-1.5 pl-5" style={body}>
+        {depth.links.map((l) => {
+          const t = TOPICS.find((x) => x.id === l.topic)
+          return (
+            <li key={l.topic}>
+              {t ? (
+                <Link to={`/app/course/${t.id}`} style={{ color: C.gold }}>
+                  {t.title}
+                </Link>
+              ) : (
+                l.topic
+              )}
+              : {l.link}
+            </li>
+          )
+        })}
+      </ul>
     </div>
   )
 }
