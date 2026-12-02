@@ -6,9 +6,13 @@ import { ETHICS12A } from './ethics12a'
 import { ETHICS12B } from './ethics12b'
 import { CHRISTIANITY12A } from './christianity12a'
 import { CHRISTIANITY12B } from './christianity12b'
+import { PHILOSOPHY13 } from './philosophy13'
+import { ETHICS13 } from './ethics13'
+import { CHRISTIANITY13 } from './christianity13'
 
-/** Full-depth notes, which replace the shorter notes topic by topic. */
-export const FULL_NOTES: Record<string, Notes> = {
+import { DEEPER } from './deeper'
+
+const BASE: Record<string, Notes> = {
   ...PHILOSOPHY12A,
   ...PHILOSOPHY12B,
   ...PHILOSOPHY12C,
@@ -16,4 +20,12 @@ export const FULL_NOTES: Record<string, Notes> = {
   ...ETHICS12B,
   ...CHRISTIANITY12A,
   ...CHRISTIANITY12B,
+  ...PHILOSOPHY13,
+  ...ETHICS13,
+  ...CHRISTIANITY13,
 }
+
+/** Full-depth notes, which replace the shorter notes: the main sections, then any deeper ones. */
+export const FULL_NOTES: Record<string, Notes> = Object.fromEntries(
+  Object.entries(BASE).map(([id, n]) => [id, DEEPER[id] ? { ...n, sections: [...n.sections, ...DEEPER[id]] } : n]),
+)
