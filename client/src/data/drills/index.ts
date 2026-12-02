@@ -1,13 +1,43 @@
 import { PARAGRAPHS12 } from './paragraphs12'
 import { PARAGRAPHS13 } from './paragraphs13'
+import { TOPICS } from '../syllabus'
 import type { ParagraphTask } from './types'
 
 export type { ParagraphTask } from './types'
 
-export const PARAGRAPH_TASKS: ParagraphTask[] = [...PARAGRAPHS12, ...PARAGRAPHS13]
+/** Turn a specification debate into a paragraph task: “Whether X” becomes “Evaluate whether X.” */
+function taskFromDebate(debate: string): string {
+  const d = debate.replace(/\.$/, '')
+  if (/^(Whether|How|Which)\b/.test(d)) return `Evaluate ${d.charAt(0).toLowerCase()}${d.slice(1)}.`
+  return `Evaluate this debate: ${d}.`
+}
+
+/** One drill for every debate the specification lists, after the hand-written drills. */
+const FROM_DEBATES: ParagraphTask[] = TOPICS.flatMap((t) =>
+  t.debates.map((d, i) => ({
+    id: `p-${t.id}-d${i + 1}`,
+    topic: t.id,
+    task: taskFromDebate(d),
+    hint: 'Open with your claim, use a scholar as evidence and test them, meet the strongest objection, and end with a judgement that answers the task.',
+    fromDebate: true,
+  })),
+)
+
+export const PARAGRAPH_TASKS: ParagraphTask[] = [...PARAGRAPHS12, ...PARAGRAPHS13, ...FROM_DEBATES]
+
+/** Every paragraph drill for a topic: the hand-written one (with models) first. */
+export function paragraphTasksFor(topic: string): ParagraphTask[] {
+  return PARAGRAPH_TASKS.filter((t) => t.topic === topic)
+}
 
 export function paragraphTaskFor(topic: string): ParagraphTask | undefined {
-  return PARAGRAPH_TASKS.find((t) => t.topic === topic)
+  return paragraphTasksFor(topic)[0]
+}
+
+/** The first drill on a topic not yet done, or the first if all are done. */
+export function nextParagraphTask(topic: string, done: Set<string>): ParagraphTask | undefined {
+  const all = paragraphTasksFor(topic)
+  return all.find((t) => !done.has(t.id)) ?? all[0]
 }
 
 /** The six habits a paragraph is coached on: the A* habits that show inside one paragraph. */

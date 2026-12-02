@@ -13,7 +13,8 @@ import { parsePartialJson } from '../partialJson.js'
  */
 export const coachRouter = Router()
 
-const str = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '')
+// models occasionally leave JSON escapes in text (\\"); show plain quotation marks instead
+const str = (v: unknown, max: number) => (typeof v === 'string' ? v.replace(/\\+"/g, '"').trim().slice(0, max) : '')
 const list = (v: unknown, max: number, len = 400) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string').map((x) => (x as string).slice(0, len)).slice(0, max) : [])
 
 const COACH = `You are an expert OCR A Level Religious Studies (H573) teacher coaching a student who is aiming for an A*. You give short, specific, honest feedback on one skill at a time.

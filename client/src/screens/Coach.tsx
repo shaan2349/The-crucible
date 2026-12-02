@@ -6,7 +6,8 @@ import { FeedbackButton } from '../night/Feedback'
 import { Thinking } from '../night/Thinking'
 import { PAPERS, TOPICS, type Topic } from '../data/syllabus'
 import { EXAM_QUESTIONS, questionsFor, type ExamQuestion } from '../data/examQuestions'
-import { HABITS, PARAGRAPH_TASKS, paragraphTaskFor, type ParagraphTask } from '../data/drills'
+import { HABITS, PARAGRAPH_TASKS, nextParagraphTask, paragraphTasksFor, type ParagraphTask } from '../data/drills'
+import { DEPTH } from '../data/depth'
 import { philosopherById } from '../data/philosophers'
 import * as api from '../lib/api'
 import { studyTopicIds } from '../lib/review'
@@ -64,7 +65,9 @@ function Hub() {
   }, [tid])
   const q1 = nextQuestion(tid, 'question')
   const q2 = nextQuestion(tid, 'thesis')
-  const para = paragraphTaskFor(tid)
+  const doneParas = new Set(loadCoachLog().filter((e) => e.drill === 'paragraph').map((e) => e.ref))
+  const para = nextParagraphTask(tid, doneParas)
+  const paraCount = paragraphTasksFor(tid).length
   const scores = habitScores()
   const log = loadCoachLog()
 
@@ -92,7 +95,7 @@ function Hub() {
       <div className="flex flex-col gap-2">
         {q1 && <Drill n={1} to={`/app/coach/question/${q1.id}`} title="Read the question" time="3 min" what="Pick out the key terms and what you’re really being asked to argue." done={log.filter((e) => e.drill === 'question' && e.topic === tid).length} />}
         {q2 && <Drill n={2} to={`/app/coach/thesis/${q2.id}`} title="Write a thesis" time="5 min" what="A two-sentence judgement that answers the question and that you could defend for 40 minutes." done={log.filter((e) => e.drill === 'thesis' && e.topic === tid).length} />}
-        {para && <Drill n={3} to={`/app/coach/paragraph/${para.id}`} title="Write a paragraph, then rewrite it" time="8 + 5 min" what="One evaluative paragraph, coached on six A* habits; then rewrite it and see what improved. A typical and a top-band model paragraph to compare." done={log.filter((e) => e.drill === 'paragraph' && e.topic === tid).length} />}
+        {para && <Drill n={3} to={`/app/coach/paragraph/${para.id}`} title="Write a paragraph, then rewrite it" time="8 + 5 min" what={`One evaluative paragraph, coached on six A* habits; then rewrite it and see what improved. ${paraCount} tasks on this topic, the first with model paragraphs.`} done={log.filter((e) => e.drill === 'paragraph' && e.topic === tid).length} />}
         {q2 && <Drill n={4} to={`/app/academy/${q2.id}?mode=plan`} title="Plan an essay" time="7 min" what="Thesis, three steps of argument, the best objection, the conclusion. Marked to the level it would reach." />}
         {q2 && <Drill n={5} to={`/app/academy/${q2.id}`} title="Write the full essay" time="40 min" what="Timed, marked to OCR’s levels for AO1 and AO2." />}
         <Drill n={6} to={`/app/defend/${tid}`} title="Defend your judgement" time="10 min" what="Three thinkers object to your judgement; answer each in writing, as in an evaluation paragraph." />
@@ -323,7 +326,7 @@ function ThesisDrill({ question }: { question: ExamQuestion }) {
     }
   }
 
-  const para = paragraphTaskFor(topic.id)
+  const para = paragraphTasksFor(topic.id)[0]
   const allPassed = fb?.checks && Object.values(fb.checks).every(Boolean)
   return (
     <NightPage title="Write a thesis" eyebrow={`DRILL 2 · ${topic.title.toUpperCase()}`} back="/app/coach" backLabel="Back to the coach">
@@ -438,6 +441,9 @@ function ParagraphDrill({ task }: { task: ParagraphTask }) {
 
   const fb = rewriting ? fb2 : fb1
   const done = !busy && !!fb?.oneChange
+  const others = paragraphTasksFor(task.topic).filter((t) => t.id !== task.id)
+  const doneIds = new Set(loadCoachLog().filter((e) => e.drill === 'paragraph').map((e) => e.ref))
+  const nextTask = others.find((t) => !doneIds.has(t.id)) ?? others[0]
   return (
     <NightPage title="Write a paragraph" eyebrow={`DRILL 3 · ${topic.title.toUpperCase()}`} back="/app/coach" backLabel="Back to the coach">
       <Prompt eyebrow="THE TASK">{task.task}</Prompt>
@@ -477,16 +483,19 @@ function ParagraphDrill({ task }: { task: ParagraphTask }) {
         <>
           {!showModels ? (
             <button type="button" onClick={() => setShowModels(true)} className="night-btn min-h-[48px] rounded border" style={{ borderColor: C.lineStrong, color: C.gold, fontWeight: 600 }}>
-              Compare with model paragraphs
+              {task.level6 ? 'Compare with model paragraphs' : 'Compare with lines an A* answer could take'}
             </button>
-          ) : (
+          ) : task.level6 ? (
             <Models task={task} />
+          ) : (
+            <Lines topic={task.topic} />
           )}
         </>
       )}
 
       {done && rewriting && (
         <div className="flex flex-col gap-2">
+          {nextTask && <Next to={`/app/coach/paragraph/${nextTask.id}`}>Another paragraph on this topic</Next>}
           <Next to="/app/coach">Back to the coach</Next>
           <button type="button" onClick={() => navigate('/app')} className="night-btn underline" style={{ color: C.muted, background: 'none' }}>
             Done for today
@@ -557,12 +566,12 @@ function Bullets({ label, items, color }: { label: string; items: string[]; colo
 function Models({ task }: { task: ParagraphTask }) {
   return (
     <section className="night-enter flex flex-col gap-3">
-      <ModelCard label="A TYPICAL PARAGRAPH (AROUND LEVEL 3 TO 4)" text={task.level4} tone={C.muted} />
-      <ModelCard label="A TOP-BAND PARAGRAPH (LEVEL 6)" text={task.level6} tone={C.gold} />
+      <ModelCard label="A TYPICAL PARAGRAPH (AROUND LEVEL 3 TO 4)" text={task.level4 ?? ''} tone={C.muted} />
+      <ModelCard label="A TOP-BAND PARAGRAPH (LEVEL 6)" text={task.level6 ?? ''} tone={C.gold} />
       <div className="flex flex-col gap-1.5 rounded border p-4" style={{ borderColor: C.line }}>
         <span style={{ fontFamily: F.inscr, fontSize: 10, fontWeight: 600, letterSpacing: '.22em', color: C.gilt }}>WHY THE TOP-BAND ONE IS BETTER</span>
         <ul className="m-0 flex flex-col gap-1 pl-5" style={{ fontFamily: F.read, color: C.body, fontSize: 15, lineHeight: 1.55 }}>
-          {task.difference.map((d) => (
+          {(task.difference ?? []).map((d) => (
             <li key={d}>{d}</li>
           ))}
         </ul>
@@ -604,5 +613,30 @@ function Timer({ startedAt, onStart, minutes }: { startedAt: number | null; onSt
     <span role="timer" aria-live="off" className="self-start rounded-full border px-3 py-1.5" style={{ borderColor: left ? C.lineStrong : C.ember, color: left ? C.gold : C.ember, fontSize: 14, fontVariantNumeric: 'tabular-nums' }}>
       {left ? `${mm}:${ss} left` : 'Time’s up: finish your sentence'}
     </span>
+  )
+}
+
+/** For drills without model paragraphs: the A* lines for the topic, to compare against. */
+function Lines({ topic }: { topic: string }) {
+  const d = DEPTH[topic]
+  if (!d) return null
+  return (
+    <section className="night-enter flex flex-col gap-2">
+      <span style={{ fontFamily: F.inscr, fontSize: 10, fontWeight: 600, letterSpacing: '.22em', color: C.gilt }}>LINES A TOP-BAND ANSWER COULD TAKE</span>
+      {d.lines.map((l) => (
+        <div key={l.thesis} className="flex flex-col gap-1 rounded border p-3" style={{ borderColor: C.line, background: 'rgba(17,20,26,.85)' }}>
+          <span style={{ fontFamily: F.display, fontSize: 16.5, lineHeight: 1.3, color: C.ivory }}>{l.thesis}</span>
+          <span style={{ fontFamily: F.read, color: C.body, fontSize: 14.5, lineHeight: 1.5 }}>
+            <b style={{ fontFamily: F.ui, color: C.sage }}>Evidence:</b> {l.evidence}
+          </span>
+          <span style={{ fontFamily: F.read, color: C.body, fontSize: 14.5, lineHeight: 1.5 }}>
+            <b style={{ fontFamily: F.ui, color: C.gold }}>Must answer:</b> {l.mustAnswer}
+          </span>
+        </div>
+      ))}
+      <p className="m-0" style={{ color: C.muted, fontSize: 13, lineHeight: 1.5 }}>
+        Did your paragraph take one of these lines, or another? Did it answer the strongest objection?
+      </p>
+    </section>
   )
 }
