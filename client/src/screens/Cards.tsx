@@ -6,7 +6,7 @@ import { FeedbackButton } from '../night/Feedback'
 import { KIND_LABEL, cardsFor, subtopicsFor, type Card } from '../data/cards'
 import { PAPERS, TOPICS } from '../data/syllabus'
 import { buildSession, dueCards, minutesFor, startedTopicIds, statsFor, topicStats } from '../lib/review'
-import { cardStreak, loadCardStates, rateCard } from '../lib/storage'
+import { KNOWN_BOX, cardStreak, loadCardStates, rateCard } from '../lib/storage'
 
 /**
  * The Oracle: flashcards with spaced repetition. /app/cards lists every
@@ -31,7 +31,7 @@ export function Cards() {
         <Session key={`${topic.id}/${sub.id}`} topics={[topic.id]} sub={sub.id} single newLimit={50} />
       </NightPage>
     )
-  if (topic && subs.length && sid !== 'all')
+  if (topic && sid !== 'all')
     return (
       <NightPage title={topic.title} eyebrow={eyebrow} back="/app/cards" backLabel="Back to all topics">
         <TopicDeck topic={topic.id} />
@@ -39,7 +39,7 @@ export function Cards() {
     )
   if (topic)
     return (
-      <NightPage title={topic.title} eyebrow={eyebrow} back={subs.length ? `/app/cards/${topic.id}` : '/app/cards'} backLabel="Back">
+      <NightPage title={topic.title} eyebrow={eyebrow} back={`/app/cards/${topic.id}`} backLabel="Back to the topic">
         <Session key={topic.id} topics={[topic.id]} single newLimit={20} />
       </NightPage>
     )
@@ -252,15 +252,17 @@ function TopicDeck({ topic }: { topic: string }) {
     <>
       <div className="flex flex-col gap-1">
         <p className="m-0" style={{ color: C.body, fontSize: 15 }}>
-          {all.length} cards in {subs.length} parts · {total.known} known
+          {all.length} cards{subs.length ? ` in ${subs.length} parts` : ''} · {total.known} known
         </p>
       </div>
       <Link to={`/app/cards/${topic}/all`} className="btn-gilt night-btn rounded px-5 py-3 text-center no-underline" style={{ background: C.gilt, color: C.night, fontWeight: 600 }}>
         {due ? `Study the whole topic (${due} due)` : 'Study the whole topic'}
       </Link>
-      <h2 className="m-0 mt-2" style={{ fontFamily: F.inscr, fontSize: 10.5, fontWeight: 600, letterSpacing: '.22em', color: C.gilt }}>
-        OR ONE PART AT A TIME
-      </h2>
+      {subs.length > 0 && (
+        <h2 className="m-0 mt-2" style={{ fontFamily: F.inscr, fontSize: 10.5, fontWeight: 600, letterSpacing: '.22em', color: C.gilt }}>
+          OR ONE PART AT A TIME
+        </h2>
+      )}
       {subs.map((s, i) => {
         const cards = all.filter((c) => c.sub === s.id)
         const st = statsFor(cards, states)
@@ -281,6 +283,63 @@ function TopicDeck({ topic }: { topic: string }) {
           </Link>
         )
       })}
+      <CardList cards={all} subs={subs} states={states} />
     </>
+  )
+}
+
+/** Every card in the topic, front and back, to scroll through like a list of terms. */
+function CardList({ cards, subs, states }: { cards: Card[]; subs: { id: string; title: string }[]; states: Record<string, { box: number }> }) {
+  const [hidden, setHidden] = useState(false)
+  const [open, setOpen] = useState<Set<string>>(new Set())
+  const groups = subs.length ? subs.map((s) => ({ title: s.title, cards: cards.filter((c) => c.sub === s.id) })) : [{ title: '', cards }]
+  return (
+    <section className="mt-4 flex flex-col gap-3">
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="m-0" style={{ fontFamily: F.inscr, fontSize: 10.5, fontWeight: 600, letterSpacing: '.22em', color: C.gilt }}>
+          ALL {cards.length} CARDS
+        </h2>
+        <button
+          type="button"
+          onClick={() => {
+            setHidden((h) => !h)
+            setOpen(new Set())
+          }}
+          className="night-btn rounded-full border px-3 py-1.5"
+          style={{ borderColor: C.line, color: C.body, fontSize: 13 }}
+        >
+          {hidden ? 'Show answers' : 'Hide answers'}
+        </button>
+      </div>
+      {hidden && <p className="m-0" style={{ color: C.muted, fontSize: 13.5 }}>Tap a card to reveal its answer.</p>}
+      {groups.map((g) => (
+        <div key={g.title || 'all'} className="flex flex-col gap-2">
+          {g.title && <h3 className="m-0 mt-2" style={{ fontFamily: F.display, fontWeight: 400, fontSize: 19, color: C.ivory }}>{g.title}</h3>}
+          {g.cards.map((c) => {
+            const show = !hidden || open.has(c.id)
+            const known = (states[c.id]?.box ?? 0) >= KNOWN_BOX
+            return (
+              <button
+                key={c.id}
+                type="button"
+                onClick={() => hidden && setOpen((o) => new Set(o).add(c.id))}
+                className="flex flex-col gap-1.5 rounded border p-3 text-left"
+                style={{ borderColor: C.line, background: 'rgba(17,20,26,.8)', cursor: hidden && !show ? 'pointer' : 'default' }}
+              >
+                <span className="flex items-start justify-between gap-2">
+                  <span style={{ color: C.ivory, fontSize: 15.5, fontWeight: 600, lineHeight: 1.35 }}>{c.front}</span>
+                  {known && <span aria-label="known" style={{ color: C.sage, fontSize: 13 }}>✓</span>}
+                </span>
+                {show ? (
+                  <span style={{ fontFamily: F.read, color: C.body, fontSize: 15, lineHeight: 1.55 }}>{c.back}</span>
+                ) : (
+                  <span style={{ color: C.muted, fontSize: 13 }}>Tap to show</span>
+                )}
+              </button>
+            )
+          })}
+        </div>
+      ))}
+    </section>
   )
 }
