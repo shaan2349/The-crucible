@@ -3,64 +3,87 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { NightPage } from '../night/NightPage'
 import { NIGHT as C, NIGHT_FONT as F } from '../night/theme'
 import { FeedbackButton } from '../night/Feedback'
-import { TopicPicker } from '../night/TopicPicker'
 import { KIND_LABEL, type Card } from '../data/cards'
-import { TOPICS } from '../data/syllabus'
-import { buildSession, minutesFor, studyTopicIds, topicStats } from '../lib/review'
-import { cardStreak, loadStudyTopics, loadYear, rateCard, saveStudyTopics } from '../lib/storage'
+import { PAPERS, TOPICS } from '../data/syllabus'
+import { buildSession, dueCards, minutesFor, startedTopicIds, topicStats } from '../lib/review'
+import { cardStreak, loadCardStates, rateCard } from '../lib/storage'
 
 /**
- * Flashcards with spaced repetition. /app/cards reviews everything due across
- * the topics you study; /app/cards/:topic practises one topic.
+ * The Oracle: flashcards with spaced repetition. /app/cards lists every
+ * topic on the course; /app/cards/review reviews everything due; and
+ * /app/cards/:topic studies one topic, new and due cards together.
  */
 export function Cards() {
   const { topic: tid } = useParams()
-  const topic = tid ? TOPICS.find((t) => t.id === tid) : undefined
-  const [choosing, setChoosing] = useState(!tid && loadStudyTopics() === null)
-
-  if (choosing)
+  if (tid === 'review')
     return (
-      <NightPage title="Flashcards" eyebrow="YOUR TOPICS" back="/app">
-        <ChooseTopics onDone={() => setChoosing(false)} />
+      <NightPage title="Today’s review" eyebrow="THE ORACLE" back="/app/cards" backLabel="Back to all topics">
+        <Session key="review" topics={startedTopicIds()} single={false} newLimit={0} />
       </NightPage>
     )
+  const topic = tid ? TOPICS.find((t) => t.id === tid) : undefined
+  if (topic)
+    return (
+      <NightPage title={topic.title} eyebrow={`FLASHCARDS · ${PAPERS.find((p) => p.id === topic.paper)!.short.toUpperCase()}`} back="/app/cards" backLabel="Back to all topics">
+        <Session key={topic.id} topics={[topic.id]} single newLimit={20} />
+      </NightPage>
+    )
+  return <OracleHome />
+}
 
+function OracleHome() {
+  const states = useMemo(loadCardStates, [])
+  const started = startedTopicIds(states)
+  const due = dueCards(started, states).length
+  const streak = cardStreak()
   return (
-    <NightPage title={topic ? topic.title : 'Flashcards'} eyebrow={topic ? 'FLASHCARDS · THIS TOPIC' : 'TODAY’S REVIEW'} back={topic ? `/app/course/${topic.id}` : '/app'} backLabel={topic ? 'Back to the topic' : 'Back to the hill'}>
-      <Session key={tid ?? 'all'} topics={topic ? [topic.id] : studyTopicIds()} single={!!topic} onChangeTopics={topic ? undefined : () => setChoosing(true)} />
+    <NightPage title="The Oracle" eyebrow="FLASHCARDS" back="/app" backLabel="Back to the hill">
+      {due > 0 ? (
+        <Link to="/app/cards/review" className="btn-gilt night-btn flex flex-col items-center gap-0.5 rounded px-5 py-3.5 text-center no-underline" style={{ background: C.gilt, color: C.night }}>
+          <span style={{ fontWeight: 700, fontSize: 17 }}>Review {due} due card{due === 1 ? '' : 's'}</span>
+          <span style={{ fontSize: 13.5 }}>About {minutesFor(due)} min, across your topics</span>
+        </Link>
+      ) : (
+        <p className="m-0" style={{ fontFamily: F.read, fontSize: 16, lineHeight: 1.6, color: C.body }}>
+          {started.length ? 'Nothing due right now. Pick a topic to learn new cards.' : 'Pick any topic to start. Cards you learn come back just before you’d forget them.'}
+        </p>
+      )}
+      {streak > 1 && <p className="m-0 text-center" style={{ color: C.gold, fontSize: 14 }}>{streak} days in a row</p>}
+      {PAPERS.map((p) => (
+        <section key={p.id} className="flex flex-col gap-1.5">
+          <h2 className="m-0 mt-2" style={{ fontFamily: F.inscr, fontSize: 10.5, fontWeight: 600, letterSpacing: '.22em', color: C.gilt }}>
+            {p.title.toUpperCase()}
+          </h2>
+          {TOPICS.filter((t) => t.paper === p.id).map((t) => {
+            const s = topicStats(t.id, states)
+            const tdue = dueCards([t.id], states).length
+            return (
+              <Link key={t.id} to={`/app/cards/${t.id}`} className="night-btn flex flex-col gap-1.5 rounded border px-3 py-2.5 no-underline" style={{ borderColor: C.line, background: 'rgba(17,20,26,.75)', color: C.ivory }}>
+                <span className="flex items-baseline justify-between gap-2">
+                  <span style={{ fontSize: 15.5 }}>
+                    {t.title} <span style={{ color: C.muted, fontSize: 11.5 }}>Y{t.year}</span>
+                  </span>
+                  <span style={{ color: tdue ? C.gold : C.muted, fontSize: 12.5, whiteSpace: 'nowrap' }}>
+                    {tdue ? `${tdue} due` : `${s.known}/${s.total}`}
+                  </span>
+                </span>
+                <span className="flex h-1 overflow-hidden rounded-full" style={{ background: 'rgba(194,161,94,.14)' }} aria-hidden>
+                  <span style={{ width: `${(s.known / s.total) * 100}%`, background: C.gilt }} />
+                  <span style={{ width: `${(s.learning / s.total) * 100}%`, background: 'rgba(194,161,94,.4)' }} />
+                </span>
+              </Link>
+            )
+          })}
+        </section>
+      ))}
     </NightPage>
   )
 }
 
-function ChooseTopics({ onDone }: { onDone: () => void }) {
-  const year = loadYear() ?? 12
-  const [chosen, setChosen] = useState<string[]>(() => studyTopicIds())
-  return (
-    <>
-      <p className="m-0" style={{ fontFamily: F.read, fontSize: 16.5, lineHeight: 1.6, color: C.body }}>
-        Which topics have you covered in class? You’ll learn cards from these, a few new ones each day, and see each card again just before you would forget it.
-      </p>
-      <TopicPicker year={year} chosen={chosen} onChange={setChosen} />
-      <button
-        type="button"
-        disabled={!chosen.length}
-        onClick={() => {
-          saveStudyTopics(chosen)
-          onDone()
-        }}
-        className="btn-gilt night-btn sticky bottom-3 min-h-[50px] rounded"
-        style={{ background: C.gilt, color: C.night, fontWeight: 600, opacity: chosen.length ? 1 : 0.5 }}
-      >
-        {chosen.length ? `Learn these ${chosen.length} topics` : 'Choose at least one topic'}
-      </button>
-    </>
-  )
-}
-
-function Session({ topics, single, onChangeTopics }: { topics: string[]; single: boolean; onChangeTopics?: () => void }) {
+function Session({ topics, single, newLimit }: { topics: string[]; single: boolean; newLimit: number }) {
   const navigate = useNavigate()
   // a single topic introduces more new cards at once: the student chose to practise it now
-  const initial = useMemo(() => buildSession(topics, single ? 20 : undefined), [topics, single])
+  const initial = useMemo(() => buildSession(topics, newLimit), [topics, newLimit])
   const [queue, setQueue] = useState<Card[]>(initial)
   const [shown, setShown] = useState(false)
   const [done, setDone] = useState({ knew: 0, missed: 0 })
@@ -99,15 +122,10 @@ function Session({ topics, single, onChangeTopics }: { topics: string[]; single:
       <div className="flex flex-col items-center gap-4 pt-8 text-center">
         <p className="m-0" style={{ fontFamily: F.display, fontSize: 30, color: C.gold }}>All caught up.</p>
         <p className="m-0" style={{ fontFamily: F.read, fontSize: 16.5, lineHeight: 1.6, color: C.body }}>
-          {single ? 'Every card in this topic is learnt for now. They’ll come back when they’re due.' : 'Nothing is due today on your topics. Come back tomorrow, or practise a single topic.'}
+          {single ? 'Every card in this topic is learnt for now. They’ll come back when they’re due.' : 'Nothing is due right now. Come back tomorrow, or learn new cards from a topic.'}
         </p>
-        {onChangeTopics && (
-          <button type="button" onClick={onChangeTopics} className="night-btn underline" style={{ color: C.muted, background: 'none' }}>
-            Change your topics
-          </button>
-        )}
-        <Link to="/app" className="btn-gilt night-btn mt-2 rounded px-6 py-3 no-underline" style={{ background: C.gilt, color: C.night, fontWeight: 600 }}>
-          Back to the hill
+        <Link to="/app/cards" className="btn-gilt night-btn mt-2 rounded px-6 py-3 no-underline" style={{ background: C.gilt, color: C.night, fontWeight: 600 }}>
+          Back to all topics
         </Link>
       </div>
     )
@@ -122,14 +140,14 @@ function Session({ topics, single, onChangeTopics }: { topics: string[]; single:
         {streak > 1 && <p className="m-0" style={{ color: C.gold }}>{streak} days in a row.</p>}
         {single && <TopicSummary topic={topics[0]} />}
         <div className="mt-2 flex w-full flex-col gap-2">
-          <button type="button" onClick={() => navigate('/app')} className="btn-gilt night-btn min-h-[50px] rounded" style={{ background: C.gilt, color: C.night, fontWeight: 600 }}>
-            Back to the hill
-          </button>
           {single && (
-            <Link to={`/app/course/${topics[0]}`} className="night-btn min-h-[48px] rounded border py-3 text-center no-underline" style={{ borderColor: C.line, color: C.body }}>
-              Back to the topic
-            </Link>
+            <button type="button" onClick={() => window.location.reload()} className="btn-gilt night-btn min-h-[50px] rounded" style={{ background: C.gilt, color: C.night, fontWeight: 600 }}>
+              Keep going on this topic
+            </button>
           )}
+          <button type="button" onClick={() => navigate('/app/cards')} className={single ? 'night-btn min-h-[48px] rounded border' : 'btn-gilt night-btn min-h-[50px] rounded'} style={single ? { borderColor: C.line, color: C.body } : { background: C.gilt, color: C.night, fontWeight: 600 }}>
+            Back to all topics
+          </button>
         </div>
       </div>
     )
@@ -143,11 +161,6 @@ function Session({ topics, single, onChangeTopics }: { topics: string[]; single:
         <span>
           {queue.length} to go · about {minutesFor(queue.length)} min
         </span>
-        {onChangeTopics && (
-          <button type="button" onClick={onChangeTopics} className="night-btn underline" style={{ color: C.muted, background: 'none', fontSize: 13.5 }}>
-            Your topics
-          </button>
-        )}
       </div>
       <div className="h-1 overflow-hidden rounded-full" style={{ background: C.line }} aria-hidden>
         <div className="h-full" style={{ width: `${Math.min(100, (reviewed / (reviewed + queue.length)) * 100)}%`, background: C.gilt, transition: 'width .3s' }} />

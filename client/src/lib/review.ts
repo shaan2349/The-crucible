@@ -1,16 +1,19 @@
 import { CARDS, type Card } from '../data/cards'
 import { TOPICS, type PaperId } from '../data/syllabus'
-import { KNOWN_BOX, dayString, loadCardStates, loadStudyTopics, loadYear, type CardState } from './storage'
+import { KNOWN_BOX, dayString, loadCardStates, type CardState } from './storage'
 
 /** New cards introduced per session, so a first session is never overwhelming. */
 export const NEW_PER_SESSION = 12
 
-/** The topics whose cards are being learned: the student's choice, or their year's topics. */
+/** Every topic on the course: nothing is hidden by year. */
 export function studyTopicIds(): string[] {
-  const chosen = loadStudyTopics()
-  if (chosen) return chosen
-  const year = loadYear() ?? 12
-  return TOPICS.filter((t) => t.year <= year).map((t) => t.id)
+  return TOPICS.map((t) => t.id)
+}
+
+/** Topics the student has started: at least one card seen. */
+export function startedTopicIds(states = loadCardStates()): string[] {
+  const seen = new Set(Object.keys(states).map((id) => id.split(':')[0]))
+  return TOPICS.filter((t) => seen.has(t.id)).map((t) => t.id)
 }
 
 export function dueCards(topics: string[], states = loadCardStates()): Card[] {
