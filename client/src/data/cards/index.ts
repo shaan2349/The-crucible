@@ -4,6 +4,8 @@ import { PHILOSOPHY_SUBDECKS } from './sub/philosophy'
 import { PHILOSOPHY2_SUBDECKS } from './sub/philosophy2'
 import { PHILOSOPHY3_SUBDECKS } from './sub/philosophy3'
 import { PHILOSOPHY13_SUBDECKS } from './sub/philosophy13'
+import { ETHICS_SUBDECKS } from './sub/ethics'
+import { ETHICS2_SUBDECKS } from './sub/ethics2'
 import type { Subtopic } from './sub/types'
 import { PHILOSOPHY12_CARDS } from './philosophy12'
 import { ETHICS12_CARDS } from './ethics12'
@@ -23,6 +25,8 @@ export const SUBDECKS: Record<string, Subtopic[]> = {
   ...PHILOSOPHY2_SUBDECKS,
   ...PHILOSOPHY3_SUBDECKS,
   ...PHILOSOPHY13_SUBDECKS,
+  ...ETHICS_SUBDECKS,
+  ...ETHICS2_SUBDECKS,
 }
 
 const SUB_CARDS: Card[] = Object.entries(SUBDECKS).flatMap(([topic, subs]) =>
