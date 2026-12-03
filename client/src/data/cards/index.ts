@@ -1,6 +1,9 @@
 import { TOPICS } from '../syllabus'
 import { deck, type Card } from './types'
 import { PHILOSOPHY_SUBDECKS } from './sub/philosophy'
+import { PHILOSOPHY2_SUBDECKS } from './sub/philosophy2'
+import { PHILOSOPHY3_SUBDECKS } from './sub/philosophy3'
+import { PHILOSOPHY13_SUBDECKS } from './sub/philosophy13'
 import type { Subtopic } from './sub/types'
 import { PHILOSOPHY12_CARDS } from './philosophy12'
 import { ETHICS12_CARDS } from './ethics12'
@@ -15,7 +18,12 @@ export type { Card, CardKind } from './types'
 export type { Subtopic } from './sub/types'
 
 /** Detailed decks by subtopic, which replace a topic’s flat deck. */
-export const SUBDECKS: Record<string, Subtopic[]> = { ...PHILOSOPHY_SUBDECKS }
+export const SUBDECKS: Record<string, Subtopic[]> = {
+  ...PHILOSOPHY_SUBDECKS,
+  ...PHILOSOPHY2_SUBDECKS,
+  ...PHILOSOPHY3_SUBDECKS,
+  ...PHILOSOPHY13_SUBDECKS,
+}
 
 const SUB_CARDS: Card[] = Object.entries(SUBDECKS).flatMap(([topic, subs]) =>
   subs.flatMap((s) => deck(topic, s.cards).map((c) => ({ ...c, sub: s.id }))),
