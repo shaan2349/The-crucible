@@ -55,6 +55,7 @@ function App() {
                 <Route path="today" element={<Navigate to="/app" replace />} />
                 <Route path="cards" element={<Cards />} />
                 <Route path="cards/:topic" element={<Cards />} />
+                <Route path="cards/:topic/:sub" element={<Cards />} />
                 <Route path="review" element={<Review />} />
                 <Route path="coach" element={<Coach />} />
                 <Route path="mock" element={<Mock />} />

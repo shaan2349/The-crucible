@@ -28,9 +28,10 @@ export function newCards(topics: string[], states = loadCardStates()): Card[] {
 }
 
 /** A session: everything due, then a handful of new cards. */
-export function buildSession(topics: string[], newLimit = NEW_PER_SESSION): Card[] {
+export function buildSession(topics: string[], newLimit = NEW_PER_SESSION, sub?: string): Card[] {
   const states = loadCardStates()
-  return [...dueCards(topics, states), ...newCards(topics, states).slice(0, newLimit)]
+  const keep = (c: Card) => !sub || c.sub === sub
+  return [...dueCards(topics, states).filter(keep), ...newCards(topics, states).filter(keep).slice(0, newLimit)]
 }
 
 export interface DeckStats {

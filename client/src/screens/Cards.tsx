@@ -3,9 +3,9 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { NightPage } from '../night/NightPage'
 import { NIGHT as C, NIGHT_FONT as F } from '../night/theme'
 import { FeedbackButton } from '../night/Feedback'
-import { KIND_LABEL, type Card } from '../data/cards'
+import { KIND_LABEL, cardsFor, subtopicsFor, type Card } from '../data/cards'
 import { PAPERS, TOPICS } from '../data/syllabus'
-import { buildSession, dueCards, minutesFor, startedTopicIds, topicStats } from '../lib/review'
+import { buildSession, dueCards, minutesFor, startedTopicIds, statsFor, topicStats } from '../lib/review'
 import { cardStreak, loadCardStates, rateCard } from '../lib/storage'
 
 /**
@@ -14,7 +14,7 @@ import { cardStreak, loadCardStates, rateCard } from '../lib/storage'
  * /app/cards/:topic studies one topic, new and due cards together.
  */
 export function Cards() {
-  const { topic: tid } = useParams()
+  const { topic: tid, sub: sid } = useParams()
   if (tid === 'review')
     return (
       <NightPage title="Today’s review" eyebrow="THE ORACLE" back="/app/cards" backLabel="Back to all topics">
@@ -22,9 +22,24 @@ export function Cards() {
       </NightPage>
     )
   const topic = tid ? TOPICS.find((t) => t.id === tid) : undefined
+  const subs = topic ? subtopicsFor(topic.id) : []
+  const sub = sid ? subs.find((x) => x.id === sid) : undefined
+  const eyebrow = topic ? `FLASHCARDS · ${PAPERS.find((p) => p.id === topic.paper)!.short.toUpperCase()}` : ''
+  if (topic && sub)
+    return (
+      <NightPage title={sub.title} eyebrow={topic.title.toUpperCase()} back={`/app/cards/${topic.id}`} backLabel="Back to the topic">
+        <Session key={`${topic.id}/${sub.id}`} topics={[topic.id]} sub={sub.id} single newLimit={50} />
+      </NightPage>
+    )
+  if (topic && subs.length && sid !== 'all')
+    return (
+      <NightPage title={topic.title} eyebrow={eyebrow} back="/app/cards" backLabel="Back to all topics">
+        <TopicDeck topic={topic.id} />
+      </NightPage>
+    )
   if (topic)
     return (
-      <NightPage title={topic.title} eyebrow={`FLASHCARDS · ${PAPERS.find((p) => p.id === topic.paper)!.short.toUpperCase()}`} back="/app/cards" backLabel="Back to all topics">
+      <NightPage title={topic.title} eyebrow={eyebrow} back={subs.length ? `/app/cards/${topic.id}` : '/app/cards'} backLabel="Back">
         <Session key={topic.id} topics={[topic.id]} single newLimit={20} />
       </NightPage>
     )
@@ -80,10 +95,10 @@ function OracleHome() {
   )
 }
 
-function Session({ topics, single, newLimit }: { topics: string[]; single: boolean; newLimit: number }) {
+function Session({ topics, single, newLimit, sub }: { topics: string[]; single: boolean; newLimit: number; sub?: string }) {
   const navigate = useNavigate()
   // a single topic introduces more new cards at once: the student chose to practise it now
-  const initial = useMemo(() => buildSession(topics, newLimit), [topics, newLimit])
+  const initial = useMemo(() => buildSession(topics, newLimit, sub), [topics, newLimit, sub])
   const [queue, setQueue] = useState<Card[]>(initial)
   const [shown, setShown] = useState(false)
   const [done, setDone] = useState({ knew: 0, missed: 0 })
@@ -176,7 +191,11 @@ function Session({ topics, single, newLimit }: { topics: string[]; single: boole
       >
         <span className="flex flex-wrap items-center gap-x-2" style={{ fontFamily: F.inscr, fontSize: 10, fontWeight: 600, letterSpacing: '.22em', color: C.gilt }}>
           {KIND_LABEL[card.kind].toUpperCase()}
-          {!single && <span style={{ color: C.muted, letterSpacing: '.12em' }}>· {t.title.toUpperCase()}</span>}
+          {(() => {
+            const part = card.sub ? subtopicsFor(card.topic).find((x) => x.id === card.sub)?.title : undefined
+            const label = single ? part : part ? `${t.title} · ${part}` : t.title
+            return label ? <span style={{ color: C.muted, letterSpacing: '.12em' }}>· {label.toUpperCase()}</span> : null
+          })()}
         </span>
         <span style={{ fontFamily: F.display, fontSize: 'clamp(21px, 5.4vw, 26px)', lineHeight: 1.25, color: C.ivory }}>{card.front}</span>
         {shown ? (
@@ -219,5 +238,49 @@ function TopicSummary({ topic }: { topic: string }) {
     <p className="m-0" style={{ color: C.muted, fontSize: 14.5 }}>
       This topic: {s.known} of {s.total} known, {s.learning} still learning.
     </p>
+  )
+}
+
+/** A topic’s subtopics, each with its own deck and progress. */
+function TopicDeck({ topic }: { topic: string }) {
+  const states = useMemo(loadCardStates, [])
+  const subs = subtopicsFor(topic)
+  const all = cardsFor(topic)
+  const total = statsFor(all, states)
+  const due = dueCards([topic], states).length
+  return (
+    <>
+      <div className="flex flex-col gap-1">
+        <p className="m-0" style={{ color: C.body, fontSize: 15 }}>
+          {all.length} cards in {subs.length} parts · {total.known} known
+        </p>
+      </div>
+      <Link to={`/app/cards/${topic}/all`} className="btn-gilt night-btn rounded px-5 py-3 text-center no-underline" style={{ background: C.gilt, color: C.night, fontWeight: 600 }}>
+        {due ? `Study the whole topic (${due} due)` : 'Study the whole topic'}
+      </Link>
+      <h2 className="m-0 mt-2" style={{ fontFamily: F.inscr, fontSize: 10.5, fontWeight: 600, letterSpacing: '.22em', color: C.gilt }}>
+        OR ONE PART AT A TIME
+      </h2>
+      {subs.map((s, i) => {
+        const cards = all.filter((c) => c.sub === s.id)
+        const st = statsFor(cards, states)
+        return (
+          <Link key={s.id} to={`/app/cards/${topic}/${s.id}`} className="night-btn flex flex-col gap-1.5 rounded border px-3 py-3 no-underline" style={{ borderColor: C.line, background: 'rgba(17,20,26,.75)', color: C.ivory }}>
+            <span className="flex items-baseline justify-between gap-2">
+              <span style={{ fontSize: 15.5 }}>
+                <span style={{ color: C.gilt, fontFamily: F.display }}>{i + 1}.</span> {s.title}
+              </span>
+              <span style={{ color: C.muted, fontSize: 12.5, whiteSpace: 'nowrap' }}>
+                {st.known}/{st.total}
+              </span>
+            </span>
+            <span className="flex h-1 overflow-hidden rounded-full" style={{ background: 'rgba(194,161,94,.14)' }} aria-hidden>
+              <span style={{ width: `${(st.known / st.total) * 100}%`, background: C.gilt }} />
+              <span style={{ width: `${(st.learning / st.total) * 100}%`, background: 'rgba(194,161,94,.4)' }} />
+            </span>
+          </Link>
+        )
+      })}
+    </>
   )
 }

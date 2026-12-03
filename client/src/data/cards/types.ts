@@ -7,6 +7,8 @@ export interface Card {
   kind: CardKind
   front: string
   back: string
+  /** the subtopic this card belongs to, for topics with subtopic decks */
+  sub?: string
 }
 
 export const KIND_LABEL: Record<CardKind, string> = {
