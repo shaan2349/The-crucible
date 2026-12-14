@@ -79,7 +79,7 @@ export function Hall() {
       `}</style>
 
       <header className="flex flex-wrap items-center gap-3 border-b px-4 py-2" style={{ borderColor: C.line, paddingTop: 'max(8px, env(safe-area-inset-top))' }}>
-        <button type="button" onClick={() => navigate('/app')} className="hall-btn flex h-11 w-11 items-center justify-center rounded-full" aria-label="Back to the sanctuary">
+        <button type="button" onClick={() => navigate('/app')} className="hall-btn flex h-11 w-11 items-center justify-center rounded-full" aria-label="Back to the hill">
           <ArrowLeft className="h-5 w-5" />
         </button>
         <div className="flex flex-col">

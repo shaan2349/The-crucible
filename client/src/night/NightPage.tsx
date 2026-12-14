@@ -6,7 +6,7 @@ import { NIGHT as C, NIGHT_FONT as F } from './theme'
 import { NightSky } from './NightSky'
 
 /** A plain full-screen page in the night world: sky behind, a header with a way back, content in a column. */
-export function NightPage({ title, eyebrow, back = '/app', backLabel = 'Back to the sanctuary', children }: { title: string; eyebrow: string; back?: string; backLabel?: string; children: ReactNode }) {
+export function NightPage({ title, eyebrow, back = '/app', backLabel = 'Back to the hill', children }: { title: string; eyebrow: string; back?: string; backLabel?: string; children: ReactNode }) {
   const navigate = useNavigate()
   return createPortal(
     <div className="fixed inset-0 z-[60] flex flex-col" style={{ background: C.night, color: C.ivory, fontFamily: F.ui }}>

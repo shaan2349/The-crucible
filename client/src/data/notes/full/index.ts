@@ -11,6 +11,7 @@ import { ETHICS13 } from './ethics13'
 import { CHRISTIANITY13 } from './christianity13'
 
 import { DEEPER } from './deeper'
+import { SPEC_SECTIONS } from './specExtras'
 
 const BASE: Record<string, Notes> = {
   ...PHILOSOPHY12A,
@@ -27,5 +28,5 @@ const BASE: Record<string, Notes> = {
 
 /** Full-depth notes, which replace the shorter notes: the main sections, then any deeper ones. */
 export const FULL_NOTES: Record<string, Notes> = Object.fromEntries(
-  Object.entries(BASE).map(([id, n]) => [id, DEEPER[id] ? { ...n, sections: [...n.sections, ...DEEPER[id]] } : n]),
+  Object.entries(BASE).map(([id, n]) => [id, { ...n, sections: [...n.sections, ...(DEEPER[id] ?? []), ...(SPEC_SECTIONS[id] ?? [])] }]),
 )

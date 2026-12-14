@@ -26,7 +26,7 @@ export const CHRISTIANITY13: Record<string, Notes> = {
         ],
         evaluate: [
           'Strength: keeps both Christ’s uniqueness and God’s universal love.',
-          'Weakness: calling people “anonymous Christians” can seem patronising; Hans Küng compared it to calling Christians “anonymous Buddhists”. It may also reduce the motive for mission.',
+          'Weakness: calling people “anonymous Christians” can seem patronising; the Japanese philosopher Keiji Nishitani is said to have replied that he would regard Rahner as an “anonymous Zen Buddhist”. It may also reduce the motive for mission.',
         ],
       },
       {

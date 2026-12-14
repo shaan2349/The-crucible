@@ -26,7 +26,7 @@ export const CHRISTIANITY13_SUBDECKS: Record<string, Subtopic[]> = {
         ['argument', 'Rahner on grace', 'God’s grace is at work everywhere, including in other religions.'],
         ['term', 'Anonymous Christian', 'Rahner: someone who sincerely responds to God’s grace and is saved by Christ without explicit faith in him.'],
         ['text', 'Lumen Gentium 16', 'Vatican II: those who sincerely seek God without knowing the gospel, through no fault of their own, may be saved.'],
-        ['who', 'Who compared “anonymous Christian” to calling Christians “anonymous Buddhists”?', 'Hans Küng.'],
+        ['who', 'Who is said to have answered Rahner by calling him an “anonymous Zen Buddhist”?', 'Keiji Nishitani, a Japanese philosopher; the reply shows how the label can seem patronising to people of other faiths.'],
         ['argument', 'A strength of inclusivism', 'It keeps both Christ’s uniqueness and God’s universal love.'],
         ['argument', 'A weakness of inclusivism', 'It can seem patronising, and may weaken the motive for mission.'],
       ],

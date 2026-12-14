@@ -17,7 +17,7 @@ export function AppShell() {
         <div className="reading-container flex items-center justify-between gap-2 px-6 py-3">
           {/* The places of the app live on the sanctuary's hill, so the way
               between them is back to the sanctuary rather than a tab bar. */}
-          <Link to="/app" className="flex items-center gap-2" aria-label="Back to the sanctuary">
+          <Link to="/app" className="flex items-center gap-2" aria-label="Back to the hill">
             <ChevronLeft className="h-4 w-4 text-parchment-500" />
             <span
               className="flex h-7 w-7 items-center justify-center rounded-md"

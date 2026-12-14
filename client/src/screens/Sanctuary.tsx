@@ -254,7 +254,7 @@ export function Sanctuary() {
           viewBox={view}
           preserveAspectRatio="xMidYMid slice"
           role="group"
-          aria-label="The sanctuary. Choose a place to enter."
+          aria-label="The hill. Choose a place to enter."
         >
           <defs>
             <linearGradient id="sSky" x1="0" y1="0" x2="0" y2="1">

@@ -56,7 +56,7 @@ export function Course() {
     <div className="fixed inset-0 z-[60] flex flex-col" style={{ background: C.night, color: C.ivory, fontFamily: F.ui }}>
       <NightSky />
       <header className="relative z-[1] flex items-center gap-3 border-b px-4 py-2" style={{ borderColor: C.line, background: 'rgba(11,13,17,.7)', paddingTop: 'max(8px, env(safe-area-inset-top))' }}>
-        <button type="button" onClick={() => navigate(topic ? '/app/course' : '/app')} className="night-btn flex h-11 w-11 items-center justify-center rounded-full" aria-label={topic ? 'Back to your course' : 'Back to the sanctuary'}>
+        <button type="button" onClick={() => navigate(topic ? '/app/course' : '/app')} className="night-btn flex h-11 w-11 items-center justify-center rounded-full" aria-label={topic ? 'Back to the Library' : 'Back to the hill'}>
           <ArrowLeft className="h-5 w-5" />
         </button>
         <div className="flex min-w-0 flex-col">

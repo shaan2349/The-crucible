@@ -212,7 +212,7 @@ export function Debate() {
     <div className="fixed inset-0 z-[60] overflow-y-auto" style={{ background: C.night, color: C.ivory, fontFamily: F.ui }}>
       <NightSky />
       <header className="relative z-[2] flex items-center gap-3 px-4 py-3 sm:px-6" style={{ borderBottom: `1px solid ${C.line}` }}>
-        <button type="button" onClick={() => navigate('/app')} aria-label="Back to the sanctuary" className="night-btn flex h-11 w-11 items-center justify-center rounded-full" style={{ color: C.ivory }}>
+        <button type="button" onClick={() => navigate('/app')} aria-label="Back to the hill" className="night-btn flex h-11 w-11 items-center justify-center rounded-full" style={{ color: C.ivory }}>
           <ArrowLeft className="h-5 w-5" />
         </button>
         <div>
