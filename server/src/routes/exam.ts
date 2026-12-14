@@ -15,6 +15,20 @@ export const examRouter = Router()
 const AO1_BANDS: [number, number][] = [[0, 0], [1, 2], [3, 4], [5, 7], [8, 10], [11, 13], [14, 16]]
 const AO2_BANDS: [number, number][] = [[0, 0], [1, 4], [5, 8], [9, 12], [13, 16], [17, 20], [21, 24]]
 
+interface FlatMarking {
+  verdict: string
+  ao1_level: number
+  ao1_mark: number
+  ao1_comment: string
+  ao2_level: number
+  ao2_mark: number
+  ao2_comment: string
+  strengths: string[]
+  improvements: string[]
+  missing: string[]
+  nextStep: string
+}
+
 interface Marking {
   ao1: { level: number; mark: number; comment: string }
   ao2: { level: number; mark: number; comment: string }
@@ -93,8 +107,18 @@ examRouter.post('/mark', async (req, res) => {
 
   const reply = replyChannel<Marking>(req, res)
   try {
-    const result = await structured<Marking>({
-      onPartial: reply.onPartial,
+    // a flat reply is more reliable than nested objects; it is reshaped for the app
+    const shape = (r: Partial<FlatMarking>): Partial<Marking> => ({
+      verdict: r.verdict,
+      ao1: r.ao1_level !== undefined || r.ao1_mark !== undefined ? { level: r.ao1_level as number, mark: r.ao1_mark as number, comment: r.ao1_comment ?? '' } : undefined,
+      ao2: r.ao2_level !== undefined || r.ao2_mark !== undefined ? { level: r.ao2_level as number, mark: r.ao2_mark as number, comment: r.ao2_comment ?? '' } : undefined,
+      strengths: r.strengths,
+      improvements: r.improvements,
+      missing: r.missing,
+      nextStep: r.nextStep,
+    })
+    const flat = await structured<FlatMarking>({
+      onPartial: reply.onPartial ? (p) => reply.onPartial!(shape(p)) : undefined,
       system:
         MARKER +
         (mode === 'plan'
@@ -115,34 +139,23 @@ ${answer}
         type: 'object',
         properties: {
           verdict: { type: 'string', description: 'One short sentence summing up the response.' },
-          ao1: {
-            type: 'object',
-            properties: {
-              level: { type: 'integer', minimum: 0, maximum: 6 },
-              mark: { type: 'integer', minimum: 0, maximum: 16 },
-              comment: { type: 'string', description: 'Two sentences on the knowledge and understanding shown.' },
-            },
-            required: ['level', 'mark', 'comment'],
-          },
-          ao2: {
-            type: 'object',
-            properties: {
-              level: { type: 'integer', minimum: 0, maximum: 6 },
-              mark: { type: 'integer', minimum: 0, maximum: 24 },
-              comment: { type: 'string', description: 'Two sentences on the analysis, evaluation and argument.' },
-            },
-            required: ['level', 'mark', 'comment'],
-          },
+          ao1_level: { type: 'integer', minimum: 0, maximum: 6, description: 'AO1 level, 0 to 6.' },
+          ao1_mark: { type: 'integer', minimum: 0, maximum: 16, description: 'AO1 mark out of 16, within the level’s band.' },
+          ao1_comment: { type: 'string', description: 'Two sentences on the knowledge and understanding shown.' },
+          ao2_level: { type: 'integer', minimum: 0, maximum: 6, description: 'AO2 level, 0 to 6.' },
+          ao2_mark: { type: 'integer', minimum: 0, maximum: 24, description: 'AO2 mark out of 24, within the level’s band.' },
+          ao2_comment: { type: 'string', description: 'Two sentences on the analysis, evaluation and argument.' },
           strengths: { type: 'array', items: { type: 'string' }, minItems: 1, maxItems: 3 },
           improvements: { type: 'array', items: { type: 'string' }, minItems: 2, maxItems: 4 },
           missing: { type: 'array', items: { type: 'string' }, maxItems: 4 },
           nextStep: { type: 'string' },
         },
         // only the marks are essential; feedback lists may be short or absent
-        required: ['ao1', 'ao2'],
+        required: ['ao1_level', 'ao1_mark', 'ao2_level', 'ao2_mark'],
       },
       maxTokens: 1800,
     })
+    const result = shape(flat) as Marking
     const ao1 = fit(result.ao1, AO1_BANDS)
     const ao2 = fit(result.ao2, AO2_BANDS)
     reply.done({
