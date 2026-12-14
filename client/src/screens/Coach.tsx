@@ -100,6 +100,9 @@ function Hub() {
         {q2 && <Drill n={5} to={`/app/academy/${q2.id}`} title="Write the full essay" time="40 min" what="Timed, marked to OCR’s levels for AO1 and AO2." />}
         <Drill n={6} to={`/app/defend/${tid}`} title="Defend your judgement" time="10 min" what="Three thinkers object to your judgement; answer each in writing, as in an evaluation paragraph." />
         <Drill n={7} to="/app/mock" title="Sit a mock paper" time="2 hours" what="Four unseen questions, answer three, under exam conditions. Marked out of 120." />
+        <Link to="/app/academy" className="night-btn self-center rounded-full border px-4 py-2 no-underline" style={{ borderColor: C.line, color: C.body, fontSize: 14 }}>
+          Browse every 40-mark question →
+        </Link>
       </div>
 
       <section className="panel-stone flex flex-col gap-2.5 rounded border p-4" style={{ background: 'rgba(17,20,26,.86)', borderColor: C.line }}>

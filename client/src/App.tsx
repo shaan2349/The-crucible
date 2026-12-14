@@ -5,12 +5,10 @@ import { LampLoading } from './night/LampLoading'
 import { Landing } from './screens/Landing'
 import { AppShell } from './components/AppShell'
 const Debate = lazy(() => import('./screens/Debate').then((m) => ({ default: m.Debate })))
-const Council = lazy(() => import('./screens/Council').then((m) => ({ default: m.Council })))
 const Profile = lazy(() => import('./screens/Profile').then((m) => ({ default: m.Profile })))
 const Settings = lazy(() => import('./screens/Settings').then((m) => ({ default: m.Settings })))
 import { Sanctuary } from './screens/Sanctuary'
 const Symposium = lazy(() => import('./screens/Symposium').then((m) => ({ default: m.Symposium })))
-const Landscape = lazy(() => import('./screens/Landscape').then((m) => ({ default: m.Landscape })))
 const Hall = lazy(() => import('./screens/Hall').then((m) => ({ default: m.Hall })))
 const Course = lazy(() => import('./screens/Course').then((m) => ({ default: m.Course })))
 const Academy = lazy(() => import('./screens/Academy').then((m) => ({ default: m.Academy })))
@@ -19,14 +17,13 @@ const Coach = lazy(() => import('./screens/Coach').then((m) => ({ default: m.Coa
 const Mock = lazy(() => import('./screens/Mock').then((m) => ({ default: m.Mock })))
 const Defend = lazy(() => import('./screens/Defend').then((m) => ({ default: m.Defend })))
 const Review = lazy(() => import('./screens/Review').then((m) => ({ default: m.Review })))
-const Journey = lazy(() => import('./screens/Journey').then((m) => ({ default: m.Journey })))
 import { DuotoneDefs } from './components/DuotoneDefs'
 import { DebateProvider } from './context/DebateContext'
 import { ReflectProvider } from './context/ReflectContext'
 import { PreferencesProvider } from './context/PreferencesContext'
 
 /** Places drawn in 3D lift the veil themselves once drawn; every other page lifts it straight away. */
-const SELF_LIFTING = ['/app', '/app/symposium', '/app/hall', '/app/landscape']
+const SELF_LIFTING = ['/app', '/app/symposium', '/app/hall']
 function VeilOnRouteChange() {
   const { pathname } = useLocation()
   useEffect(() => {
@@ -66,7 +63,7 @@ function App() {
                 {/* Reflect became the Symposium; old links still land there. */}
                 <Route path="reflect" element={<Navigate to="/app/symposium" replace />} />
                 <Route path="debate" element={<Debate />} />
-                <Route path="council" element={<Council />} />
+                <Route path="council" element={<Navigate to="/app" replace />} />
                 <Route path="hall" element={<Hall />} />
                 {/* The Library became the Hall of Minds. */}
                 <Route path="archive" element={<Navigate to="/app/hall" replace />} />
@@ -76,19 +73,19 @@ function App() {
                 <Route path="academy" element={<Academy />} />
                 <Route path="academy/quiz/:topic" element={<Academy />} />
                 <Route path="academy/:qid" element={<Academy />} />
-                <Route path="journey" element={<Journey />} />
-                <Route path="journey/:id" element={<Journey />} />
+                <Route path="journey" element={<Navigate to="/app/hall" replace />} />
+                <Route path="journey/:id" element={<Navigate to="/app/hall" replace />} />
                 <Route path="experiments/:id" element={<Navigate to="/app" replace />} />
                 {/* The Oracle became the Thought Experiments. */}
                 <Route path="oracle" element={<Navigate to="/app/cards" replace />} />
                 {/* Training became the Oracle. */}
                 <Route path="train" element={<Navigate to="/app/cards" replace />} />
-                <Route path="landscape" element={<Landscape />} />
+                <Route path="landscape" element={<Navigate to="/app/profile" replace />} />
                 {/* My Thinking became Your Landscape. */}
-                <Route path="mythinking" element={<Navigate to="/app/landscape" replace />} />
+                <Route path="mythinking" element={<Navigate to="/app/profile" replace />} />
                 {/* Old bookmarks/back-forward history to the pre-restructure
                     Journal route still land somewhere real. */}
-                <Route path="journal" element={<Navigate to="/app/landscape" replace />} />
+                <Route path="journal" element={<Navigate to="/app/profile" replace />} />
                 <Route path="profile" element={<Profile />} />
                 <Route path="settings" element={<Settings />} />
               </Route>

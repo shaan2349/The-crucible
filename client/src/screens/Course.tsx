@@ -13,14 +13,13 @@ import { COURSE_CLAIMS } from '../data/courseClaims'
 import { questionsFor } from '../data/examQuestions'
 import { paragraphTaskFor } from '../data/drills'
 import { PHILOSOPHER_TAGS, philosopherById } from '../data/philosophers'
-import { loadAttempts, loadDebates, loadNotesRead, loadQuizScores, markNotesRead } from '../lib/storage'
+import { loadAttempts, loadCoachLog, loadDefences, loadNotesRead, loadQuizScores, markNotesRead } from '../lib/storage'
 import { topicStats, type DeckStats } from '../lib/review'
 
 /**
- * Your Course: the OCR A Level Religious Studies course, topic by topic.
- * Each topic page gathers everything for that topic in one place: revision
- * notes, its thinkers, a quiz, its thought experiments, a position to defend
- * in the Temple, and 40-mark questions to write in the Academy.
+ * The Library: the OCR A Level Religious Studies course, topic by topic.
+ * Each topic page has three tabs: full notes (with the A* layer and the
+ * thinkers), its flashcards, and practice (drills, essays, debate).
  */
 
 interface Progress {
@@ -28,7 +27,8 @@ interface Progress {
   quiz: { best: number; of: number } | null
   cards: DeckStats
   essay: number | null
-  debate: boolean
+  /** a coached paragraph or a defended judgement on this topic */
+  argued: boolean
 }
 
 function progressFor(t: Topic): Progress {
@@ -36,16 +36,15 @@ function progressFor(t: Topic): Progress {
   const quiz = loadQuizScores()[t.id] ?? null
   const qids = new Set(questionsFor(t.id).map((q) => q.id))
   const essays = loadAttempts().filter((a) => qids.has(a.questionId) && a.mode === 'essay')
-  const claims = COURSE_CLAIMS[t.id] ?? []
-  const debate = loadDebates().some((d) => claims.includes(d.claim.trim()))
-  return { notes: read.includes(t.id), quiz, cards: topicStats(t.id), essay: essays.length ? Math.max(...essays.map((a) => a.marking.total)) : null, debate }
+  const argued = loadCoachLog().some((e) => e.drill === 'paragraph' && e.topic === t.id) || loadDefences().some((d) => d.topic === t.id)
+  return { notes: read.includes(t.id), quiz, cards: topicStats(t.id), essay: essays.length ? Math.max(...essays.map((a) => a.marking.total)) : null, argued }
 }
 
 /** A topic's cards count as learnt once seven in ten are known. */
 const cardsLearnt = (p: Progress) => p.cards.total > 0 && p.cards.known >= Math.ceil(p.cards.total * 0.7)
 
-/** How much of a topic is done, out of four steps. */
-const stepsDone = (p: Progress) => [p.notes, cardsLearnt(p), p.essay !== null, p.debate].filter(Boolean).length
+/** How much of a topic is done, out of four steps: read, learn, argue, write. */
+const stepsDone = (p: Progress) => [p.notes, cardsLearnt(p), p.argued, p.essay !== null].filter(Boolean).length
 
 export function Course() {
   useAmbience('hall')
@@ -78,17 +77,17 @@ export function Course() {
 /* -------------------------------- the whole course -------------------------------- */
 
 function Overview() {
-  const [year, setYear] = useState<12 | 13>(12)
   const progress = useMemo(() => new Map(TOPICS.map((t) => [t.id, progressFor(t)])), [])
-  // the next thing to do: the first Year 12 topic not yet finished
-  const next = TOPICS.find((t) => t.year === 12 && NOTES[t.id] && stepsDone(progress.get(t.id)!) < 4)
+  // carry on with the first topic started but not finished, else the first not finished
+  const started = TOPICS.filter((t) => stepsDone(progress.get(t.id)!) > 0 || progress.get(t.id)!.cards.known + progress.get(t.id)!.cards.learning > 0)
+  const next = started.find((t) => stepsDone(progress.get(t.id)!) < 4) ?? TOPICS.find((t) => stepsDone(progress.get(t.id)!) < 4)
 
   return (
     <div className="night-enter mx-auto flex w-full max-w-[860px] flex-col gap-5 px-5 pb-16 pt-6">
       {next && (
         <Link to={`/app/course/${next.id}`} className="panel-stone night-btn flex items-center gap-4 rounded p-5 no-underline" style={{ border: `1px solid ${C.lineStrong}`, color: C.ivory }}>
           <span className="flex flex-1 flex-col gap-1">
-            <span style={{ fontFamily: F.inscr, fontSize: 10.5, fontWeight: 600, letterSpacing: '.26em', color: C.gold }}>CARRY ON WHERE YOU LEFT OFF</span>
+            <span style={{ fontFamily: F.inscr, fontSize: 10.5, fontWeight: 600, letterSpacing: '.26em', color: C.gold }}>{started.length ? 'CARRY ON WHERE YOU LEFT OFF' : 'START HERE'}</span>
             <span style={{ fontFamily: F.display, fontSize: 24, lineHeight: 1.15 }}>{next.title}</span>
             <span style={{ fontSize: 14, color: C.muted }}>{nextStepFor(progress.get(next.id)!)}</span>
           </span>
@@ -96,25 +95,12 @@ function Overview() {
         </Link>
       )}
 
-      <div className="flex gap-2" role="radiogroup" aria-label="Year">
-        {([12, 13] as const).map((y) => (
-          <button
-            key={y}
-            type="button"
-            role="radio"
-            aria-checked={year === y}
-            onClick={() => setYear(y)}
-            className={`${year === y ? 'btn-gilt ' : 'btn-bronze '}night-btn min-h-[40px] rounded-full border px-4 text-sm`}
-            style={year === y ? { background: C.gilt, borderColor: C.gilt, color: C.night, fontWeight: 600 } : { borderColor: C.line, color: C.body }}
-          >
-            Year {y}
-          </button>
-        ))}
-      </div>
+      <p className="m-0" style={{ fontSize: 14, color: C.muted, lineHeight: 1.5 }}>
+        Every topic on the specification, in course order. Each has four steps: read the notes, learn the cards, argue it in a drill, then write a marked essay.
+      </p>
 
       {PAPERS.map((paper) => {
-        const topics = TOPICS.filter((t) => t.paper === paper.id && t.year === year)
-        if (!topics.length) return null
+        const topics = TOPICS.filter((t) => t.paper === paper.id)
         return (
           <section key={paper.id} className="flex flex-col gap-2.5" aria-labelledby={`p-${paper.id}`}>
             <div className="flex items-baseline justify-between px-1">
@@ -133,9 +119,6 @@ function Overview() {
           </section>
         )
       })}
-      <Link to="/app/journey" className="night-btn self-center rounded-full border px-4 py-2 no-underline" style={{ borderColor: C.line, color: C.body, fontSize: 14 }}>
-        Or meet the thinkers one by one on the Journey →
-      </Link>
     </div>
   )
 }
@@ -143,15 +126,19 @@ function Overview() {
 function nextStepFor(p: Progress) {
   if (!p.notes) return 'Next: read the revision notes'
   if (!cardsLearnt(p)) return 'Next: learn the flashcards'
-  if (!p.debate) return 'Next: defend a position in the Temple'
-  return 'Next: write a 40-mark essay'
+  if (!p.argued) return 'Next: write a coached paragraph or defend a judgement'
+  if (p.essay === null) return 'Next: write a 40-mark essay'
+  return 'Complete: keep the cards fresh'
 }
 
 function TopicCard({ topic, p }: { topic: Topic; p: Progress; paper: PaperId }) {
   const done = stepsDone(p)
   return (
     <Link to={`/app/course/${topic.id}`} className="panel-stone night-btn flex h-full flex-col gap-2 rounded p-4 no-underline" style={{ border: `1px solid ${done === 4 ? C.gilt : C.line}`, color: C.ivory }}>
-      <span style={{ fontFamily: F.display, fontSize: 19, lineHeight: 1.2 }}>{topic.title}</span>
+      <span className="flex items-baseline justify-between gap-2">
+        <span style={{ fontFamily: F.display, fontSize: 19, lineHeight: 1.2 }}>{topic.title}</span>
+        <span style={{ fontFamily: F.inscr, fontSize: 9.5, fontWeight: 600, letterSpacing: '.14em', color: C.muted, whiteSpace: 'nowrap' }}>YEAR {topic.year}</span>
+      </span>
       <span style={{ fontFamily: F.read, fontSize: 14, lineHeight: 1.45, color: C.muted }}>{topic.summary}</span>
       <span className="mt-auto flex items-center gap-2 pt-1">
         <span className="flex gap-1" aria-hidden="true">
@@ -307,8 +294,8 @@ function Steps({ p }: { p: Progress }) {
   const items: [string, boolean][] = [
     ['Notes read', p.notes],
     [`Cards: ${p.cards.known}/${p.cards.total} known`, cardsLearnt(p)],
-    ['Debated', p.debate],
-    [p.essay !== null ? `Essay: ${p.essay}/40` : 'Essay written', p.essay !== null],
+    ['Argued it', p.argued],
+    [p.essay !== null ? `Best essay: ${p.essay}/40` : 'Essay marked', p.essay !== null],
   ]
   return (
     <div className="flex flex-wrap gap-2" aria-label="Your progress on this topic">
@@ -353,8 +340,27 @@ export function NotesView({ notes }: { notes: Notes }) {
       <p className="m-0 rounded p-4" style={{ background: 'rgba(194,161,94,.08)', border: `1px solid ${C.line}`, fontFamily: F.read, fontSize: 16.5, lineHeight: 1.6, color: C.ivory }}>
         {notes.overview}
       </p>
-      {notes.sections.map((s) => (
-        <div key={s.heading} className="panel-stone flex flex-col gap-2 rounded p-4" style={{ border: `1px solid ${C.line}` }}>
+      {notes.sections.length > 3 && (
+        <nav aria-label="Contents" className="flex flex-col gap-1.5 rounded p-4" style={{ border: `1px solid ${C.line}` }}>
+          {label('CONTENTS')}
+          <ol className="m-0 flex flex-col gap-1 pl-5" style={{ fontSize: 15, lineHeight: 1.45 }}>
+            {notes.sections.map((s, i) => (
+              <li key={s.heading}>
+                <button
+                  type="button"
+                  onClick={() => document.getElementById(`sec-${i}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+                  className="night-btn text-left underline decoration-transparent hover:decoration-current"
+                  style={{ color: C.body, background: 'none' }}
+                >
+                  {s.heading}
+                </button>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )}
+      {notes.sections.map((s, i) => (
+        <div key={s.heading} id={`sec-${i}`} className="panel-stone flex scroll-mt-4 flex-col gap-2 rounded p-4" style={{ border: `1px solid ${C.line}` }}>
           <h3 className="m-0" style={{ fontFamily: F.display, fontWeight: 400, fontSize: 19 }}>
             {s.heading}
           </h3>

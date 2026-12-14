@@ -316,7 +316,7 @@ export function TempleDebate({
     const toSave: DebateState = reflection.trim() ? { ...debate, userReflection: reflection.trim() } : debate
     saveDebates([...history, toSave])
     onExit()
-    navigate('/app/landscape')
+    navigate('/app/profile')
   }
 
   function toggleMic() {

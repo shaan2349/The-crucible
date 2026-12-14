@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { NIGHT as C } from './theme'
-import { chooseFocus } from '../screens/Today'
+import { chooseFocus } from '../lib/focus'
 import { dueCards, startedTopicIds } from '../lib/review'
 import { loadCardStates } from '../lib/storage'
 

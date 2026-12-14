@@ -300,7 +300,7 @@ export function Symposium() {
     saveReflectSessions([...history, toSave])
     setSession(null)
     setTakeaway('')
-    navigate('/app/landscape')
+    navigate('/app/profile')
   }
 
   function leaveForNew() {

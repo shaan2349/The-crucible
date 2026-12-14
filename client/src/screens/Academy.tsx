@@ -39,18 +39,18 @@ export function Academy() {
       <header className="relative z-[1] flex items-center gap-3 border-b px-4 py-2" style={{ borderColor: C.line, background: 'rgba(11,13,17,.7)', paddingTop: 'max(8px, env(safe-area-inset-top))' }}>
         <button
           type="button"
-          onClick={() => navigate(question || quiz ? '/app/academy' : '/app')}
+          onClick={() => navigate(question || quiz ? '/app/academy' : '/app/coach')}
           className="night-btn flex h-11 w-11 items-center justify-center rounded-full"
-          aria-label={question || quiz ? 'Back to all questions' : 'Back to the sanctuary'}
+          aria-label={question || quiz ? 'Back to the question bank' : 'Back to the Academy'}
         >
           <ArrowLeft className="h-5 w-5" />
         </button>
         <div className="flex flex-col">
           <h1 className="m-0" style={{ fontFamily: F.display, fontWeight: 400, fontSize: 19 }}>
-            The Academy
+            {question || quiz ? 'The Academy' : 'Question bank'}
           </h1>
           <span style={{ fontFamily: F.inscr, fontSize: 10, fontWeight: 600, letterSpacing: '.26em', color: C.gilt }}>
-            {question ? `${paperOf(topicOf(question)).short.toUpperCase()} · YEAR ${topicOf(question).year}` : quiz ? `QUICK QUIZ · ${quiz.title.toUpperCase()}` : 'OCR A LEVEL · 40-MARK ESSAYS'}
+            {question ? `${paperOf(topicOf(question)).short.toUpperCase()} · YEAR ${topicOf(question).year}` : quiz ? `QUICK QUIZ · ${quiz.title.toUpperCase()}` : 'EVERY 40-MARK QUESTION'}
           </span>
         </div>
       </header>
@@ -85,8 +85,7 @@ export function Academy() {
 
 function Library({ attempts }: { attempts: EssayAttempt[] }) {
   const [paper, setPaper] = useState<PaperId>('philosophy')
-  const [year, setYear] = useState<12 | 13>(12)
-  const topics = TOPICS.filter((t) => t.paper === paper && t.year === year)
+  const topics = TOPICS.filter((t) => t.paper === paper)
   const [quizScores] = useState(() => loadQuizScores())
   const best = useMemo(() => {
     const m = new Map<string, number>()
@@ -120,20 +119,13 @@ function Library({ attempts }: { attempts: EssayAttempt[] }) {
             </Pill>
           ))}
         </div>
-        <div className="flex gap-2" role="radiogroup" aria-label="Year">
-          {([12, 13] as const).map((y) => (
-            <Pill key={y} on={year === y} onClick={() => setYear(y)} small>
-              Year {y}
-            </Pill>
-          ))}
-        </div>
       </div>
 
       {topics.map((t) => (
         <section key={t.id} className="flex flex-col gap-2" aria-labelledby={`t-${t.id}`}>
           <div className="flex flex-col gap-0.5 px-1">
             <h2 id={`t-${t.id}`} className="m-0" style={{ fontFamily: F.display, fontWeight: 400, fontSize: 22 }}>
-              {t.title}
+              {t.title} <span style={{ fontFamily: F.inscr, fontSize: 10, fontWeight: 600, letterSpacing: '.14em', color: C.muted, verticalAlign: 'middle' }}>YEAR {t.year}</span>
             </h2>
             <span style={{ fontFamily: F.read, fontSize: 14, color: C.muted }}>{t.summary}</span>
             {QUIZZES[t.id] && (

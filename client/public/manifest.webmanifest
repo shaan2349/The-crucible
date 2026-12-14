@@ -1,8 +1,8 @@
 {
   "name": "The Crucible",
   "short_name": "Crucible",
-  "description": "Test what you believe against history's greatest minds.",
-  "start_url": "/",
+  "description": "Revision for OCR A Level Religious Studies: notes, flashcards, essay practice and mock exams.",
+  "start_url": "/app",
   "display": "standalone",
   "background_color": "#0B0D11",
   "theme_color": "#0B0D11",

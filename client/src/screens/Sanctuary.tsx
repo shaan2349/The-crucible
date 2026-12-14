@@ -1,5 +1,5 @@
 import { LampLoading } from '../night/LampLoading'
-import { HillStatus } from '../night/HillStatus'
+const HillStatus = lazy(() => import('../night/HillStatus').then((m) => ({ default: m.HillStatus })))
 import { WINGS } from '../data/wings'
 import { Suspense, lazy, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
@@ -217,7 +217,7 @@ export function Sanctuary() {
         </button>
         <Link
           to="/app/profile"
-          aria-label="Profile and settings"
+          aria-label="Your progress and settings"
           className="flex h-11 w-11 items-center justify-center rounded-full border"
           style={{ borderColor: 'rgba(194,161,94,.45)', color: C.ivory }}
         >
@@ -225,7 +225,9 @@ export function Sanctuary() {
         </Link>
         </div>
       </header>
-      <HillStatus />
+      <Suspense fallback={null}>
+        <HillStatus />
+      </Suspense>
 
       <div ref={stageRef} className="relative min-h-0 flex-1">
         {three !== 'failed' && (
