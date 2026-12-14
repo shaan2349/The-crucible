@@ -6,6 +6,7 @@ import { PAPERS, TOPICS, type PaperId } from '../data/syllabus'
 import { EXAM_QUESTIONS, type ExamQuestion } from '../data/examQuestions'
 import { philosopherById } from '../data/philosophers'
 import * as api from '../lib/api'
+import { indicativeFor } from '../data/depth'
 import { studyTopicIds } from '../lib/review'
 import { levelForTotal, loadMockInProgress, loadMockResults, saveAttempt, saveMockInProgress, saveMockResult, type MockInProgress, type MockResult } from '../lib/storage'
 
@@ -155,7 +156,7 @@ function Paper({ mock, onChange, onAbandon, onMarked }: { mock: MockInProgress; 
           question: q.text,
           answer: mock.answers[id],
           mode: 'essay',
-          topic: { title: t.title, summary: t.summary, debates: t.debates, thinkers: t.thinkers.map((x) => philosopherById(x)?.name ?? x).concat(t.alsoNamed ?? []), paper: `${paper.code} ${paper.title}`, year: t.year },
+          topic: { title: t.title, summary: t.summary, debates: t.debates, thinkers: t.thinkers.map((x) => philosopherById(x)?.name ?? x).concat(t.alsoNamed ?? []), paper: `${paper.code} ${paper.title}`, year: t.year, indicative: indicativeFor(t.id) },
         })
         marks[id] = m
         saveAttempt({ questionId: id, mode: 'essay', answer: mock.answers[id], seconds: Math.min(elapsed, MINUTES * 60), marking: m, at: Date.now() })

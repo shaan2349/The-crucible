@@ -13,6 +13,7 @@ import { philosopherById } from '../data/philosophers'
 import { loadAttempts, loadDraft, loadQuizScores, saveAttempt, saveDraft, saveQuizScore, type EssayAttempt } from '../lib/storage'
 import { QUIZZES } from '../data/quizzes'
 import * as api from '../lib/api'
+import { indicativeFor } from '../data/depth'
 
 /**
  * The Academy: exam practice for OCR A Level Religious Studies. Pick a
@@ -232,6 +233,7 @@ function Practice({ question, attempts, onMarked, onAnother }: { question: ExamQ
             thinkers: topic.thinkers.map((id) => philosopherById(id)?.name ?? id).concat(topic.alsoNamed ?? []),
             paper: `${paperOf(topic).code} ${paperOf(topic).title}`,
             year: topic.year,
+            indicative: indicativeFor(topic.id),
           },
         },
         (part) => setMarking(part),

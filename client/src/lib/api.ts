@@ -433,7 +433,7 @@ export function markEssay(
     question: string
     answer: string
     mode: 'essay' | 'plan'
-    topic: { title: string; summary: string; debates: string[]; thinkers: string[]; paper: string; year: 12 | 13 }
+    topic: { title: string; summary: string; debates: string[]; thinkers: string[]; paper: string; year: 12 | 13; indicative?: string[] }
   },
   onPartial?: (partial: Partial<Marking>) => void,
 ) {
