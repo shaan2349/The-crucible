@@ -431,7 +431,7 @@ export function Symposium() {
                       className="min-h-[44px] w-full rounded border px-3"
                       style={{ background: C.night, borderColor: C.lineStrong, color: C.ivory, fontFamily: F.read, fontSize: 15 }}
                     >
-                      <option value="">Choose a topic, and its thinkers will take their seats…</option>
+                      <option value="">Choose a topic…</option>
                       {(['philosophy', 'ethics', 'christianity'] as const).map((paper) => (
                         <optgroup key={paper} label={PAPERS.find((x) => x.id === paper)!.title}>
                           {TOPICS.filter((t) => t.paper === paper && t.thinkers.some((id) => philosopherById(id))).map((t) => (
