@@ -95,8 +95,29 @@ function Overview() {
         </Link>
       )}
 
+      <details className="rounded border p-4" style={{ borderColor: C.line, background: 'rgba(17,20,26,.6)' }}>
+        <summary style={{ cursor: 'pointer', fontFamily: F.display, fontSize: 18, color: C.ivory }}>How to revise with the Crucible</summary>
+        <ol className="mb-0 mt-3 flex flex-col gap-2 pl-5" style={{ fontFamily: F.read, fontSize: 15.5, lineHeight: 1.6, color: C.body }}>
+          <li>
+            <b style={{ color: C.ivory }}>Every day, ten minutes in the Oracle.</b> Review the cards that are due. Missed cards come back sooner; known cards wait longer, so you remember for the exam, not just for tomorrow.
+          </li>
+          <li>
+            <b style={{ color: C.ivory }}>For each topic, four steps.</b> Read the notes (with the A* layer), learn its cards part by part, argue it (a coached paragraph or Defend your judgement), then write a full essay and get it marked.
+          </li>
+          <li>
+            <b style={{ color: C.ivory }}>Practise the skill, not just the content.</b> Most marks are for AO2. Short drills in the Academy train the habits examiners reward: answering the exact question, evaluating, meeting objections, reaching a judgement.
+          </li>
+          <li>
+            <b style={{ color: C.ivory }}>Before the exam, sit mock papers.</b> Two hours, three essays, no notes, marked to OCR’s levels. Use the results to choose what to revise next.
+          </li>
+        </ol>
+        <p className="mb-0 mt-3" style={{ fontSize: 13.5, color: C.muted, lineHeight: 1.5 }}>
+          AI marking and coaching are a guide, not a grade: they can be a level out either way, so show your teacher anything that surprises you.
+        </p>
+      </details>
+
       <p className="m-0" style={{ fontSize: 14, color: C.muted, lineHeight: 1.5 }}>
-        Every topic on the specification, in course order. Each has four steps: read the notes, learn the cards, argue it in a drill, then write a marked essay.
+        Every topic on the specification, in course order.
       </p>
 
       {PAPERS.map((paper) => {
