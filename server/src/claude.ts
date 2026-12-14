@@ -103,7 +103,8 @@ export async function structured<T>(opts: {
     max_tokens: Math.max(opts.maxTokens ?? 0, MIN_MAX_TOKENS),
     system: opts.cache ? [{ type: 'text' as const, text: system, cache_control: { type: 'ephemeral' as const } }] : system,
     messages: [{ role: 'user' as const, content: opts.prompt }],
-    tool_choice: { type: 'auto' as const },
+    // one call only: a reply split across parallel calls loses fields
+    tool_choice: { type: 'auto' as const, disable_parallel_tool_use: true },
     output_config: { effort },
     ...(supportsFallbacks(model) ? { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' } : {}),
   }
@@ -153,8 +154,10 @@ export async function structured<T>(opts: {
     }
     const toolUse = response.content.find((block) => block.type === 'tool_use')
     if (toolUse && toolUse.type === 'tool_use' && response.stop_reason !== 'max_tokens') {
-      const input = toolUse.input as Record<string, unknown> | null
-      if (input && typeof input === 'object' && required.every((k) => input[k] !== undefined && input[k] !== null)) {
+      // if the reply was split across several calls of the tool, merge them
+      const parts = response.content.filter((b) => b.type === 'tool_use' && b.name === opts.toolName).map((b) => (b as { input: unknown }).input)
+      const input = Object.assign({}, ...parts.filter((p) => p && typeof p === 'object')) as Record<string, unknown>
+      if (required.every((k) => input[k] !== undefined && input[k] !== null)) {
         return input as T
       }
     }
