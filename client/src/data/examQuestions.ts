@@ -193,6 +193,181 @@ export const EXAM_QUESTIONS: ExamQuestion[] = [
   ),
 ]
 
+/**
+ * Further questions so that every topic has six, written from the
+ * specification's own debates in OCR's question styles. Ids continue each
+ * topic's numbering, so saved essays keep pointing at the right question.
+ */
+const MORE: Record<string, string[]> = {
+  'ancient-influences': [
+    'To what extent was Aristotle’s understanding of the four causes more convincing than Plato’s Forms?',
+    '‘The Prime Mover is a useful way of understanding God.’ Discuss.',
+    'Evaluate the view that Plato’s theory of the Forms is a convincing account of reality.',
+  ],
+  'soul-mind-body': [
+    'To what extent can materialism explain consciousness?',
+    'Critically compare Plato’s and Aristotle’s views of the soul.',
+    '‘Dualism has no good answer to the materialist critique.’ Discuss.',
+  ],
+  'arguments-observation': [
+    '‘Teleological arguments can be defended against the challenge of chance.’ Discuss.',
+    'Critically assess Aquinas’ cosmological argument.',
+    'To what extent do arguments from observation contain logical fallacies that cannot be overcome?',
+  ],
+  'arguments-reason': [
+    'To what extent does the ontological argument justify belief in God?',
+    '‘Kant’s criticisms defeat the ontological argument.’ Discuss.',
+    'Evaluate whether Anselm’s second form of the ontological argument succeeds.',
+  ],
+  'religious-experience': [
+    '‘Personal testimony is enough to support the validity of religious experiences.’ Discuss.',
+    'To what extent does religious experience provide a basis for belief in God?',
+    'Evaluate the view that conversion experiences are better explained psychologically than religiously.',
+  ],
+  'problem-of-evil': [
+    '‘It is not possible to successfully defend monotheism in the face of evil.’ Discuss.',
+    'Critically compare Augustine’s and Hick’s theodicies.',
+    'To what extent does the existence of natural evil challenge belief in God?',
+  ],
+  'nature-of-god': [
+    'To what extent are the attributes of God compatible with each other?',
+    '‘Boethius gives the most useful understanding of the relationship between God and time.’ Discuss.',
+    'Evaluate the view that God’s attributes are limited by logical possibility.',
+    'Assess whether God can justly judge human actions he knows in advance.',
+  ],
+  'religious-language-1': [
+    'Critically compare the via negativa and the via positiva as ways of speaking about God.',
+    '‘Religious language is only comprehensible if understood as symbolic.’ Discuss.',
+    'Evaluate Tillich’s view that religious language is symbolic.',
+    'To what extent does the apophatic way enable effective understanding of theological discussion?',
+  ],
+  'religious-language-2': [
+    'Critically compare the views of Aquinas and Wittgenstein on religious language.',
+    '‘Religious language is meaningful but not cognitive.’ Discuss.',
+    'To what extent did any participant in the falsification symposium present a convincing approach?',
+    'Evaluate the view that Hick’s eschatological verification answers the challenge of logical positivism.',
+  ],
+  'natural-law': [
+    '‘Natural law is too rigid to be useful in modern society.’ Discuss.',
+    'To what extent can a judgement about right and wrong be based on achieving a telos?',
+    'Critically assess Aquinas’ four tiers of law.',
+  ],
+  'situation-ethics': [
+    '‘Agape is the only principle Christians need.’ Discuss.',
+    'Evaluate Fletcher’s four working principles.',
+    'Critically compare situation ethics with natural law as Christian approaches to ethics.',
+  ],
+  'kantian-ethics': [
+    'To what extent is Kantian ethics a helpful method of moral decision-making?',
+    '‘Kant’s categorical imperative gives clear moral guidance.’ Discuss.',
+    'Evaluate the view that Kant’s ethics fails because it ignores consequences.',
+  ],
+  utilitarianism: [
+    '‘Rule utilitarianism is more convincing than act utilitarianism.’ Discuss.',
+    'To what extent can a moral judgement be based on maximising utility?',
+    'Critically assess Bentham’s hedonic calculus.',
+  ],
+  euthanasia: [
+    '‘There is no moral difference between killing and letting die.’ Discuss.',
+    'To what extent is quality of life a better guide than sanctity of life in end-of-life decisions?',
+    'Evaluate the view that voluntary euthanasia should be legal.',
+  ],
+  'business-ethics': [
+    '‘Good ethics is good business.’ Discuss.',
+    'To what extent can human beings flourish in the context of capitalism and consumerism?',
+    'Evaluate the view that whistle-blowing is always morally right.',
+  ],
+  'meta-ethics': [
+    '‘What is meant by the word “good” is the defining question in the study of ethics.’ Discuss.',
+    'To what extent do ethical terms such as good and bad have an objective factual basis?',
+    'Critically compare naturalism and emotivism.',
+    '‘People just know what is right and wrong.’ Discuss.',
+  ],
+  conscience: [
+    'To what extent is conscience linked to reason?',
+    '‘Freud’s account of guilt is more convincing than Aquinas’.’ Discuss.',
+    'Evaluate the view that conscience is the voice of God.',
+    'Assess whether Aquinas or Freud gives the better account of moral decision-making.',
+  ],
+  'sexual-ethics': [
+    'To what extent do religious beliefs still have a role in sexual ethics?',
+    '‘Natural law gives the most helpful approach to sexual ethics.’ Discuss.',
+    'Evaluate the impact of secularism on attitudes to sexual ethics.',
+    'Assess whether utilitarianism provides a better approach to sexual ethics than Kantian ethics.',
+  ],
+  'augustine-human-nature': [
+    '‘There is no such thing as a distinctive human nature.’ Discuss.',
+    'To what extent can only God’s grace overcome sin?',
+    'Critically assess Augustine’s teaching that original sin affects all human societies.',
+  ],
+  'death-afterlife': [
+    '‘Heaven and hell are symbols of our moral life on earth, not places or states after death.’ Discuss.',
+    'To what extent is universalism a convincing Christian belief?',
+    'Evaluate the view that heaven is the transformation of the whole of creation.',
+  ],
+  'knowledge-of-god': [
+    '‘Natural knowledge of God is the same as revealed knowledge.’ Discuss.',
+    'To what extent is belief in God’s existence sufficient to put one’s trust in him?',
+    'Critically assess Calvin’s view of the sense of the divine.',
+  ],
+  'person-of-jesus': [
+    '‘Jesus did not think he was divine.’ Discuss.',
+    'To what extent was Jesus more than a political liberator?',
+    'Evaluate the view that Jesus’ miracles show he was the Son of God.',
+  ],
+  'christian-moral-principles': [
+    '‘Christian ethics should be based on love alone.’ Discuss.',
+    'To what extent are Christian ethics personal rather than communal?',
+    'Critically compare theonomous and heteronomous approaches to Christian ethics.',
+  ],
+  'christian-moral-action': [
+    '‘Christians should practise civil disobedience.’ Discuss.',
+    'To what extent is it possible always to know God’s will?',
+    'Evaluate Bonhoeffer’s teaching on costly grace.',
+  ],
+  'pluralism-theology': [
+    '‘A loving God would not deny any human being salvation.’ Discuss.',
+    'To what extent will all good people be saved?',
+    'Critically compare exclusivism and inclusivism.',
+    'Evaluate Hick’s pluralist theology of religion.',
+  ],
+  'pluralism-society': [
+    '‘Scriptural reasoning relativises religious beliefs.’ Discuss.',
+    'To what extent should Christians have a mission to those of no faith?',
+    'Evaluate Christian responses to living in a multi-faith society.',
+    'Critically compare the Catholic and Church of England responses to other faiths.',
+  ],
+  'gender-society': [
+    '‘Secular views of gender equality have undermined Christian gender roles.’ Discuss.',
+    'To what extent is motherhood liberating rather than restricting?',
+    'Evaluate Christian responses to changing views of the family.',
+    'Assess whether Ephesians 5:22–33 still has authority for Christian families.',
+  ],
+  'gender-theology': [
+    '‘A male saviour cannot save women.’ Discuss.',
+    'To what extent can the Christian God be presented in female terms?',
+    'Evaluate the view that Christianity should be abandoned rather than reformed.',
+    '‘Only women can develop a genuine spirituality.’ Discuss.',
+  ],
+  secularism: [
+    '‘God is an illusion and the result of wish fulfilment.’ Discuss.',
+    'To what extent should Christianity play a part in public life?',
+    'Evaluate the view that secularism is an opportunity for Christianity.',
+    '‘Christianity should be a significant contributor to society’s culture and values.’ Discuss.',
+  ],
+  'liberation-theology': [
+    '‘Christian theology should not engage with atheist secular ideologies.’ Discuss.',
+    'To what extent is it right for Christians to give priority to the poor?',
+    'Critically assess liberation theology’s use of Marx to analyse social sin.',
+    'Evaluate the view that orthopraxis should come before orthodoxy.',
+  ],
+}
+
+for (const [topic, texts] of Object.entries(MORE)) {
+  const start = EXAM_QUESTIONS.filter((x) => x.topic === topic).length
+  texts.forEach((text, i) => EXAM_QUESTIONS.push({ id: `${topic}-${start + i + 1}`, topic, text }))
+}
+
 export function questionsFor(topic: string) {
   return EXAM_QUESTIONS.filter((x) => x.topic === topic)
 }
