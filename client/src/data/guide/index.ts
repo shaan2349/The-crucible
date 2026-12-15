@@ -17,6 +17,18 @@ import { BUSINESS_ETHICS } from './businessEthics'
 import { META_ETHICS } from './metaEthics'
 import { CONSCIENCE } from './conscience'
 import { SEXUAL_ETHICS } from './sexualEthics'
+import { AUGUSTINE_HUMAN_NATURE } from './augustineHumanNature'
+import { DEATH_AFTERLIFE } from './deathAfterlife'
+import { KNOWLEDGE_OF_GOD } from './knowledgeOfGod'
+import { PERSON_OF_JESUS } from './personOfJesus'
+import { CHRISTIAN_MORAL_PRINCIPLES } from './christianMoralPrinciples'
+import { CHRISTIAN_MORAL_ACTION } from './christianMoralAction'
+import { PLURALISM_THEOLOGY } from './pluralismTheology'
+import { PLURALISM_SOCIETY } from './pluralismSociety'
+import { GENDER_SOCIETY } from './genderSociety'
+import { GENDER_THEOLOGY } from './genderTheology'
+import { SECULARISM } from './secularism'
+import { LIBERATION_THEOLOGY } from './liberationTheology'
 
 export type { Guide, Block, GuideSection } from './types'
 
@@ -40,4 +52,16 @@ export const GUIDES: Record<string, Guide> = {
   'meta-ethics': META_ETHICS,
   'conscience': CONSCIENCE,
   'sexual-ethics': SEXUAL_ETHICS,
+  'augustine-human-nature': AUGUSTINE_HUMAN_NATURE,
+  'death-afterlife': DEATH_AFTERLIFE,
+  'knowledge-of-god': KNOWLEDGE_OF_GOD,
+  'person-of-jesus': PERSON_OF_JESUS,
+  'christian-moral-principles': CHRISTIAN_MORAL_PRINCIPLES,
+  'christian-moral-action': CHRISTIAN_MORAL_ACTION,
+  'pluralism-theology': PLURALISM_THEOLOGY,
+  'pluralism-society': PLURALISM_SOCIETY,
+  'gender-society': GENDER_SOCIETY,
+  'gender-theology': GENDER_THEOLOGY,
+  'secularism': SECULARISM,
+  'liberation-theology': LIBERATION_THEOLOGY,
 }

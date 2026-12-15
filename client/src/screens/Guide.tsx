@@ -72,7 +72,7 @@ export function GuidePage({ topic, guide }: { topic: Topic; guide: Guide }) {
           <Quick topic={topic.id} />
 
           <H id="nutshell">In a nutshell</H>
-          <ul className="m-0 flex flex-col gap-2 pl-5">
+          <ul className="m-0 flex list-disc flex-col gap-2 pl-5 marker:text-[#8A8F98]">
             {guide.nutshell.map((n) => (
               <li key={n}>{n}</li>
             ))}
@@ -128,7 +128,7 @@ export function GuidePage({ topic, guide }: { topic: Topic; guide: Guide }) {
               <b style={{ color: C.ivory }}>Thesis: </b>
               {guide.essayPlan.thesis}
             </p>
-            <ol className="m-0 flex flex-col gap-2 pl-5">
+            <ol className="m-0 flex list-decimal flex-col gap-2 pl-5 marker:text-[#8A8F98]">
               {guide.essayPlan.paragraphs.map((p) => (
                 <li key={p}>{p}</li>
               ))}
@@ -202,7 +202,7 @@ function Columns({ left, right }: { left: { title: string; items: string[] }; ri
       ].map((c) => (
         <div key={c.title} className="rounded-lg p-3.5" style={{ background: 'rgba(255,255,255,.04)', borderTop: `2px solid ${c.colour}` }}>
           <div style={{ fontFamily: F.ui, fontSize: 13, fontWeight: 600, color: c.colour, marginBottom: 6 }}>{c.title}</div>
-          <ul className="m-0 flex flex-col gap-1.5 pl-4">
+          <ul className="m-0 flex list-disc flex-col gap-1.5 pl-4 marker:text-[#8A8F98]">
             {c.items.map((x) => (
               <li key={x}>{x}</li>
             ))}
@@ -217,7 +217,7 @@ function BlockView({ b }: { b: Block }) {
   if ('p' in b) return <p className="m-0">{b.p}</p>
   if ('list' in b)
     return (
-      <ul className="m-0 flex flex-col gap-1.5 pl-5">
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5 marker:text-[#8A8F98]">
         {b.list.map((x) => (
           <li key={x}>{x}</li>
         ))}
