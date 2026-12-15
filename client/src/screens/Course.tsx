@@ -5,9 +5,11 @@ import { ArrowLeft, ArrowRight } from '../night/icons'
 import { NIGHT as C, NIGHT_FONT as F } from '../night/theme'
 import { NightSky } from '../night/NightSky'
 import { useAmbience } from '../night/useAmbience'
-import { PAPERS, TOPICS, type PaperId, type Topic } from '../data/syllabus'
+import { PAPERS, TOPICS, type Topic } from '../data/syllabus'
 import { NOTES, type Notes } from '../data/notes'
 import { DEPTH, type Depth } from '../data/depth'
+import { GUIDES } from '../data/guide'
+import { GuidePage } from './Guide'
 import { QUIZZES } from '../data/quizzes'
 import { COURSE_CLAIMS } from '../data/courseClaims'
 import { questionsFor } from '../data/examQuestions'
@@ -43,14 +45,14 @@ function progressFor(t: Topic): Progress {
 /** A topic's cards count as learnt once seven in ten are known. */
 const cardsLearnt = (p: Progress) => p.cards.total > 0 && p.cards.known >= Math.ceil(p.cards.total * 0.7)
 
-/** How much of a topic is done, out of four steps: read, learn, argue, write. */
-const stepsDone = (p: Progress) => [p.notes, cardsLearnt(p), p.argued, p.essay !== null].filter(Boolean).length
-
 export function Course() {
   useAmbience('hall')
   const { topic: tid } = useParams()
   const navigate = useNavigate()
   const topic = tid ? TOPICS.find((t) => t.id === tid) : undefined
+  const [params] = useSearchParams()
+  // a topic rewritten as a revision guide opens straight into it
+  if (topic && GUIDES[topic.id] && !params.get('tab')) return <GuidePage topic={topic} guide={GUIDES[topic.id]} />
 
   return createPortal(
     <div className="fixed inset-0 z-[60] flex flex-col" style={{ background: C.night, color: C.ivory, fontFamily: F.ui }}>
@@ -77,99 +79,31 @@ export function Course() {
 /* -------------------------------- the whole course -------------------------------- */
 
 function Overview() {
-  const progress = useMemo(() => new Map(TOPICS.map((t) => [t.id, progressFor(t)])), [])
-  // carry on with the first topic started but not finished, else the first not finished
-  const started = TOPICS.filter((t) => stepsDone(progress.get(t.id)!) > 0 || progress.get(t.id)!.cards.known + progress.get(t.id)!.cards.learning > 0)
-  const next = started.find((t) => stepsDone(progress.get(t.id)!) < 4) ?? TOPICS.find((t) => stepsDone(progress.get(t.id)!) < 4)
-
+  const read = useMemo(() => new Set(loadNotesRead()), [])
   return (
-    <div className="night-enter mx-auto flex w-full max-w-[860px] flex-col gap-5 px-5 pb-16 pt-6">
-      {next && (
-        <Link to={`/app/course/${next.id}`} className="panel-stone night-btn flex items-center gap-4 rounded p-5 no-underline" style={{ border: `1px solid ${C.lineStrong}`, color: C.ivory }}>
-          <span className="flex flex-1 flex-col gap-1">
-            <span style={{ fontFamily: F.inscr, fontSize: 10.5, fontWeight: 600, letterSpacing: '.26em', color: C.gold }}>{started.length ? 'CARRY ON WHERE YOU LEFT OFF' : 'START HERE'}</span>
-            <span style={{ fontFamily: F.display, fontSize: 24, lineHeight: 1.15 }}>{next.title}</span>
-            <span style={{ fontSize: 14, color: C.muted }}>{nextStepFor(progress.get(next.id)!)}</span>
-          </span>
-          <ArrowRight className="h-5 w-5 shrink-0" style={{ color: C.gold }} />
-        </Link>
-      )}
-
-      <details className="rounded border p-4" style={{ borderColor: C.line, background: 'rgba(17,20,26,.6)' }}>
-        <summary style={{ cursor: 'pointer', fontFamily: F.display, fontSize: 18, color: C.ivory }}>How to revise with the Crucible</summary>
-        <ol className="mb-0 mt-3 flex flex-col gap-2 pl-5" style={{ fontFamily: F.read, fontSize: 15.5, lineHeight: 1.6, color: C.body }}>
-          <li>
-            <b style={{ color: C.ivory }}>Every day, ten minutes in the Oracle.</b> Review the cards that are due. Missed cards come back sooner; known cards wait longer, so you remember for the exam, not just for tomorrow.
-          </li>
-          <li>
-            <b style={{ color: C.ivory }}>For each topic, four steps.</b> Read the notes (with the A* layer), learn its cards part by part, argue it (a coached paragraph or Defend your judgement), then write a full essay and get it marked.
-          </li>
-          <li>
-            <b style={{ color: C.ivory }}>Practise the skill, not just the content.</b> Most marks are for AO2. Short drills in the Academy train the habits examiners reward: answering the exact question, evaluating, meeting objections, reaching a judgement.
-          </li>
-          <li>
-            <b style={{ color: C.ivory }}>Before the exam, sit mock papers.</b> Two hours, three essays, no notes, marked to OCR’s levels. Use the results to choose what to revise next.
-          </li>
-        </ol>
-        <p className="mb-0 mt-3" style={{ fontSize: 13.5, color: C.muted, lineHeight: 1.5 }}>
-          AI marking and coaching are a guide, not a grade: they can be a level out either way, so show your teacher anything that surprises you.
-        </p>
-      </details>
-
-      <p className="m-0" style={{ fontSize: 14, color: C.muted, lineHeight: 1.5 }}>
-        Every topic on the specification, in course order.
-      </p>
-
-      {PAPERS.map((paper) => {
-        const topics = TOPICS.filter((t) => t.paper === paper.id)
-        return (
-          <section key={paper.id} className="flex flex-col gap-2.5" aria-labelledby={`p-${paper.id}`}>
-            <div className="flex items-baseline justify-between px-1">
-              <h2 id={`p-${paper.id}`} className="m-0" style={{ fontFamily: F.display, fontWeight: 400, fontSize: 22 }}>
-                {paper.title}
-              </h2>
-              <span style={{ fontFamily: F.inscr, fontSize: 10, letterSpacing: '.16em', color: C.muted }}>{paper.code}</span>
-            </div>
-            <ul className="m-0 grid list-none grid-cols-1 gap-2.5 p-0 sm:grid-cols-2">
-              {topics.map((t) => (
-                <li key={t.id}>
-                  <TopicCard topic={t} p={progress.get(t.id)!} paper={paper.id} />
-                </li>
-              ))}
-            </ul>
-          </section>
-        )
-      })}
+    <div className="night-enter mx-auto flex w-full max-w-[680px] flex-col gap-8 px-5 pb-16 pt-6">
+      {PAPERS.map((paper) => (
+        <section key={paper.id} aria-labelledby={`p-${paper.id}`}>
+          <h2 id={`p-${paper.id}`} className="m-0 mb-2" style={{ fontFamily: F.display, fontWeight: 400, fontSize: 22, color: C.ivory }}>
+            {paper.title}
+          </h2>
+          <ul className="m-0 list-none overflow-hidden rounded-lg p-0" style={{ border: '1px solid rgba(255,255,255,.1)', background: 'rgba(14,16,20,.85)' }}>
+            {TOPICS.filter((t) => t.paper === paper.id).map((t, i) => (
+              <li key={t.id} style={{ borderTop: i ? '1px solid rgba(255,255,255,.07)' : 'none' }}>
+                <Link to={`/app/course/${t.id}`} className="flex min-h-[52px] items-center gap-3 px-4 py-3 no-underline" style={{ color: C.ivory }}>
+                  <span className="flex-1" style={{ fontSize: 16, lineHeight: 1.35 }}>
+                    {t.title}
+                  </span>
+                  {read.has(t.id) && <span aria-label="notes read" style={{ color: C.sage, fontSize: 14 }}>✓</span>}
+                  <span style={{ fontSize: 12, color: C.muted, whiteSpace: 'nowrap' }}>Y{t.year}</span>
+                  <ArrowRight className="h-4 w-4 shrink-0" style={{ color: C.muted }} />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
     </div>
-  )
-}
-
-function nextStepFor(p: Progress) {
-  if (!p.notes) return 'Next: read the revision notes'
-  if (!cardsLearnt(p)) return 'Next: learn the flashcards'
-  if (!p.argued) return 'Next: write a coached paragraph or defend a judgement'
-  if (p.essay === null) return 'Next: write a 40-mark essay'
-  return 'Complete: keep the cards fresh'
-}
-
-function TopicCard({ topic, p }: { topic: Topic; p: Progress; paper: PaperId }) {
-  const done = stepsDone(p)
-  return (
-    <Link to={`/app/course/${topic.id}`} className="panel-stone night-btn flex h-full flex-col gap-2 rounded p-4 no-underline" style={{ border: `1px solid ${done === 4 ? C.gilt : C.line}`, color: C.ivory }}>
-      <span className="flex items-baseline justify-between gap-2">
-        <span style={{ fontFamily: F.display, fontSize: 19, lineHeight: 1.2 }}>{topic.title}</span>
-        <span style={{ fontFamily: F.inscr, fontSize: 9.5, fontWeight: 600, letterSpacing: '.14em', color: C.muted, whiteSpace: 'nowrap' }}>YEAR {topic.year}</span>
-      </span>
-      <span style={{ fontFamily: F.read, fontSize: 14, lineHeight: 1.45, color: C.muted }}>{topic.summary}</span>
-      <span className="mt-auto flex items-center gap-2 pt-1">
-        <span className="flex gap-1" aria-hidden="true">
-          {[0, 1, 2, 3].map((i) => (
-            <i key={i} className="block h-1.5 w-6 rounded-full" style={{ background: i < done ? C.gold : 'rgba(194,161,94,.18)' }} />
-          ))}
-        </span>
-        <span style={{ fontSize: 12.5, color: done ? C.gold : C.muted }}>{done === 4 ? 'Complete' : `${done} of 4 done`}</span>
-      </span>
-    </Link>
   )
 }
 
