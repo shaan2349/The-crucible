@@ -13,7 +13,10 @@ function taskFromDebate(debate: string): string {
 }
 
 /** One drill for every debate the specification lists, after the hand-written drills. */
-const FROM_DEBATES: ParagraphTask[] = TOPICS.flatMap((t) =>
+const HAND_WRITTEN = [...PARAGRAPHS12, ...PARAGRAPHS13]
+/** A topic whose hand-written drills already cover every debate (as Conscience does) gets no generated ones. */
+const covered = (topic: string, debates: number) => HAND_WRITTEN.filter((t) => t.topic === topic).length > debates
+const FROM_DEBATES: ParagraphTask[] = TOPICS.filter((t) => !covered(t.id, t.debates.length)).flatMap((t) =>
   t.debates.map((d, i) => ({
     id: `p-${t.id}-d${i + 1}`,
     topic: t.id,
@@ -23,7 +26,7 @@ const FROM_DEBATES: ParagraphTask[] = TOPICS.flatMap((t) =>
   })),
 )
 
-export const PARAGRAPH_TASKS: ParagraphTask[] = [...PARAGRAPHS12, ...PARAGRAPHS13, ...FROM_DEBATES]
+export const PARAGRAPH_TASKS: ParagraphTask[] = [...HAND_WRITTEN, ...FROM_DEBATES]
 
 /** Every paragraph drill for a topic: the hand-written one (with models) first. */
 export function paragraphTasksFor(topic: string): ParagraphTask[] {

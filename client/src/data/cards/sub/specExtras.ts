@@ -118,13 +118,6 @@ export const SPEC_CARDS: Record<string, Record<string, RawCard[]>> = {
       ['debate', 'Is the meaning of “good” the defining question of ethics?', 'Moore: yes. Others: how we should live matters more.'],
     ],
   },
-  conscience: {
-    compare: [
-      ['text', 'Which texts does the specification set for conscience?', 'Aquinas, Summa Theologica I, q.79; Freud, The Ego and the Id.'],
-      ['who', 'Which writer’s Very Short Introduction to conscience is suggested?', 'Paul Strohm, Conscience: A Very Short Introduction (2011).'],
-      ['text', 'Fromm’s book on conscience', 'Man for Himself (1947).'],
-    ],
-  },
   'sexual-ethics': {
     change: [
       ['text', 'Issues in Human Sexuality (1991)', 'Church of England bishops: heterosexual marriage the ideal; clergy not to be in sexually active same-sex relationships; faithful lay couples could be welcomed.'],

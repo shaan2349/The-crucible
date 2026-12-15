@@ -496,6 +496,10 @@ function ParagraphDrill({ task }: { task: ParagraphTask }) {
         </>
       )}
 
+      {fb1?.oneChange && !busy && task.deck && (
+        <Next to={`/app/cards/${task.topic}/${task.deck}`}>Lock it in: flashcards for this debate</Next>
+      )}
+
       {done && rewriting && (
         <div className="flex flex-col gap-2">
           {nextTask && <Next to={`/app/coach/paragraph/${nextTask.id}`}>Another paragraph on this topic</Next>}

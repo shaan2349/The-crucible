@@ -65,6 +65,7 @@ export const PARAGRAPHS13: ParagraphTask[] = [
   {
     id: 'p-conscience',
     topic: 'conscience',
+    deck: 'guilt',
     task: 'Evaluate whether Freud’s account of conscience is more convincing than Aquinas’.',
     hint: 'Compare them on one thing both must explain: guilt.',
     level4:
@@ -75,6 +76,70 @@ export const PARAGRAPHS13: ParagraphTask[] = [
       'It compares the two on a single test (guilt), point by point.',
       'Each side explains what the other cannot, with precise examples.',
       'Its judgement combines the two in a justified way, not just “both have strengths”.',
+    ],
+  },
+  {
+    id: 'p-conscience-god',
+    topic: 'conscience',
+    deck: 'god',
+    task: 'Evaluate the view that conscience is the voice of God.',
+    hint: 'Separate Newman’s “voice” view from Aquinas’ “God-given reason” view, and test Freud’s projection theory for the genetic fallacy.',
+    level4:
+      'Some people believe conscience is the voice of God, such as Newman, who said it was the “aboriginal Vicar of Christ”. Aquinas also believed conscience came from God, because God gave us reason. However, Freud argued that conscience is the super-ego and that God is a projection of the father figure, so conscience is not from God. Freud’s view is more convincing because it is based on psychology rather than faith. Therefore conscience is probably not the voice of God.',
+    level6:
+      'The claim needs splitting, because “voice of God” can mean two different things. In Newman’s strong sense, conscience is God speaking directly, “the aboriginal Vicar of Christ”; but then it should not err, and it plainly does: Eichmann claimed his conscience would have troubled him only had he disobeyed. Aquinas never held this view. For him conscience is “not a power, but an act” of reason, so God is present only as the giver of synderesis, which expects error in its application and survives the Eichmann case. Freud’s objection is that the felt authority of conscience is the internalised father, with God the same father projected outward. That explains the experience well, but it does not show God is absent: to argue that a belief is false because of how it arose is the genetic fallacy. So conscience is not God’s voice in Newman’s sense, but Freud has not refuted Aquinas’ weaker claim that God is its ultimate source; that claim stands or falls with natural law itself.',
+    difference: [
+      'It distinguishes two versions of the claim and evaluates each, instead of treating “religious views” as one.',
+      'It uses evidence (Eichmann) to defeat a specific version, not religion in general.',
+      'It names the flaw in Freud’s argument (the genetic fallacy) rather than preferring “psychology” to “faith”.',
+    ],
+  },
+  {
+    id: 'p-conscience-decisions',
+    topic: 'conscience',
+    deck: 'decisions',
+    task: 'Assess whether Aquinas or Freud gives the better account of moral decision-making.',
+    hint: 'Ask what each account is for: describing how people decide, or showing how they should.',
+    level4:
+      'Aquinas thought that we make moral decisions using reason, applying synderesis to situations through conscientia. Freud thought decisions are made by the ego, which balances the id and the super-ego. Freud’s view is more realistic because people often make decisions based on emotions and upbringing. However, Aquinas’ view is better for ethics because it tells us how to make good decisions. Overall Aquinas is slightly better.',
+    level6:
+      'The two accounts answer different questions, and the better account depends on which one ethics needs answered. As a description, Freud is stronger: most decisions are fast, emotional and shaped by upbringing, and the ego’s compromise between id and super-ego fits evidence such as Haidt’s finding that intuitions come first and reasons are found afterwards. Milgram’s subjects, obeying authority against their own distress, are what an authoritarian super-ego predicts. Yet Freud cannot say which compromise is right, only which is healthy, whereas Aquinas can: conscientia applying “do good and avoid evil” to the facts gives a standard against which a decision can be judged, and the idea of vincible ignorance explains why we can be blamed for not reasoning harder. Even Milgram supports this, since about a third of his subjects refused, which reason resisting pressure explains better than any balance of id and super-ego. Freud describes how we usually decide; Aquinas explains how we can decide well, and since moral decision-making is about deciding well, Aquinas gives the better account.',
+    difference: [
+      'It identifies what each account is trying to do before judging them.',
+      'It uses the same evidence (Milgram) for both sides, showing control of the material.',
+      'Its judgement follows from a stated criterion, not a vague “slightly better”.',
+    ],
+  },
+  {
+    id: 'p-conscience-reason',
+    topic: 'conscience',
+    deck: 'reason',
+    task: 'To what extent is conscience linked to reason?',
+    hint: 'Bring in evidence about how people actually judge (Hume, Haidt, Damasio, Piaget), then decide which part leads.',
+    level4:
+      'Aquinas believed conscience is linked to reason because conscientia is reason applying moral principles. Freud believed conscience is linked to the unconscious mind because the super-ego develops in childhood and we are not aware of it. There is evidence for both views. Some psychologists say that people make moral decisions based on feelings. However, people can also think about moral problems and change their minds. Therefore conscience is linked to both reason and the unconscious.',
+    level6:
+      'Conscience is linked to both, but the evidence shows reason and the unconscious doing different jobs. Its starting point is not rational: Haidt found that people judge by intuition and reason afterwards, and Piaget found that young children obey rules simply because adults impose them, much as Freud’s account of an internalised parent predicts. Nor can reason work alone, since Damasio’s patient Elliot kept his reasoning after frontal-lobe damage yet could no longer decide anything, because he had lost the feelings that give choices weight. But none of this shows conscience is unconscious through and through. The same research shows reflection and argument do change intuitions, and Kohlberg found mature adults reasoning to principles that overrule the laws of their own society, which a super-ego built from society cannot do. So conscience is linked to the unconscious for its raw material and to reason for its authority: emotion supplies the urgency and reason the direction, which makes Aquinas’ view closer to the truth than Freud’s, provided reason is understood as working on feelings rather than replacing them.',
+    difference: [
+      'It uses modern evidence on both sides, rather than repeating Aquinas and Freud.',
+      'It gives a precise both/and judgement, stating which part leads and why.',
+      'It turns Freud’s strongest evidence into a limited concession, not a defeat.',
+    ],
+  },
+  {
+    id: 'p-conscience-exists',
+    topic: 'conscience',
+    deck: 'exists',
+    task: 'Evaluate whether conscience is just an umbrella term for culture, environment, genetics and education.',
+    hint: 'Use Aquinas’ “not a power, but an act”, then test the umbrella view against someone who defied every factor on the list.',
+    level4:
+      'Some people argue that conscience does not really exist and is just an umbrella term for things like culture, upbringing, genetics and education. This is supported by Freud, who said conscience comes from our parents. Evolution also explains why we have moral feelings. However, religious people like Aquinas believe conscience exists because God gave us reason. I think conscience is probably a mixture of these factors, so it is mostly an umbrella term.',
+    level6:
+      'The umbrella view is right that there is no separate “conscience” in the mind, but wrong to conclude that the word names nothing real. Every factor on the list plainly shapes conscience: culture and education its content, upbringing its strength, as Freud showed, genetic temperament its sensitivity, and evolution, as Darwin argued, the existence of moral feelings at all. Yet this does not refute Aquinas, who never claimed conscience was a separate organ; he says “conscience is not a power, but an act”, the act of reason judging our conduct. The real test is whether that act adds anything to the factors feeding it. Franz Jägerstätter suggests it does: he refused to fight for Hitler against the expectations of his society, his upbringing and even his bishop, and was executed for it in 1943. One can trace the influences he drew on, but not the weighing of them against each other, which is exactly what “conscience” names. So conscience is an umbrella term for its sources, but not for the activity of judging between them, and that activity is real.',
+    difference: [
+      'It concedes the umbrella view’s strongest point before showing where it fails.',
+      'It uses Aquinas precisely (“an act”) to dissolve a false opposition.',
+      'A concrete case (Jägerstätter) does the evaluative work, not a bare assertion.',
     ],
   },
   {

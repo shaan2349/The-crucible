@@ -30,7 +30,7 @@ import { GENDER_THEOLOGY } from './genderTheology'
 import { SECULARISM } from './secularism'
 import { LIBERATION_THEOLOGY } from './liberationTheology'
 
-export type { Guide, Block, GuideSection } from './types'
+export type { Guide, Block, GuideSection, DeepDebate } from './types'
 
 /** Revision-guide notes by topic id. */
 export const GUIDES: Record<string, Guide> = {

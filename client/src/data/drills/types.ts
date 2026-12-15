@@ -14,4 +14,6 @@ export interface ParagraphTask {
   difference?: string[]
   /** True for drills made from the specification's debates, which have no model paragraphs. */
   fromDebate?: boolean
+  /** the flashcard deck for this debate (a subtopic id), offered after the paragraph is marked */
+  deck?: string
 }

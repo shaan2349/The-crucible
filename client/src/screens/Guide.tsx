@@ -4,7 +4,8 @@ import { Link, useNavigate } from 'react-router-dom'
 import { ArrowLeft } from '../night/icons'
 import { NIGHT as C, NIGHT_FONT as F } from '../night/theme'
 import { PAPERS, type Topic } from '../data/syllabus'
-import type { Block, Guide } from '../data/guide'
+import type { Block, DeepDebate, Guide } from '../data/guide'
+import { PARAGRAPH_TASKS } from '../data/drills'
 import { markNotesRead } from '../lib/storage'
 import { TabBar } from '../night/TabBar'
 
@@ -30,6 +31,7 @@ export function GuidePage({ topic, guide }: { topic: Topic; guide: Guide }) {
     { id: 'checklist', label: 'What you need to know' },
     ...guide.sections.map((s, i) => ({ id: `s${i}`, label: s.heading })),
     { id: 'debates', label: 'The debates' },
+    ...(guide.deep ?? []).map((d, i) => ({ id: `d-${d.id}`, label: `${i + 1}. ${d.question}` })),
     { id: 'plan', label: 'Essay plan' },
     { id: 'terms', label: 'Key terms' },
   ]
@@ -104,9 +106,22 @@ export function GuidePage({ topic, guide }: { topic: Topic; guide: Guide }) {
           ))}
 
           <H id="debates">The debates</H>
-          <p className="mb-4 mt-0" style={{ fontFamily: F.ui, fontSize: 14, color: C.muted }}>
-            The questions the specification says you should be able to argue.
-          </p>
+          {guide.deep ? (
+            <>
+              <p className="mb-2 mt-0" style={{ fontFamily: F.ui, fontSize: 14.5, lineHeight: 1.55, color: C.muted }}>
+                Evaluation is worth 24 of the 40 marks. Each debate below is argued the way a top-band essay argues it: a point, the best reply, the counter-reply, then a judgement.
+              </p>
+              <div className="flex flex-col gap-12">
+                {guide.deep.map((d, i) => (
+                  <Deep key={d.id} n={i + 1} d={d} topic={topic.id} />
+                ))}
+              </div>
+            </>
+          ) : (
+            <p className="mb-4 mt-0" style={{ fontFamily: F.ui, fontSize: 14, color: C.muted }}>
+              The questions the specification says you should be able to argue.
+            </p>
+          )}
           <div className="flex flex-col gap-6">
             {guide.debates.map((d) => (
               <div key={d.question} className="flex flex-col gap-3">
@@ -171,6 +186,88 @@ export function GuidePage({ topic, guide }: { topic: Topic; guide: Guide }) {
       <TabBar />
     </div>,
     document.body,
+  )
+}
+
+const pill = 'rounded-full px-3.5 py-2 no-underline'
+const pillStyle = { background: 'rgba(255,255,255,.07)', color: C.ivory, fontSize: 14 }
+
+/** One debate argued in depth: how it is asked, the line, the chain of moves, a judgement, the traps, and what to do next. */
+function Deep({ n, d, topic }: { n: number; d: DeepDebate; topic: string }) {
+  const [model, setModel] = useState(false)
+  const task = d.drill ? PARAGRAPH_TASKS.find((t) => t.id === d.drill) : undefined
+  const label = { fontFamily: F.ui, fontSize: 12.5, fontWeight: 600, letterSpacing: '.06em', textTransform: 'uppercase' as const }
+  return (
+    <section id={`d-${d.id}`} className="flex scroll-mt-4 flex-col gap-4">
+      <h3 className="m-0" style={{ fontFamily: F.display, fontWeight: 400, fontSize: 21, lineHeight: 1.3, color: C.ivory }}>
+        <span style={{ color: C.gilt }}>{n}. </span>
+        {d.question}
+      </h3>
+      <div style={{ fontFamily: F.ui, fontSize: 14.5, lineHeight: 1.5, color: C.muted }}>
+        <div style={label}>How it’s asked</div>
+        <ul className="m-0 mt-1 flex list-disc flex-col gap-1 pl-5 marker:text-[#8A8F98]">
+          {d.asked.map((q) => (
+            <li key={q} style={{ fontStyle: 'italic' }}>{q}</li>
+          ))}
+        </ul>
+      </div>
+      <div className="rounded-lg px-4 py-3" style={{ background: 'rgba(194,161,94,.1)', borderLeft: `3px solid ${C.gilt}` }}>
+        <div style={{ ...label, color: C.gilt }}>The line to argue</div>
+        <p className="m-0 mt-1" style={{ color: C.ivory }}>{d.line}</p>
+      </div>
+      <ol className="m-0 flex list-none flex-col gap-4 p-0">
+        {d.moves.map((m, i) => (
+          <li key={i} className="rounded-lg p-4" style={{ background: 'rgba(255,255,255,.04)' }}>
+            <Step tag={`Point ${i + 1}`} colour={C.ivory}>{m.point}</Step>
+            <Step tag="Reply" colour={C.ember}>{m.reply}</Step>
+            <Step tag="Counter" colour={C.sage} last>{m.counter}</Step>
+          </li>
+        ))}
+      </ol>
+      <p className="m-0">
+        <b style={{ color: C.ivory }}>Judgement: </b>
+        {d.judgement}
+      </p>
+      <div className="rounded-lg px-4 py-3" style={{ background: 'rgba(224,122,98,.08)', fontFamily: F.ui, fontSize: 15, lineHeight: 1.5 }}>
+        <div style={{ ...label, color: C.ember }}>Mistakes that cost marks</div>
+        <ul className="m-0 mt-1 flex list-disc flex-col gap-1 pl-5 marker:text-[#8A8F98]">
+          {d.traps.map((t) => (
+            <li key={t}>{t}</li>
+          ))}
+        </ul>
+      </div>
+      {task?.level6 && (
+        <div>
+          <button type="button" onClick={() => setModel((v) => !v)} aria-expanded={model} className="py-1 text-left" style={{ fontFamily: F.ui, fontSize: 15, color: C.gold }}>
+            {model ? 'Hide the top-band paragraph' : 'Show a top-band paragraph'}
+          </button>
+          {model && (
+            <blockquote className="m-0 mt-2 border-l-2 pl-4" style={{ borderColor: C.gilt, color: C.ivory }}>
+              {task.level6}
+            </blockquote>
+          )}
+        </div>
+      )}
+      <div className="flex flex-wrap gap-2" style={{ fontFamily: F.ui }}>
+        {task && (
+          <Link to={`/app/coach/paragraph/${task.id}`} className={pill} style={{ ...pillStyle, background: C.gilt, color: '#0E1014', fontWeight: 600 }}>
+            Write this paragraph, get it marked
+          </Link>
+        )}
+        <Link to={`/app/cards/${topic}/${d.id}`} className={pill} style={pillStyle}>
+          Flashcards for this debate
+        </Link>
+      </div>
+    </section>
+  )
+}
+
+function Step({ tag, colour, last, children }: { tag: string; colour: string; last?: boolean; children: ReactNode }) {
+  return (
+    <div className={`border-l-2 pl-3 ${last ? '' : 'mb-3'}`} style={{ borderColor: colour }}>
+      <div style={{ fontFamily: F.ui, fontSize: 12, fontWeight: 600, color: colour, letterSpacing: '.06em', textTransform: 'uppercase' }}>{tag}</div>
+      <p className="m-0" style={{ fontSize: 16, lineHeight: 1.6 }}>{children}</p>
+    </div>
   )
 }
 
