@@ -2,6 +2,7 @@ import type { CouncilOutcome, ParticipationLevel } from '../types'
 import type { Language, Depth } from './storage'
 import { deviceId } from './storage'
 import { authHeader } from './session'
+import { ensureAiConsent } from './consent'
 
 /** Sent on every request whose response is prose a user reads — Debate's
  * attack/verdict, Reflect's begin/respond/ending, Library's bio — so the
@@ -65,6 +66,8 @@ async function fetchWithin(url: string, init: RequestInit, ms = WAIT_MS) {
 
 async function postJSON<T>(path: string, body: unknown, attempts = 3): Promise<T> {
   let lastErr: unknown
+  // every route that reaches the AI is under /claude; nothing is sent without permission
+  if (path.startsWith('/claude')) await ensureAiConsent()
   for (let i = 0; i < attempts; i++) {
     try {
       const res = await fetchWithin(`${API_BASE}/api${path}`, {
@@ -103,6 +106,7 @@ async function postJSON<T>(path: string, body: unknown, attempts = 3): Promise<T
  */
 async function postStream<T>(path: string, body: unknown, onPartial: (partial: Partial<T>) => void): Promise<T> {
   let heard = false
+  await ensureAiConsent()
   try {
     const res = await fetchWithin(`${API_BASE}/api${path}?stream=1`, {
       method: 'POST',

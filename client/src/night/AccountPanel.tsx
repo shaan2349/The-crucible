@@ -1,4 +1,5 @@
 import { useState, useSyncExternalStore } from 'react'
+import { Link } from 'react-router-dom'
 import { NIGHT as C } from './theme'
 import { Panel } from './NightPage'
 import { ACCOUNTS_ENABLED, getSession, onSession } from '../lib/session'
@@ -102,7 +103,8 @@ export function AccountPanel() {
   return (
     <Panel label="SAVE YOUR PROGRESS">
       <p className="m-0" style={{ color: C.body, fontSize: 15 }}>
-        Sign in to keep your progress safe and pick it up on any device. There’s no password: we email you a code. You don’t need an account to use the app.
+        Sign in to keep your progress safe and pick it up on any device. There’s no password: we email you a code. You don’t need an account to use the app.{' '}
+        <Link to="/privacy" style={{ color: C.gold }}>Privacy</Link>
       </p>
       {step === 'email' ? (
         <form

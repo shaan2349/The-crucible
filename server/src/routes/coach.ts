@@ -264,7 +264,7 @@ ${paragraph}
       habits[h] = { rating: (['shown', 'partly', 'missing'].includes(rating) ? rating : 'missing') as Rating, comment: str(x?.comment, 400) }
     }
     // every habit missing usually means an unexpected shape; log it to diagnose
-    if (HABITS.every((h) => habits[h].rating === 'missing')) noteFailure({ tool: 'record_paragraph_feedback', missing: 'all habits', raw: `${typeof r.habits}: ${JSON.stringify(r.habits)?.slice(0, 300)}` })
+    if (HABITS.every((h) => habits[h].rating === 'missing')) noteFailure({ tool: 'record_paragraph_feedback', missing: 'all habits', raw: `${typeof r.habits}: ${r.habits && typeof r.habits === 'object' ? Object.keys(r.habits).join(',') : ''}` })
     reply.done({
       habits,
       levelLike: Math.max(1, Math.min(6, Math.round(Number(r.levelLike) || 3))),

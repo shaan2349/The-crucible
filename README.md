@@ -64,6 +64,11 @@ npm run dev            # http://localhost:5173, proxies /api to :8787
 Every request is also rate limited to 20 per minute per visitor. Set a monthly
 spending cap in the Anthropic console as the final safeguard.
 
+## Privacy and AI permission
+
+- `/privacy` is the privacy policy (`client/src/screens/Privacy.tsx`). Set `VITE_CONTACT_EMAIL` on the static site to show a contact address; the app stores need one. Update the policy, and `UPDATED` in that file, whenever what is collected changes.
+- Nothing reaches the AI until the student agrees: every request under `/api/claude` waits for `ensureAiConsent()` (`client/src/lib/consent.ts`), which opens `ConsentDialog` the first time. Raising `VERSION` there asks everyone again. Students can withdraw it in Settings.
+
 ## Accounts and sync
 
 Optional, and off until Supabase is set up (DEPLOY.md, Step D). The client

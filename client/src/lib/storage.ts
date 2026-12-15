@@ -35,6 +35,7 @@ const KEYS = {
   mockResults: 'crucible:mockResults',
   defences: 'crucible:defences',
   syncMeta: 'crucible:syncMeta',
+  aiConsent: 'crucible:aiConsent',
 } as const
 
 export type Language = 'simple' | 'standard' | 'scholarly'

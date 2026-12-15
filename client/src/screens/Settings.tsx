@@ -1,5 +1,6 @@
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useState, useSyncExternalStore } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { hasAiConsent, onAiConsent, setAiConsent } from '../lib/consent'
 import { usePreferencesContext } from '../context/PreferencesContext'
 import { exportAllData, deleteAllData } from '../lib/storage'
 import { NIGHT as C, NIGHT_FONT as F } from '../night/theme'
@@ -19,6 +20,7 @@ export function Settings() {
   const { preferences, updatePreferences } = usePreferencesContext()
   const [confirmingDelete, setConfirmingDelete] = useState(false)
   const navigate = useNavigate()
+  const aiOn = useSyncExternalStore(onAiConsent, hasAiConsent)
 
   function handleExport() {
     downloadJSON(exportAllData(), `crucible-export-${new Date().toISOString().slice(0, 10)}.json`)
@@ -62,8 +64,20 @@ export function Settings() {
         <Toggle label="Reduce motion" on={preferences.reduceMotion} onChange={(reduceMotion) => updatePreferences({ reduceMotion })} />
       </Panel>
 
+      <Panel label="AI FEEDBACK">
+        <Toggle label="Allow AI feedback" on={aiOn} onChange={setAiConsent} />
+        <p className="m-0" style={{ fontSize: 14, lineHeight: 1.5, color: C.muted }}>
+          {aiOn
+            ? 'Essay marking, drills and conversations send what you type to Anthropic, the maker of Claude, to write your feedback. Turn this off to stop.'
+            : 'Off. Essay marking, drills and conversations will ask before sending anything. Notes, flashcards and quizzes never use AI.'}
+        </p>
+      </Panel>
+
       <Panel label="YOUR DATA">
-        <p className="m-0" style={{ fontFamily: F.read, color: C.body }}>Everything you write stays on this device. Nothing is sold.</p>
+        <p className="m-0" style={{ fontFamily: F.read, color: C.body }}>
+          Your progress is saved on this device, and in your account if you sign in. Nothing is sold, and there are no adverts.{' '}
+          <Link to="/privacy" style={{ color: C.gold }}>Privacy policy</Link>
+        </p>
         <button type="button" onClick={handleExport} className="btn-bronze night-btn min-h-[46px] rounded border" style={{ borderColor: C.lineStrong, color: '#E9D5A6' }}>
           Export all data
         </button>

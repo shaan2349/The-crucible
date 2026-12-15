@@ -64,6 +64,13 @@ know the frontend's URL:
 
 Open the frontend URL from Step B in a browser. That's the live app.
 
+## Contact address for the privacy policy
+
+The privacy policy (`/privacy`) needs a way to reach you before the app goes
+into the app stores. On the **frontend** (static site) → **Environment**, add
+`VITE_CONTACT_EMAIL` with an address you're happy to publish, then **Manual
+Deploy → Deploy latest commit**.
+
 ## Step D — accounts (optional)
 
 Without this step the app works exactly as before: progress is saved on each

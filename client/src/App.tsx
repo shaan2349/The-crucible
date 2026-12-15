@@ -3,9 +3,11 @@ import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-route
 import { liftVeil } from './night/veil'
 import { LampLoading } from './night/LampLoading'
 import { Landing } from './screens/Landing'
+import { ConsentDialog } from './night/ConsentDialog'
 import { AppShell } from './components/AppShell'
 const Debate = lazy(() => import('./screens/Debate').then((m) => ({ default: m.Debate })))
 const Profile = lazy(() => import('./screens/Profile').then((m) => ({ default: m.Profile })))
+const Privacy = lazy(() => import('./screens/Privacy').then((m) => ({ default: m.Privacy })))
 const Settings = lazy(() => import('./screens/Settings').then((m) => ({ default: m.Settings })))
 import { Sanctuary } from './screens/Sanctuary'
 const Symposium = lazy(() => import('./screens/Symposium').then((m) => ({ default: m.Symposium })))
@@ -39,12 +41,14 @@ function App() {
     <BrowserRouter>
       <DuotoneDefs />
       <VeilOnRouteChange />
+      <ConsentDialog />
       <PreferencesProvider>
         <DebateProvider>
           <ReflectProvider>
             <Suspense fallback={<LampLoading />}>
             <Routes>
               <Route path="/" element={<Landing />} />
+              <Route path="/privacy" element={<Privacy />} />
               <Route path="/onboarding" element={<Navigate to="/app" replace />} />
               <Route path="/app" element={<AppShell />}>
                 <Route index element={<Sanctuary />} />

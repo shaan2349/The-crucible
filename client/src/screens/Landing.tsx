@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { loadDebates } from '../lib/storage'
 import { NIGHT as C, NIGHT_FONT as F } from '../night/theme'
 import { NightSky } from '../night/NightSky'
@@ -48,7 +48,10 @@ export function Landing() {
             See every topic
           </button>
         </div>
-        <p className="m-0" style={{ fontSize: 13, color: C.muted }}>Free · no account needed · your work stays on your device</p>
+        <p className="m-0" style={{ fontSize: 13, color: C.muted }}>Free · no account needed · no adverts</p>
+        <p className="m-0" style={{ fontSize: 12, color: C.muted }}>
+          Not affiliated with or endorsed by OCR. <Link to="/privacy" style={{ color: C.gold }}>Privacy</Link>
+        </p>
       </div>
     </div>
   )
