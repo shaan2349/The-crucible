@@ -21,12 +21,15 @@ const port = process.env.PORT ?? 8787
 // visitor, not to the proxy itself.
 app.set('trust proxy', 1)
 
-// Websites allowed to call this server. CLIENT_ORIGIN (comma-separated) adds
+// Websites and apps allowed to call this server. CLIENT_ORIGIN (comma-separated) adds
 // more; the live site and local development are always allowed.
 const allowedOrigins = [
   'https://crucible-e53r.onrender.com',
   'http://localhost:5173',
   'http://localhost:4173',
+  // the iPhone and Android apps (Capacitor serves the app from these)
+  'capacitor://localhost',
+  'https://localhost',
   ...(process.env.CLIENT_ORIGIN ?? '').split(',').map((o) => o.trim()).filter(Boolean),
 ]
 app.use(cors({ origin: allowedOrigins }))

@@ -6,6 +6,8 @@ interface ImportMetaEnv {
   readonly VITE_SUPABASE_URL?: string
   readonly VITE_SUPABASE_ANON_KEY?: string
   readonly VITE_CONTACT_EMAIL?: string
+  /** set in the iPhone and Android builds (.env.native) */
+  readonly VITE_NATIVE?: string
 }
 
 interface ImportMeta {

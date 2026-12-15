@@ -80,6 +80,10 @@ them the sign-in code is never loaded.
 - `client/src/lib/changes.ts`: records when each saved value last changed, so a save triggers a sync a moment later.
 - `supabase/schema.sql`: the one table (`progress`, a row per student), its access rules and the delete-account function.
 
+## iPhone and Android apps
+
+See [APP_STORE.md](./APP_STORE.md). `npm run build:native` in `client/` builds the app's copy of the site and copies it into `client/ios` and `client/android`; the GitHub workflow builds the iPhone app and uploads it to TestFlight without a Mac.
+
 ## Deploying
 
 See [DEPLOY.md](./DEPLOY.md): dashboard-only steps for Render. Once set up,

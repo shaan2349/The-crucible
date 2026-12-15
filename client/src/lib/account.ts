@@ -91,7 +91,7 @@ async function doSync(): Promise<boolean> {
 
 /** Email a six-digit sign-in code (and a link, for whichever the student prefers). */
 export async function sendCode(email: string): Promise<string | null> {
-  const { error } = await sb().auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: `${location.origin}/app/profile` } })
+  const { error } = await sb().auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: import.meta.env.VITE_NATIVE ? 'https://crucible-e53r.onrender.com/app/profile' : `${location.origin}/app/profile` } })
   return error ? friendly(error.message) : null
 }
 

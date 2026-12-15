@@ -38,8 +38,16 @@ function pageCopies(): Plugin {
   }
 }
 
-export default defineConfig({
-  plugins: [react(), tailwindcss(), pageCopies()],
+/** In the apps, the page fills the whole screen (under the notch and home bar); the layout pads itself with the safe-area insets. */
+function nativeViewport(mode: string): Plugin {
+  return {
+    name: 'native-viewport',
+    transformIndexHtml: (html) => (mode === 'native' ? html.replace('width=device-width, initial-scale=1.0', 'width=device-width, initial-scale=1.0, viewport-fit=cover') : html),
+  }
+}
+
+export default defineConfig(({ mode }) => ({
+  plugins: [react(), tailwindcss(), pageCopies(), nativeViewport(mode)],
   server: {
     proxy: {
       '/api': {
@@ -48,4 +56,4 @@ export default defineConfig({
       },
     },
   },
-})
+}))
