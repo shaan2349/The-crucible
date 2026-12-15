@@ -64,6 +64,49 @@ know the frontend's URL:
 
 Open the frontend URL from Step B in a browser. That's the live app.
 
+## Step D — accounts (optional)
+
+Without this step the app works exactly as before: progress is saved on each
+device, and the Progress page says accounts are coming soon. With it, students
+can sign in with an emailed code (no password) and their progress follows them
+between devices. Both keys involved are public by design; the database is
+protected by the rules in `supabase/schema.sql`, which let a student read and
+change only their own row.
+
+1. Go to [supabase.com](https://supabase.com), sign up, and create a **New
+   project** (the free plan is fine; choose the London region). Keep the
+   database password somewhere safe: the app doesn't need it.
+2. In the project, open **SQL Editor** → **New query**, paste the whole of
+   `supabase/schema.sql` from this repository, and press **Run**.
+3. **Authentication → URL Configuration**:
+   - Site URL: `https://crucible-e53r.onrender.com`
+   - Redirect URLs: add `https://crucible-e53r.onrender.com/app/profile`
+4. **Authentication → Emails → Templates**: in both **Magic Link** and
+   **Confirm signup**, add the line `Your code: {{ .Token }}` to the message
+   and save. Without it the email contains only a link, not the six-digit code.
+5. **Project Settings → API keys** (or **Data API**): note the **Project URL**
+   and the **anon** (or **publishable**) key. Never use the `service_role` or
+   secret key anywhere in this app.
+6. In Render, open the **frontend** (static site) → **Environment** and add:
+   - `VITE_SUPABASE_URL` = the Project URL
+   - `VITE_SUPABASE_ANON_KEY` = the anon key
+
+   These are read when the site is built, so then choose **Manual Deploy →
+   Deploy latest commit**.
+7. Open the **backend** (crucible-server) → **Environment** and add
+   `SUPABASE_URL` and `SUPABASE_ANON_KEY` with the same two values. The server
+   then gives each signed-in student their daily AI allowance by account
+   rather than by device. `/api/status` shows `"accounts": true` once it's on.
+
+**Email limits.** Supabase's built-in email only sends a few messages an hour,
+which is fine for trying it out. Before sharing with a class, set up your own
+email sender under **Authentication → SMTP Settings** (Resend, Postmark or
+similar).
+
+**Deleting accounts.** Students can delete their account from the Progress
+page; this removes their sign-in and their saved progress. You can also delete
+any user under **Authentication → Users**.
+
 ## Notes
 
 - **Free-tier cold starts**: the backend spins down after 15 minutes of no

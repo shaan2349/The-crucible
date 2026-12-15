@@ -57,10 +57,23 @@ npm run dev            # http://localhost:5173, proxies /api to :8787
 | `CLAUDE_MODEL` | `claude-opus-5-5` | Model for everything a philosopher says. |
 | `CLAUDE_LIGHT_MODEL` | `claude-haiku-5-5` | Cheaper model for hidden jobs: choosing opponents, splitting premises, search. |
 | `DAILY_SESSION_LIMIT` | `12` | New debates, symposiums and Oracle answers per visitor per day. `0` turns it off. |
+| `COACH_DAILY_LIMIT` | `40` | Coaching drills and essay feedback per student per day. |
+| `SUPABASE_URL`, `SUPABASE_ANON_KEY` | none | Optional. With accounts on, a signed-in student's daily allowance follows their account instead of their device. |
 | `CLIENT_ORIGIN` | none | Extra website addresses allowed to call the server (comma-separated). The live site and localhost are always allowed. |
 
 Every request is also rate limited to 20 per minute per visitor. Set a monthly
 spending cap in the Anthropic console as the final safeguard.
+
+## Accounts and sync
+
+Optional, and off until Supabase is set up (DEPLOY.md, Step D). The client
+reads `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` at build time; without
+them the sign-in code is never loaded.
+
+- `client/src/lib/account.ts`: sign in with an emailed code, sync, sign out, delete account.
+- `client/src/lib/merge.ts`: how this device and the account combine. Collections are combined (cards keep the more-reviewed copy; notes read, essays and results are merged); single settings go to whichever copy changed last.
+- `client/src/lib/changes.ts`: records when each saved value last changed, so a save triggers a sync a moment later.
+- `supabase/schema.sql`: the one table (`progress`, a row per student), its access rules and the delete-account function.
 
 ## Deploying
 

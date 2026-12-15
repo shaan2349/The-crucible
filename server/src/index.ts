@@ -13,6 +13,7 @@ import { coachRouter } from './routes/coach.js'
 import { examRouter } from './routes/exam.js'
 import { modelFor } from './claude.js'
 import { recentFailures, today } from './usage.js'
+import { ACCOUNTS_ON, userIdOf } from './accounts.js'
 
 const app = express()
 const port = process.env.PORT ?? 8787
@@ -58,15 +59,18 @@ function deviceOf(req: express.Request): string | null {
   const id = req.get('x-crucible-device')
   return id && /^[a-z0-9]{16,40}$/.test(id) ? id : null
 }
-app.use((req, res, next) => {
+app.use(async (req, res, next) => {
   const coach = COACH.has(req.path)
   if (req.method !== 'POST' || !(STARTS.has(req.path) || coach) || !(DAILY_LIMIT > 0)) return next()
   const day = new Date().toISOString().slice(0, 10)
   const limit = coach ? COACH_DAILY_LIMIT : DAILY_LIMIT
   const kind = coach ? 'coach' : 'start'
   const ip = `ip:${kind}:${req.ip ?? 'unknown'}`
+  // a signed-in student's allowance follows their account, whichever device they use
+  const user = await userIdOf(req.get('authorization'))
   const device = deviceOf(req)
-  const keys: [string, number][] = device ? [[`dev:${kind}:${device}`, limit], [ip, limit * 10]] : [[ip, limit]]
+  const who = user ? `user:${kind}:${user}` : device ? `dev:${kind}:${device}` : null
+  const keys: [string, number][] = who ? [[who, limit], [ip, limit * 10]] : [[ip, limit]]
   const countOf = (k: string) => {
     const u = usage.get(k)
     return u && u.day === day ? u.count : 0
@@ -138,6 +142,7 @@ app.get('/api/status', (_req, res) => {
       conversation: modelFor('record_conversation'),
       background: modelFor('select_opponents', 'light'),
     },
+    accounts: ACCOUNTS_ON,
     spentSinceWaking: today(),
     recentUnusableReplies: recentFailures(),
   })

@@ -1,5 +1,6 @@
 import type { Debate, ReflectSession, TrainingStats } from '../types'
 import type { BioResponse } from './api'
+import { touched } from './changes'
 
 const KEYS = {
   debates: 'crucible:debates',
@@ -33,6 +34,7 @@ const KEYS = {
   mock: 'crucible:mock',
   mockResults: 'crucible:mockResults',
   defences: 'crucible:defences',
+  syncMeta: 'crucible:syncMeta',
 } as const
 
 export type Language = 'simple' | 'standard' | 'scholarly'
@@ -77,6 +79,7 @@ function load<T>(key: string, fallback: T): T {
 function save<T>(key: string, value: T): void {
   try {
     localStorage.setItem(key, JSON.stringify(value))
+    touched(key)
   } catch {
     // storage full or unavailable — debate still works, just isn't persisted
   }
@@ -511,6 +514,7 @@ export function saveMockInProgress(m: MockInProgress | null): void {
   else {
     try {
       localStorage.removeItem(KEYS.mock)
+      touched(KEYS.mock)
     } catch {
       /* ignore */
     }

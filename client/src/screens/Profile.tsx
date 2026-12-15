@@ -1,9 +1,10 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ChevronRight } from '../night/icons'
 import { NIGHT as C, NIGHT_FONT as F } from '../night/theme'
 import { NightPage, Panel } from '../night/NightPage'
 import { FeedbackButton } from '../night/Feedback'
+import { AccountPanel } from '../night/AccountPanel'
 import { HABITS } from '../data/drills'
 import { EXAM_QUESTIONS } from '../data/examQuestions'
 import { PAPERS, TOPICS } from '../data/syllabus'
@@ -13,6 +14,13 @@ import { cardStreak, habitScores, levelForTotal, loadAttempts, loadCardStates, l
 /** Your progress: an honest picture of where your revision stands, paper by paper. */
 export function Profile() {
   const navigate = useNavigate()
+  // progress arriving from the account (another device) redraws the page
+  const [version, setVersion] = useState(0)
+  useEffect(() => {
+    const on = () => setVersion((v) => v + 1)
+    window.addEventListener('crucible:synced', on)
+    return () => window.removeEventListener('crucible:synced', on)
+  }, [])
   const s = useMemo(() => {
     const states = loadCardStates()
     const attempts = loadAttempts().filter((a) => a.mode === 'essay')
@@ -28,7 +36,7 @@ export function Profile() {
       mocks: loadMockResults(),
       habits: habitScores(),
     }
-  }, [])
+  }, [version])
   const topics = studyTopicIds()
   const recent = s.essays.slice(-5)
   const avg = recent.length ? Math.round(recent.reduce((n, a) => n + a.marking.total, 0) / recent.length) : null
@@ -52,6 +60,8 @@ export function Profile() {
           </div>
         ))}
       </div>
+
+      <AccountPanel />
 
       <Panel label="EACH PAPER">
         {PAPERS.map((p) => {
