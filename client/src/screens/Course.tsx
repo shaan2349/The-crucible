@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
+import { TabBar } from '../night/TabBar'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight } from '../night/icons'
 import { NIGHT as C, NIGHT_FONT as F } from '../night/theme'
@@ -58,19 +59,20 @@ export function Course() {
     <div className="fixed inset-0 z-[60] flex flex-col" style={{ background: C.night, color: C.ivory, fontFamily: F.ui }}>
       <NightSky />
       <header className="relative z-[1] flex items-center gap-3 border-b px-4 py-2" style={{ borderColor: C.line, background: 'rgba(11,13,17,.7)', paddingTop: 'max(8px, env(safe-area-inset-top))' }}>
-        <button type="button" onClick={() => navigate(topic ? '/app/course' : '/app')} className="night-btn flex h-11 w-11 items-center justify-center rounded-full" aria-label={topic ? 'Back to the Library' : 'Back to the hill'}>
+        <button type="button" onClick={() => navigate(topic ? '/app/course' : '/app')} className="night-btn flex h-11 w-11 items-center justify-center rounded-full" aria-label={topic ? 'Back to all topics' : 'Back to the hill'}>
           <ArrowLeft className="h-5 w-5" />
         </button>
         <div className="flex min-w-0 flex-col">
           <h1 className="m-0 truncate" style={{ fontFamily: F.display, fontWeight: 400, fontSize: 19 }}>
-            {topic ? topic.title : 'The Library'}
+            {topic ? topic.title : 'Notes'}
           </h1>
           <span style={{ fontFamily: F.inscr, fontSize: 10, fontWeight: 600, letterSpacing: '.24em', color: C.gilt }}>
-            {topic ? `${PAPERS.find((p) => p.id === topic.paper)!.title.toUpperCase()} · YEAR ${topic.year}` : 'OCR A LEVEL RELIGIOUS STUDIES'}
+            {topic ? `${PAPERS.find((p) => p.id === topic.paper)!.title.toUpperCase()} · YEAR ${topic.year}` : 'A REVISION GUIDE FOR EVERY TOPIC'}
           </span>
         </div>
       </header>
       <main className="relative z-[1] min-h-0 flex-1 overflow-y-auto">{topic ? <TopicPage key={topic.id} topic={topic} /> : <Overview />}</main>
+      <TabBar />
     </div>,
     document.body,
   )

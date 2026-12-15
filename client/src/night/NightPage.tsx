@@ -4,9 +4,10 @@ import { useNavigate } from 'react-router-dom'
 import { ArrowLeft } from './icons'
 import { NIGHT as C, NIGHT_FONT as F } from './theme'
 import { NightSky } from './NightSky'
+import { TabBar } from './TabBar'
 
 /** A plain full-screen page in the night world: sky behind, a header with a way back, content in a column. */
-export function NightPage({ title, eyebrow, back = '/app', backLabel = 'Back to the hill', children }: { title: string; eyebrow: string; back?: string; backLabel?: string; children: ReactNode }) {
+export function NightPage({ title, eyebrow, back = '/app', backLabel = 'Back to the hill', tabs = true, children }: { title: string; eyebrow: string; back?: string; backLabel?: string; /** false on focused tasks (a drill, a mock in progress) so a stray tap cannot leave them */ tabs?: boolean; children: ReactNode }) {
   const navigate = useNavigate()
   return createPortal(
     <div className="fixed inset-0 z-[60] flex flex-col" style={{ background: C.night, color: C.ivory, fontFamily: F.ui }}>
@@ -23,6 +24,7 @@ export function NightPage({ title, eyebrow, back = '/app', backLabel = 'Back to 
       <main className="relative z-[1] min-h-0 flex-1 overflow-y-auto">
         <div className="night-enter mx-auto flex w-full max-w-[560px] flex-col gap-4 px-5 pb-12 pt-6">{children}</div>
       </main>
+      {tabs && <TabBar />}
     </div>,
     document.body,
   )

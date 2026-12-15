@@ -103,7 +103,7 @@ export function Profile() {
           </>
         ) : (
           <p className="m-0" style={{ color: C.muted, fontSize: 14.5 }}>
-            No marked essays yet. The Academy has short drills to build up to one.
+            No marked essays yet. Practice has short drills to build up to one.
           </p>
         )}
       </Panel>

@@ -160,7 +160,7 @@ function Exchange({ topic, debate, onDone }: { topic: Topic; debate: string; onD
 
   const finished = !!review?.outcome && !busy
   return (
-    <NightPage title="Defend your judgement" eyebrow={topic.title.toUpperCase()} back={`/app/defend/${topic.id}`} backLabel="Choose another debate">
+    <NightPage tabs={false} title="Defend your judgement" eyebrow={topic.title.toUpperCase()} back={`/app/defend/${topic.id}`} backLabel="Choose another debate">
       <div className="flex flex-col gap-1 rounded border p-4" style={{ borderColor: C.lineStrong, background: 'rgba(194,161,94,.07)' }}>
         <span style={{ fontFamily: F.inscr, fontSize: 10, fontWeight: 600, letterSpacing: '.22em', color: C.gilt }}>THE DEBATE</span>
         <span style={{ fontFamily: F.display, fontSize: 19, lineHeight: 1.3 }}>{debate}</span>

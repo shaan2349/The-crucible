@@ -72,7 +72,7 @@ function Hub() {
   const log = loadCoachLog()
 
   return (
-    <NightPage title="The Academy" eyebrow="ESSAYS AND EXAMS" back="/app" backLabel="Back to the hill">
+    <NightPage title="Practice" eyebrow="DRILLS, ESSAYS AND MOCK EXAMS" back="/app" backLabel="Back to the hill">
       <p className="m-0" style={{ fontFamily: F.read, fontSize: 16.5, lineHeight: 1.6, color: C.body }}>
         A* essays are built from a few habits practised until they’re automatic. Each drill takes minutes and trains one of them, with feedback straight away.
       </p>
@@ -260,7 +260,7 @@ function QuestionDrill({ question }: { question: ExamQuestion }) {
 
   const other = questionsFor(topic.id).find((q) => q.id !== question.id)
   return (
-    <NightPage title="Read the question" eyebrow={`DRILL 1 · ${topic.title.toUpperCase()}`} back="/app/coach" backLabel="Back to the coach">
+    <NightPage tabs={false} title="Read the question" eyebrow={`DRILL 1 · ${topic.title.toUpperCase()}`} back="/app/coach" backLabel="Back to Practice">
       <Prompt eyebrow="40 MARKS">{question.text}</Prompt>
       <p className="m-0" style={{ color: C.muted, fontSize: 14.5, lineHeight: 1.5 }}>
         Before writing a word, the best students read the question twice: once for the topic, once for exactly what it asks. Look for qualifiers such as “only”, “fully”, “best” or “more than”.
@@ -332,7 +332,7 @@ function ThesisDrill({ question }: { question: ExamQuestion }) {
   const para = paragraphTasksFor(topic.id)[0]
   const allPassed = fb?.checks && Object.values(fb.checks).every(Boolean)
   return (
-    <NightPage title="Write a thesis" eyebrow={`DRILL 2 · ${topic.title.toUpperCase()}`} back="/app/coach" backLabel="Back to the coach">
+    <NightPage tabs={false} title="Write a thesis" eyebrow={`DRILL 2 · ${topic.title.toUpperCase()}`} back="/app/coach" backLabel="Back to Practice">
       <Prompt eyebrow="40 MARKS">{question.text}</Prompt>
       <p className="m-0" style={{ color: C.muted, fontSize: 14.5, lineHeight: 1.5 }}>
         Two sentences: your judgement, and the main reason for it. An A* essay states this at the start and defends it all the way through. Not “there are arguments on both sides”.
@@ -448,7 +448,7 @@ function ParagraphDrill({ task }: { task: ParagraphTask }) {
   const doneIds = new Set(loadCoachLog().filter((e) => e.drill === 'paragraph').map((e) => e.ref))
   const nextTask = others.find((t) => !doneIds.has(t.id)) ?? others[0]
   return (
-    <NightPage title="Write a paragraph" eyebrow={`DRILL 3 · ${topic.title.toUpperCase()}`} back="/app/coach" backLabel="Back to the coach">
+    <NightPage tabs={false} title="Write a paragraph" eyebrow={`DRILL 3 · ${topic.title.toUpperCase()}`} back="/app/coach" backLabel="Back to Practice">
       <Prompt eyebrow="THE TASK">{task.task}</Prompt>
       <p className="m-0" style={{ color: C.body, fontSize: 15, lineHeight: 1.55 }}>
         <b style={{ color: C.ivory }}>What a strong paragraph does here:</b> {task.hint}
@@ -499,7 +499,7 @@ function ParagraphDrill({ task }: { task: ParagraphTask }) {
       {done && rewriting && (
         <div className="flex flex-col gap-2">
           {nextTask && <Next to={`/app/coach/paragraph/${nextTask.id}`}>Another paragraph on this topic</Next>}
-          <Next to="/app/coach">Back to the coach</Next>
+          <Next to="/app/coach">Back to Practice</Next>
           <button type="button" onClick={() => navigate('/app')} className="night-btn underline" style={{ color: C.muted, background: 'none' }}>
             Done for today
           </button>

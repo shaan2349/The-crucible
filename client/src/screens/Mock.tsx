@@ -178,7 +178,7 @@ function Paper({ mock, onChange, onAbandon, onMarked }: { mock: MockInProgress; 
 
   if (phase === 'marking')
     return (
-      <NightPage title="Mock exam" eyebrow="MARKING">
+      <NightPage tabs={false} title="Mock exam" eyebrow="MARKING">
         <div className="flex flex-col items-center gap-3 pt-10 text-center">
           <p className="m-0" style={{ fontFamily: F.display, fontSize: 26 }}>Pens down.</p>
           <p className="m-0" style={{ color: C.body }}>{progress}</p>
@@ -189,7 +189,7 @@ function Paper({ mock, onChange, onAbandon, onMarked }: { mock: MockInProgress; 
 
   const q = open ? qById(open) : null
   return (
-    <NightPage title={q ? `Question ${mock.questions.indexOf(q.id) + 1}` : `Paper ${paper.code}`} eyebrow={paper.title.toUpperCase()} back="/app" backLabel="Leave the paper (your answers are saved)">
+    <NightPage tabs={false} title={q ? `Question ${mock.questions.indexOf(q.id) + 1}` : `Paper ${paper.code}`} eyebrow={paper.title.toUpperCase()} back="/app" backLabel="Leave the paper (your answers are saved)">
       <div className="sticky top-0 z-[2] -mx-5 flex items-center justify-between gap-3 border-b px-5 py-2" style={{ background: 'rgba(11,13,17,.94)', borderColor: C.line }}>
         <span role="timer" style={{ color: left < 600 ? C.ember : C.gold, fontVariantNumeric: 'tabular-nums', fontWeight: 600 }}>
           {left ? `${Math.floor(left / 3600)}:${String(Math.floor((left % 3600) / 60)).padStart(2, '0')}:${String(left % 60).padStart(2, '0')} left` : 'Time is up'}

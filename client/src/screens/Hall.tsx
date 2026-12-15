@@ -2,6 +2,7 @@ import { Suspense, lazy, useEffect, useMemo, useState, type ReactNode } from 're
 import { PAPERS, topicsForThinker } from '../data/syllabus'
 import { STORIES } from '../data/stories'
 import { createPortal } from 'react-dom'
+import { TabBar } from '../night/TabBar'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, Search, X } from '../night/icons'
 import { PHILOSOPHERS, PHILOSOPHER_TAGS, philosopherById, type Philosopher } from '../data/philosophers'
@@ -121,6 +122,7 @@ export function Hall() {
           </div>
         )}
       </main>
+      <TabBar />
 
       {awake && philosopherById(awake) && (
         <Plaque

@@ -17,7 +17,7 @@ export function Cards() {
   const { topic: tid, sub: sid } = useParams()
   if (tid === 'review')
     return (
-      <NightPage title="Today’s review" eyebrow="THE ORACLE" back="/app/cards" backLabel="Back to all topics">
+      <NightPage title="Today’s review" eyebrow="FLASHCARDS" back="/app/cards" backLabel="Back to all topics">
         <Session key="review" topics={startedTopicIds()} single={false} newLimit={0} />
       </NightPage>
     )
@@ -52,7 +52,7 @@ function OracleHome() {
   const due = dueCards(started, states).length
   const streak = cardStreak()
   return (
-    <NightPage title="The Oracle" eyebrow="FLASHCARDS" back="/app" backLabel="Back to the hill">
+    <NightPage title="Flashcards" eyebrow="ALL 30 TOPICS" back="/app" backLabel="Back to the hill">
       {due > 0 ? (
         <Link to="/app/cards/review" className="btn-gilt night-btn flex flex-col items-center gap-0.5 rounded px-5 py-3.5 text-center no-underline" style={{ background: C.gilt, color: C.night }}>
           <span style={{ fontWeight: 700, fontSize: 17 }}>Review {due} due card{due === 1 ? '' : 's'}</span>

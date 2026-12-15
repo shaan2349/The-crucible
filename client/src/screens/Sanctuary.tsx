@@ -1,9 +1,10 @@
 import { LampLoading } from '../night/LampLoading'
 const HillStatus = lazy(() => import('../night/HillStatus').then((m) => ({ default: m.HillStatus })))
+import { TabBar } from '../night/TabBar'
 import { WINGS } from '../data/wings'
 import { Suspense, lazy, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
-import { useNavigate, Link } from 'react-router-dom'
-import { User, Volume2, VolumeX } from '../night/icons'
+import { useNavigate } from 'react-router-dom'
+import { Volume2, VolumeX } from '../night/icons'
 import { createAmbience, loadMuted, type Ambience } from '../sanctuary/ambience'
 import { useDebateContext } from '../context/DebateContext'
 import { quotesForToday } from '../data/quotes'
@@ -52,12 +53,12 @@ interface Place {
 const COURSE_THINKERS = WINGS.filter((w) => !w.beyond).reduce((n, w) => n + w.ids.length, 0)
 
 const PLACES: Place[] = [
-  { id: 'temple', to: '/app/defend', name: 'The Temple', sub: 'DEFEND YOUR JUDGEMENT', lx: 600, ly: 322, px: 600, py: 360, delay: 0.4, description: 'State a judgement and answer the objections of the course’s thinkers' },
-  { id: 'symposium', to: '/app/symposium', name: 'The Symposium', sub: 'TALK IT THROUGH', lx: 466, ly: 478, px: 470, py: 520, delay: 0.7, description: 'Talk a topic through with its thinkers' },
-  { id: 'hall', to: '/app/hall', name: 'Hall of Minds', sub: `${COURSE_THINKERS} COURSE THINKERS`, lx: 742, ly: 498, px: 736, py: 540, delay: 0.95, description: 'Every thinker on the A Level course' },
-  { id: 'oracle', to: '/app/cards', name: 'The Oracle', sub: 'FLASHCARDS', lx: 448, ly: 636, px: 448, py: 672, delay: 1.2, description: 'Today’s flashcards: the ones you are about to forget' },
-  { id: 'landscape', to: '/app/course', name: 'The Library', sub: 'NOTES, TOPIC BY TOPIC', lx: 738, ly: 666, px: 760, py: 700, delay: 1.45, description: 'Full revision notes for every topic on the course' },
-  { id: 'academy', to: '/app/coach', name: 'The Academy', sub: 'ESSAYS AND EXAMS', lx: 600, ly: 556, px: 604, py: 600, delay: 1.6, description: 'Essay drills, marked essays and mock exams' },
+  { id: 'temple', to: '/app/defend', name: 'Defend a view', sub: 'THE TEMPLE', lx: 600, ly: 322, px: 600, py: 360, delay: 0.4, description: 'State a judgement and answer the objections of the course’s thinkers' },
+  { id: 'symposium', to: '/app/symposium', name: 'Talk it through', sub: 'THE SYMPOSIUM', lx: 466, ly: 478, px: 470, py: 520, delay: 0.7, description: 'Talk a topic through with its thinkers' },
+  { id: 'hall', to: '/app/hall', name: 'Thinkers', sub: `HALL OF MINDS · ${COURSE_THINKERS}`, lx: 742, ly: 498, px: 736, py: 540, delay: 0.95, description: 'Every thinker on the A Level course' },
+  { id: 'oracle', to: '/app/cards', name: 'Flashcards', sub: 'THE ORACLE', lx: 448, ly: 636, px: 448, py: 672, delay: 1.2, description: 'Today’s flashcards: the ones you are about to forget' },
+  { id: 'landscape', to: '/app/course', name: 'Notes', sub: 'THE LIBRARY', lx: 738, ly: 666, px: 760, py: 700, delay: 1.45, description: 'Full revision notes for every topic on the course' },
+  { id: 'academy', to: '/app/coach', name: 'Practice', sub: 'THE ACADEMY', lx: 600, ly: 556, px: 604, py: 600, delay: 1.6, description: 'Essay drills, marked essays and mock exams' },
 ]
 
 const QUOTES = quotesForToday()
@@ -215,14 +216,6 @@ export function Sanctuary() {
         >
           {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
         </button>
-        <Link
-          to="/app/profile"
-          aria-label="Your progress and settings"
-          className="flex h-11 w-11 items-center justify-center rounded-full border"
-          style={{ borderColor: 'rgba(194,161,94,.45)', color: C.ivory }}
-        >
-          <User className="h-4 w-4" />
-        </Link>
         </div>
       </header>
       <Suspense fallback={null}>
@@ -419,7 +412,7 @@ export function Sanctuary() {
 
       <footer
         className="relative z-[2] overflow-hidden border-t"
-        style={{ borderColor: 'rgba(194,161,94,.2)', background: 'rgba(11,13,17,.85)', paddingBottom: 'env(safe-area-inset-bottom)' }}
+        style={{ borderColor: 'rgba(194,161,94,.2)', background: 'rgba(11,13,17,.85)' }}
         aria-label="Quotes from philosophers"
       >
         <div className="ticker flex w-max gap-6 whitespace-nowrap py-3" style={{ fontFamily: "'Libre Caslon Text', Georgia, serif", fontStyle: 'italic', fontSize: 14.5, color: '#CFC8B9' }}>
@@ -432,6 +425,7 @@ export function Sanctuary() {
           ))}
         </div>
       </footer>
+      <TabBar />
     </div>
   )
 }

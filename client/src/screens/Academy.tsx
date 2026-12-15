@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
+import { TabBar } from '../night/TabBar'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight } from '../night/icons'
 import { NIGHT as C, NIGHT_FONT as F } from '../night/theme'
@@ -42,13 +43,13 @@ export function Academy() {
           type="button"
           onClick={() => navigate(question || quiz ? '/app/academy' : '/app/coach')}
           className="night-btn flex h-11 w-11 items-center justify-center rounded-full"
-          aria-label={question || quiz ? 'Back to the question bank' : 'Back to the Academy'}
+          aria-label={question || quiz ? 'Back to the question bank' : 'Back to Practice'}
         >
           <ArrowLeft className="h-5 w-5" />
         </button>
         <div className="flex flex-col">
           <h1 className="m-0" style={{ fontFamily: F.display, fontWeight: 400, fontSize: 19 }}>
-            {question || quiz ? 'The Academy' : 'Question bank'}
+            {question ? 'Essay' : quiz ? 'Quick quiz' : 'Question bank'}
           </h1>
           <span style={{ fontFamily: F.inscr, fontSize: 10, fontWeight: 600, letterSpacing: '.26em', color: C.gilt }}>
             {question ? `${paperOf(topicOf(question)).short.toUpperCase()} · YEAR ${topicOf(question).year}` : quiz ? `QUICK QUIZ · ${quiz.title.toUpperCase()}` : 'EVERY 40-MARK QUESTION'}
@@ -77,6 +78,7 @@ export function Academy() {
           <Library attempts={attempts} />
         )}
       </main>
+      {!question && <TabBar />}
     </div>,
     document.body,
   )

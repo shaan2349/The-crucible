@@ -6,6 +6,7 @@ import { NIGHT as C, NIGHT_FONT as F } from '../night/theme'
 import { PAPERS, type Topic } from '../data/syllabus'
 import type { Block, Guide } from '../data/guide'
 import { markNotesRead } from '../lib/storage'
+import { TabBar } from '../night/TabBar'
 
 /**
  * A topic's notes as a clean revision guide: one readable column, a summary
@@ -167,6 +168,7 @@ export function GuidePage({ topic, guide }: { topic: Topic; guide: Guide }) {
           </div>
         </article>
       </main>
+      <TabBar />
     </div>,
     document.body,
   )
