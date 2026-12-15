@@ -21,6 +21,8 @@ notes, flashcards and quizzes work offline; AI features call the live server.
 
 An adult has to hold the Apple developer account. Apple won't enrol under-18s.
 
+0. **Make the working branch the default** so GitHub shows the build workflow: the repository → Settings → General → Default branch → switch to `claude/wonderful-davinci-b6zazd` → Update. (GitHub only offers “Run workflow” for workflows on the default branch. That branch already contains everything on the old default.)
+
 1. **Join the Apple Developer Program** ($99 a year) at developer.apple.com/programs, as an individual. The seller name shown on the App Store is that person's name.
 2. **Create the app in App Store Connect** (appstoreconnect.apple.com → Apps → + → New App):
    - Platform iOS, name “The Crucible” (pick another if taken), language English (UK)
