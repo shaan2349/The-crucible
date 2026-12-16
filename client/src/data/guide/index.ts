@@ -1,4 +1,5 @@
 import type { Guide } from './types'
+import { UPGRADES, drillId } from './deep'
 import { ANCIENT_INFLUENCES } from './ancientInfluences'
 import { SOUL_MIND_BODY } from './soulMindBody'
 import { ARGUMENTS_OBSERVATION } from './argumentsObservation'
@@ -32,8 +33,8 @@ import { LIBERATION_THEOLOGY } from './liberationTheology'
 
 export type { Guide, Block, GuideSection, DeepDebate } from './types'
 
-/** Revision-guide notes by topic id. */
-export const GUIDES: Record<string, Guide> = {
+/** Revision-guide notes by topic id, before the debate-first rebuild is layered on. */
+const BASE: Record<string, Guide> = {
   'ancient-influences': ANCIENT_INFLUENCES,
   'soul-mind-body': SOUL_MIND_BODY,
   'arguments-observation': ARGUMENTS_OBSERVATION,
@@ -65,3 +66,29 @@ export const GUIDES: Record<string, Guide> = {
   'secularism': SECULARISM,
   'liberation-theology': LIBERATION_THEOLOGY,
 }
+
+/** Revision-guide notes by topic id. */
+export const GUIDES: Record<string, Guide> = Object.fromEntries(
+  Object.entries(BASE).map(([id, g]) => {
+    const u = UPGRADES[id]
+    if (!u) return [id, g]
+    const guide: Guide = {
+      ...g,
+      sections: [
+        { heading: 'How this topic is examined', blocks: u.exam },
+        ...g.sections,
+        {
+          heading: 'Quotations and evidence worth learning',
+          blocks: [
+            { table: { head: ['Use it for', 'Quotation or evidence', 'Source'], rows: u.quotes.map((q) => [...q]) } },
+            { tip: 'One precise quotation, used to make a point, is worth more than three dropped in. Learn the ones you find most useful, not all of them.' },
+          ],
+        },
+      ],
+      debates: [],
+      deep: u.deep.map((d) => ({ id: d.id, question: d.question, asked: d.asked, line: d.line, moves: d.moves, judgement: d.judgement, traps: d.traps, drill: drillId(id, d.id) })),
+      essayPlan: u.essayPlan,
+    }
+    return [id, guide]
+  }),
+)

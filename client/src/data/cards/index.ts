@@ -10,6 +10,8 @@ import { CHRISTIANITY_SUBDECKS } from './sub/christianity'
 import { CHRISTIANITY13_SUBDECKS } from './sub/christianity13'
 import type { Subtopic } from './sub/types'
 import { SPEC_CARDS } from './sub/specExtras'
+import { UPGRADES } from '../guide/deep'
+import type { RawCard } from './types'
 
 export type { Card, CardKind } from './types'
 export type { Subtopic } from './sub/types'
@@ -26,9 +28,32 @@ const BASE_SUBDECKS: Record<string, Subtopic[]> = {
   ...CHRISTIANITY13_SUBDECKS,
 }
 
+/** Generic cards with no single checkable answer, dropped once a topic has precise debate decks. */
+const VAGUE = /^(an? |another )?(strength|weakness)( of| for)\b|^a line you could argue/i
+
+/** A rebuilt topic’s extra decks: its quotations, then one deck per debate. */
+function upgradeDecks(topic: string): Subtopic[] {
+  const u = UPGRADES[topic]
+  if (!u) return []
+  const quotes: RawCard[] = u.quotes.map(([use, quote, source]) => ['quote', `Who, and where? ${quote}`, `${source}. Use it for: ${use.charAt(0).toLowerCase()}${use.slice(1)}.`])
+  return [
+    { id: 'quotes', title: 'Quotations and evidence', cards: quotes },
+    ...u.deep.map((d) => ({ id: d.id, title: `Debate: ${d.deck}`, cards: d.cards })),
+  ]
+}
+
 /** Detailed decks by subtopic, with the specification's extra items added to each part. */
 export const SUBDECKS: Record<string, Subtopic[]> = Object.fromEntries(
-  Object.entries(BASE_SUBDECKS).map(([topic, subs]) => [topic, subs.map((s) => ({ ...s, cards: [...s.cards, ...(SPEC_CARDS[topic]?.[s.id] ?? [])] }))]),
+  Object.entries(BASE_SUBDECKS).map(([topic, subs]) => [
+    topic,
+    [
+      ...subs.map((s) => ({
+        ...s,
+        cards: [...s.cards, ...(SPEC_CARDS[topic]?.[s.id] ?? [])].filter(([, front]) => !(topic in UPGRADES && VAGUE.test(front))),
+      })),
+      ...upgradeDecks(topic),
+    ],
+  ]),
 )
 
 const SUB_CARDS: Card[] = Object.entries(SUBDECKS).flatMap(([topic, subs]) =>

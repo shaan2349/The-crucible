@@ -2,6 +2,7 @@ import { PARAGRAPHS12 } from './paragraphs12'
 import { PARAGRAPHS13 } from './paragraphs13'
 import { TOPICS } from '../syllabus'
 import type { ParagraphTask } from './types'
+import { UPGRADES, drillId } from '../guide/deep'
 
 export type { ParagraphTask } from './types'
 
@@ -13,9 +14,13 @@ function taskFromDebate(debate: string): string {
 }
 
 /** One drill for every debate the specification lists, after the hand-written drills. */
-const HAND_WRITTEN = [...PARAGRAPHS12, ...PARAGRAPHS13]
+/** One drill per debate in every rebuilt topic, with its top-band paragraph as the model. */
+const DEEP: ParagraphTask[] = Object.entries(UPGRADES).flatMap(([topic, u]) =>
+  u.deep.map((d) => ({ id: drillId(topic, d.id), topic, task: d.asked[0], hint: d.hint, level6: d.model, difference: d.why, deck: d.id })),
+)
+const HAND_WRITTEN = [...PARAGRAPHS12, ...PARAGRAPHS13, ...DEEP]
 /** A topic whose hand-written drills already cover every debate (as Conscience does) gets no generated ones. */
-const covered = (topic: string, debates: number) => HAND_WRITTEN.filter((t) => t.topic === topic).length > debates
+const covered = (topic: string, debates: number) => topic in UPGRADES || HAND_WRITTEN.filter((t) => t.topic === topic).length > debates
 const FROM_DEBATES: ParagraphTask[] = TOPICS.filter((t) => !covered(t.id, t.debates.length)).flatMap((t) =>
   t.debates.map((d, i) => ({
     id: `p-${t.id}-d${i + 1}`,
