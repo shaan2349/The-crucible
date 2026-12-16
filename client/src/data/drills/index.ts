@@ -33,9 +33,10 @@ const FROM_DEBATES: ParagraphTask[] = TOPICS.filter((t) => !covered(t.id, t.deba
 
 export const PARAGRAPH_TASKS: ParagraphTask[] = [...HAND_WRITTEN, ...FROM_DEBATES]
 
-/** Every paragraph drill for a topic: the hand-written one (with models) first. */
+/** Every paragraph drill for a topic: the debate drills (each with a model and a deck) first, then older ones. */
 export function paragraphTasksFor(topic: string): ParagraphTask[] {
-  return PARAGRAPH_TASKS.filter((t) => t.topic === topic)
+  const all = PARAGRAPH_TASKS.filter((t) => t.topic === topic)
+  return [...all.filter((t) => t.deck), ...all.filter((t) => !t.deck)]
 }
 
 export function paragraphTaskFor(topic: string): ParagraphTask | undefined {
