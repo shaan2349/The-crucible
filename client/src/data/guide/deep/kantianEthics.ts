@@ -19,10 +19,10 @@ export const KANTIAN_ETHICS: Upgrade = {
   quotes: [
     ['The good will', '“It is impossible to conceive anything at all in the world… which can be taken as good without qualification, except a good will.”', 'Kant, Groundwork of the Metaphysics of Morals (1785)'],
     ['Universal law', '“Act only on that maxim through which you can at the same time will that it should become a universal law.”', 'Kant, Groundwork'],
-    ['Humanity as an end', '“Act in such a way that you treat humanity, whether in your own person or in the person of any other, never simply as a means, but always at the same time as an end.”', 'Kant, Groundwork'],
+    ['Humanity as an end', '“Act in such a way that you always treat humanity, whether in your own person or in the person of any other, never simply as a means, but always at the same time as an end.”', 'Kant, Groundwork'],
     ['Reason and the moral law', '“Two things fill the mind with ever new and increasing admiration and awe…: the starry heavens above me and the moral law within me.”', 'Kant, Critique of Practical Reason (1788)'],
     ['The murderer at the door', 'Kant held it would be wrong to lie even to a murderer asking where your friend is hiding.', 'Kant, “On a Supposed Right to Lie from Philanthropy” (1797)'],
-    ['One thought too many', 'A man who saves his drowning wife rather than a stranger, while thinking “it is permissible to save her”, has had “one thought too many”.', 'Bernard Williams, Moral Luck (1981)'],
+    ['One thought too many', 'A man who saves his drowning wife rather than a stranger, while thinking that “in situations of this kind it is permissible to save one’s wife”, has had “one thought too many”.', 'Bernard Williams, “Persons, Character and Morality”, in Moral Luck (1981)'],
     ['Conflicting duties', 'Duties are prima facie (binding unless outweighed): fidelity, reparation, gratitude, justice, beneficence, self-improvement, non-maleficence.', 'W. D. Ross, The Right and the Good (1930)'],
     ['A Kantian defence of lying to the murderer', 'Under the formula of humanity, deceiving someone who is himself using deceit for evil may be permitted.', 'Christine Korsgaard, “The Right to Lie” (1986)'],
     ['Duty misused', 'At his trial, Adolf Eichmann claimed he had lived by Kant’s moral precepts and his definition of duty.', 'Arendt, Eichmann in Jerusalem (1963)'],

@@ -18,7 +18,7 @@ export const NATURE_OF_GOD: Upgrade = {
   ],
   quotes: [
     ['Aquinas: omnipotence and contradiction', 'Whatever implies a contradiction does not come within the scope of divine omnipotence; “it is better to say that such things cannot be done, than that God cannot do them.”', 'Aquinas, Summa Theologica, I, q.25, a.3'],
-    ['Descartes: unlimited power', 'God is not bound by the laws of logic: he could have made it untrue that twice four is eight.', 'Descartes, letter to Mesland (1644)'],
+    ['Descartes: unlimited power', 'God is not bound by the laws of logic: he could have made it possible for contradictories to be true together.', 'Descartes, letter to Mesland (1644)'],
     ['Boethius: eternity', 'Eternity is “the complete, simultaneous and perfect possession of everlasting life”.', 'Boethius, The Consolation of Philosophy, Book V (c.524)'],
     ['Boethius: two necessities', 'Simple necessity (all men are mortal) differs from conditional necessity (if you see a man walking, he must be walking).', 'Boethius, The Consolation of Philosophy, Book V'],
     ['Anselm: God beyond time', '“You were not, then, yesterday, nor will you be tomorrow; but yesterday and today and tomorrow you are.”', 'Anselm, Proslogion, ch.19'],

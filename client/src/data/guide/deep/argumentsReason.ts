@@ -20,7 +20,7 @@ export const ARGUMENTS_REASON: Upgrade = {
     ['Anselm: the definition', 'God is “that than which nothing greater can be conceived”.', 'Anselm, Proslogion, ch.2 (1078)'],
     ['The fool', '“The fool says in his heart, ‘There is no God.’”', 'Psalm 14:1, quoted by Anselm'],
     ['Anselm: necessary existence', 'God cannot even be conceived not to exist, for a being that cannot be conceived not to exist is greater than one that can.', 'Anselm, Proslogion, ch.3'],
-    ['Anselm: faith seeking understanding', '“I do not seek to understand in order that I may believe, but I believe in order to understand.”', 'Anselm, Proslogion, ch.1'],
+    ['Anselm: faith seeking understanding', '“I do not seek to understand that I may believe, but I believe in order to understand.”', 'Anselm, Proslogion, ch.1'],
     ['Gaunilo: the lost island', 'By Anselm’s logic, the most excellent island conceivable would have to exist, which is absurd.', 'Gaunilo, On Behalf of the Fool'],
     ['Descartes: triangle and mountain', 'Existence can no more be separated from God’s essence than the angles summing to two right angles from a triangle, or a valley from a mountain.', 'Descartes, Meditations, V (1641)'],
     ['Kant: existence is not a predicate', '“Being” is obviously not a real predicate: it adds nothing to the concept of a thing.', 'Kant, Critique of Pure Reason (1781)'],
@@ -146,7 +146,7 @@ export const ARGUMENTS_REASON: Upgrade = {
       ],
       cards: [
         ['quote', 'Anselm: God is “that than which…', '…nothing greater can be conceived” (Proslogion 2).'],
-        ['quote', 'Anselm (Proslogion 1): “I do not seek to understand in order that I may believe…', '…but I believe in order to understand.”'],
+        ['quote', 'Anselm (Proslogion 1): “I do not seek to understand that I may believe…', '…but I believe in order to understand.”'],
         ['term', 'Fides quaerens intellectum', 'Faith seeking understanding: Anselm’s description of his project.'],
         ['quote', 'Russell (1945) on the ontological argument', '“It is easier to feel convinced that it must be fallacious than it is to find out precisely where the fallacy lies.”'],
         ['who', 'Who argued the Proslogion was never meant to convert unbelievers?', 'Karl Barth.'],

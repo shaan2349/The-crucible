@@ -19,7 +19,7 @@ export const RELIGIOUS_LANGUAGE_2: Upgrade = {
   quotes: [
     ['Ayer: verification', 'A sentence is factually significant to someone “if, and only if, he knows how to verify the proposition which it purports to express”.', 'A.J. Ayer, Language, Truth and Logic (1936)'],
     ['Ayer on God', 'Talk of a transcendent God is metaphysical: it cannot be verified, so is neither true nor false.', 'Ayer, Language, Truth and Logic (1936)'],
-    ['Hick: two travellers', 'Two travellers on one road, one believing it leads to the Celestial City, one not; at the end, one will be proved right.', 'John Hick, Faith and Knowledge (1957)'],
+    ['Hick: two travellers', 'Two travellers on one road, one believing it leads to the Celestial City, one not; at the end, one will be proved right.', 'John Hick, “Theology and Verification” (1960)'],
     ['Flew: the invisible gardener', 'An explorer insists on an invisible, intangible, undetectable gardener: “How does what you call an invisible, intangible, eternally elusive gardener differ from an imaginary gardener or even from no gardener at all?”', 'Antony Flew, “Theology and Falsification” (1950)'],
     ['Flew: a thousand qualifications', 'A bold claim can be “killed by inches, the death by a thousand qualifications”.', 'Flew, “Theology and Falsification” (1950)'],
     ['Hare: bliks', 'A paranoid student is convinced the dons want to murder him; no evidence changes his mind. Everyone has bliks: unfalsifiable ways of seeing the world.', 'R.M. Hare, “Theology and Falsification” (1950)'],

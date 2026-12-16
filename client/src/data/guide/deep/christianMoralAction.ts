@@ -23,7 +23,7 @@ export const CHRISTIAN_MORAL_ACTION: Upgrade = {
     ['A spoke in the wheel', 'The Church may need not only to bandage the victims under the wheel, but to put a spoke in the wheel itself.', 'Bonhoeffer, “The Church and the Jewish Question” (1933)'],
     ['Who stands fast?', 'Only the person who is ready to sacrifice their own principles, conscience and virtue when called to obedient and responsible action in faith.', 'Bonhoeffer, “After Ten Years” (1942)'],
     ['The Church for others', '“The church is the church only when it exists for others.”', 'Bonhoeffer, Letters and Papers from Prison (1944)'],
-    ['A suffering God', '“Only a suffering God can help.”', 'Bonhoeffer, Letters and Papers from Prison (1944)'],
+    ['The suffering God', '“Only the suffering God can help.”', 'Bonhoeffer, Letters and Papers from Prison (1944)'],
     ['Obey the authorities', '“Let everyone be subject to the governing authorities, for there is no authority except that which God has established.”', 'Romans 13:1'],
     ['Obey God', '“We must obey God rather than human beings!”', 'Acts 5:29'],
     ['An unjust law', '“An unjust law is no law at all.”', 'Martin Luther King, Letter from Birmingham Jail (1963), quoting Augustine'],
@@ -83,7 +83,7 @@ export const CHRISTIAN_MORAL_ACTION: Upgrade = {
           counter: 'Bonhoeffer was writing against a Church that accepted Nazism comfortably; his emphasis on cost was needed then, and is needed wherever faith demands nothing.',
         },
         {
-          point: 'In prison Bonhoeffer wrote “Only a suffering God can help”: God is present in suffering, not distant from it, which gives meaning to the suffering of the persecuted.',
+          point: 'In prison Bonhoeffer wrote “Only the suffering God can help”: God is present in suffering, not distant from it, which gives meaning to the suffering of the persecuted.',
           reply: 'Feminist and liberation theologians warn that glorifying suffering has been used to keep women and the poor passive.',
           counter: 'Bonhoeffer’s suffering is chosen for others, as resistance to injustice, not passive acceptance of it; it is the opposite of telling victims to stay quiet.',
         },
@@ -95,7 +95,7 @@ export const CHRISTIAN_MORAL_ACTION: Upgrade = {
       ],
       hint: 'Define cheap and costly grace, then judge the emphasis in its context.',
       model:
-        'Bonhoeffer’s emphasis on suffering is rooted in his distinction between cheap and costly grace. Cheap grace is “grace without discipleship, grace without the cross”: forgiveness that requires no change of life. Costly grace calls people to follow Christ whatever it costs, which is why Bonhoeffer wrote that “when Christ calls a man, he bids him come and die”, echoing Jesus’ command to take up the cross. Critics object that Christianity is also good news of joy, since Jesus came that people might have life “to the full”, and that an emphasis on suffering can make faith grim. Liberation and feminist theologians add that glorifying suffering has been used to keep the poor and women passive. These are real dangers, but they misread Bonhoeffer. He was writing to a Church that had largely accepted Nazism, in which faith cost nothing and demanded nothing, so his emphasis on cost was exactly the correction needed. And the suffering he meant was chosen for others, in resistance to injustice, not passively accepted: it is the opposite of telling victims to stay quiet. In prison he wrote that “only a suffering God can help”, finding God present with those who suffer rather than distant from them. Bonhoeffer therefore does not put too much emphasis on suffering, because his point is the cost of discipleship rather than the value of suffering itself.',
+        'Bonhoeffer’s emphasis on suffering is rooted in his distinction between cheap and costly grace. Cheap grace is “grace without discipleship, grace without the cross”: forgiveness that requires no change of life. Costly grace calls people to follow Christ whatever it costs, which is why Bonhoeffer wrote that “when Christ calls a man, he bids him come and die”, echoing Jesus’ command to take up the cross. Critics object that Christianity is also good news of joy, since Jesus came that people might have life “to the full”, and that an emphasis on suffering can make faith grim. Liberation and feminist theologians add that glorifying suffering has been used to keep the poor and women passive. These are real dangers, but they misread Bonhoeffer. He was writing to a Church that had largely accepted Nazism, in which faith cost nothing and demanded nothing, so his emphasis on cost was exactly the correction needed. And the suffering he meant was chosen for others, in resistance to injustice, not passively accepted: it is the opposite of telling victims to stay quiet. In prison he wrote that “only the suffering God can help”, finding God present with those who suffer rather than distant from them. Bonhoeffer therefore does not put too much emphasis on suffering, because his point is the cost of discipleship rather than the value of suffering itself.',
       why: [
         'It defines cheap and costly grace precisely before evaluating.',
         'It gives the strongest objections (joy, liberation theology) a fair hearing.',
@@ -105,7 +105,7 @@ export const CHRISTIAN_MORAL_ACTION: Upgrade = {
         ['quote', 'Cheap grace is…', '…“grace without discipleship, grace without the cross”.'],
         ['term', 'Costly grace', 'Grace that calls people to follow Christ at personal cost.'],
         ['quote', 'Bonhoeffer: “When Christ calls a man…', '…he bids him come and die.”'],
-        ['quote', 'Bonhoeffer in prison (1944)', '“Only a suffering God can help.”'],
+        ['quote', 'Bonhoeffer in prison (1944)', '“Only the suffering God can help.”'],
         ['argument', 'The liberation and feminist objection', 'Glorifying suffering has kept the poor and women passive.'],
         ['argument', 'Why Bonhoeffer’s suffering is different', 'It is chosen for others, in resistance to injustice.'],
         ['debate', 'The judgement on suffering', 'Not too much: his point is the cost of discipleship, not the value of suffering.'],
