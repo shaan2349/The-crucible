@@ -16,10 +16,22 @@ import { PROBLEM_OF_EVIL } from './problemOfEvil'
 import { NATURE_OF_GOD } from './natureOfGod'
 import { RELIGIOUS_LANGUAGE_1 } from './religiousLanguage1'
 import { RELIGIOUS_LANGUAGE_2 } from './religiousLanguage2'
+import { AUGUSTINE_HUMAN_NATURE } from './augustineHumanNature'
+import { DEATH_AFTERLIFE } from './deathAfterlife'
+import { KNOWLEDGE_OF_GOD } from './knowledgeOfGod'
+import { PERSON_OF_JESUS } from './personOfJesus'
+import { CHRISTIAN_MORAL_PRINCIPLES } from './christianMoralPrinciples'
+import { CHRISTIAN_MORAL_ACTION } from './christianMoralAction'
+import { PLURALISM_THEOLOGY } from './pluralismTheology'
+import { PLURALISM_SOCIETY } from './pluralismSociety'
+import { GENDER_SOCIETY } from './genderSociety'
+import { GENDER_THEOLOGY } from './genderTheology'
+import { SECULARISM } from './secularism'
+import { LIBERATION_THEOLOGY } from './liberationTheology'
 
 export type { Upgrade, UpgradeDebate } from './types'
 
-/** Topics rebuilt debate-first, by topic id. Conscience was the pilot and is written in full in ../conscience.ts. */
+/** Every topic except conscience, rebuilt debate-first, by topic id. Conscience was the pilot and is written in full in ../conscience.ts. */
 export const UPGRADES: Record<string, Upgrade> = {
   'natural-law': NATURAL_LAW,
   'situation-ethics': SITUATION_ETHICS,
@@ -38,6 +50,18 @@ export const UPGRADES: Record<string, Upgrade> = {
   'nature-of-god': NATURE_OF_GOD,
   'religious-language-1': RELIGIOUS_LANGUAGE_1,
   'religious-language-2': RELIGIOUS_LANGUAGE_2,
+  'augustine-human-nature': AUGUSTINE_HUMAN_NATURE,
+  'death-afterlife': DEATH_AFTERLIFE,
+  'knowledge-of-god': KNOWLEDGE_OF_GOD,
+  'person-of-jesus': PERSON_OF_JESUS,
+  'christian-moral-principles': CHRISTIAN_MORAL_PRINCIPLES,
+  'christian-moral-action': CHRISTIAN_MORAL_ACTION,
+  'pluralism-theology': PLURALISM_THEOLOGY,
+  'pluralism-society': PLURALISM_SOCIETY,
+  'gender-society': GENDER_SOCIETY,
+  'gender-theology': GENDER_THEOLOGY,
+  'secularism': SECULARISM,
+  'liberation-theology': LIBERATION_THEOLOGY,
 }
 
 /** The paragraph drill id for a debate. */
